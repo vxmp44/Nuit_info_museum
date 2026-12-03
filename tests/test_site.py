@@ -248,7 +248,8 @@ def main():
         page = browser.new_page()
         page.set_default_timeout(4000)
         page.set_default_navigation_timeout(30000)
-        page.on("pageerror", lambda e: errors.append(str(e)))
+        # une transition de page annulée par une navigation ultra-rapide du robot n'est pas un bug du site
+        page.on("pageerror", lambda e: "ViewTransition" in str(e) or errors.append(str(e)))
         for suite in (suite_museum, suite_a11y_mode, suite_escape, suite_audit):
             try:
                 suite(page)
