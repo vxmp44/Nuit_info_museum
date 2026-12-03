@@ -1,0 +1,53 @@
+/* MUSEUM 2046 : tablette et smartphone */
+@media (max-width: 1100px) {
+  .nav-toggle.btn { display: inline-flex; }
+  .header-inner { position: relative; }
+  .main-nav { order: 3; position: absolute; left: 0; right: 0; top: 100%; margin: 0; background: var(--bg); border-bottom: 1px solid var(--rule-strong); box-shadow: 0 20px 40px rgba(0,0,0,.5); display: none; }
+  .main-nav.open { display: block; }
+  .main-nav ul { flex-direction: column; align-items: stretch; padding: .6rem 1.25rem 1.1rem; }
+  .main-nav a { padding: .8rem .4rem; font-size: 1.05rem; border-bottom: 1px solid var(--rule); }
+  .main-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--amber); padding-left: .8rem; }
+  .main-nav .sub-menu { position: static; min-width: 0; box-shadow: none; border: 0; background: none; padding: 0 0 0 1rem; }
+  .sub-toggle { width: 100%; padding: .8rem .4rem; font-size: 1.05rem; }
+  .nav-simple { margin: .8rem 0 0; }
+  .memory { margin-left: auto; }
+  .footer-grid { grid-template-columns: repeat(3, 1fr); }
+  .footer-grid > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .home-hero-grid, .day-grid, .room-header, .guide-layout, .wall-layout { grid-template-columns: 1fr; }
+  .room-grid, .secret-grid { grid-template-columns: repeat(2, 1fr); }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .search-field { grid-column: 1 / -1; }
+  .event { grid-template-columns: 1fr; }
+  .event .orb { max-width: 360px; }
+  .guide-card, .wall-form { position: static; }
+  .next-list { grid-template-columns: 1fr; }
+  .next-list li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+}
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  .room-grid, .secret-grid, .filters { grid-template-columns: 1fr; }
+  .fragment-list { grid-template-columns: 1fr 1fr; }
+  .memory-label, .memory-marks { display: none; }
+  .fragment-slots { grid-template-columns: 1fr; }
+  .story-actions .btn { width: 100%; }
+  .expo-day { grid-template-columns: 1fr; }
+  .expo-day .orb { min-height: 0; aspect-ratio: 16 / 7; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .bubble { grid-template-columns: 1fr; gap: .2rem; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .alert-card { grid-template-columns: 1fr; }
+  .alert-cta { justify-self: start; }
+}
+@media (max-width: 380px) {
+  .btn { white-space: normal; text-align: center; }
+  .footer-grid, .fragment-slots { grid-template-columns: 1fr; }
+  .wrap { width: calc(100% - 1.5rem); }
+  .header-inner { gap: .5rem; }
+  .logo { font-size: .95rem; gap: .4rem; letter-spacing: .03em; }
+  .memory { padding: .3rem .45rem; gap: .35rem; }
+  .memory-marks { display: none; }
+  .nav-toggle.btn { padding: .4rem .7rem; }
+}
+
+.day-grid > *, .expo-day > *, .home-hero-grid > * { min-width: 0; }

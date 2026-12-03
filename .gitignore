@@ -1,0 +1,11 @@
+# Environnement Python des tests (recréable)
+tests/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Réglages locaux Claude Code
+.claude/settings.local.json
