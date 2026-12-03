@@ -11,7 +11,7 @@ MUSEUM 2046 est un musée qui conserve les réussites de l'humanité entre 2006 
 
 Il est 3 h du matin. Un **pirate temporel** a verrouillé ARCHIVES-CORE, le serveur qui contient toutes les fiches du musée. S'il garde la main, les souvenirs du futur seront effacés. Le joueur incarne le technicien de nuit et dispose de **30 minutes** pour reprendre le contrôle.
 
-Le jeu reprend des éléments du site : les vitrines et les salles du musée apparaissent dans les journaux, le quiz et l'exposition éphémère aussi. Quand la mission est réussie, l'accueil du musée affiche « Incident résolu ».
+Le jeu reprend des éléments du site : les vitrines et les salles du musée apparaissent dans les journaux, le quiz et l'exposition éphémère aussi. Quand la mission est réussie, l'accueil du musée affiche « Incident résolu », la ligne « Serveur d'archives » du carnet passe à « restauré » et l'exposition finale « Le monde de 2046 » remercie le joueur.
 
 ## 2. Fonctionnement
 
@@ -22,7 +22,7 @@ Le jeu reprend des éléments du site : les vitrines et les salles du musée app
 | Chrono | Compte à rebours réel de 30:00, affiché dans une barre qui reste en haut de l'écran. Le temps restant s'affiche en rouge sous les 5 minutes. Le chrono ne bloque jamais le jeu. |
 | Indices | 2 indices progressifs par étape. Chaque indice coûte 1 minute. |
 | Sauvegarde | La progression, le chrono, les indices et l'historique du terminal sont enregistrés dans `localStorage` (clé `m2046-escape`). Le bouton « Réinitialiser la mission » remet tout à zéro. |
-| Accessibilité | Mode accessibilité : contraste renforcé, animations coupées, chrono désactivé. Le jeu se joue entièrement au clavier. Chaque champ a un label et les messages sont annoncés aux lecteurs d'écran (`aria-live`). Audit axe-core WCAG 2.1 AA : 0 erreur. Le jeu s'affiche correctement sur mobile. |
+| Accessibilité | Mode accessibilité (le même bouton que sur tout le musée) : contraste renforcé, animations coupées, chrono désactivé. Le jeu se joue entièrement au clavier. Chaque champ a un label et les messages sont annoncés aux lecteurs d'écran (`aria-live`). Audit axe-core WCAG 2.2 AA : 0 erreur. Le jeu s'affiche correctement sur mobile. |
 | Anti-triche simple | Les bonnes réponses ne sont pas écrites en clair dans le JavaScript. Le jeu compare l'empreinte (hash cyrb53) de la saisie avec celle de la réponse attendue. |
 | Direction artistique | Une « console d'incident » rétro-industrielle : fond ardoise, panneaux couleur papier carbone, polices IBM Plex Mono et Space Grotesk, accent ambre, vert réservé aux validations. |
 
@@ -33,7 +33,7 @@ Le jeu reprend des éléments du site : les vitrines et les salles du musée app
 **Énigme.** Le panneau de maintenance du serveur demande un identifiant et un mot de passe.
 
 **Solution.**
-1. Afficher le code source de la page (`Ctrl+U`, ou `Cmd+Option+U` sur Mac) ou ouvrir l'inspecteur (`F12`).
+1. Afficher le code source de la page (`Ctrl+U`, ou `Cmd+Option+U` sur Mac) ou ouvrir l'inspecteur (`F12`). Sur téléphone, où le code source est difficile à afficher, l'outil **« Inspecter le code du panneau »**, sous le formulaire, montre le même code.
 2. Juste avant le formulaire se trouve un commentaire HTML oublié par Gérard, le technicien :
    ```html
    <!-- NOTE DE GÉRARD : identifiant : conservateur / mot de passe : vitrine-2046 -->

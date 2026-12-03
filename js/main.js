@@ -50,10 +50,20 @@ M.ref = (item) => {
 };
 M.orb = (item) => {
   const room = M.room(item.room);
+  const ph = item.photo;
+  if (ph) {
+    // vraie photographie, avec son crédit et sa licence (obligatoires pour les images sous licence libre)
+    return `<figure class="orb has-photo" style="--c:${room.color}">
+      <img src="${ph.src}" alt="${M.escape(ph.alt)}" width="${ph.w}" height="${ph.h}" loading="lazy">
+      <span class="orb-ref" aria-hidden="true">${M.ref(item)}</span><span class="orb-year" aria-hidden="true">${item.year}</span>
+      <figcaption class="orb-credit">Photo : ${M.escape(ph.credit)} · ${M.escape(ph.license)}</figcaption></figure>`;
+  }
   return `<div class="orb ${item.real ? "" : "fiction"}" style="--c:${room.color}" role="img" aria-label="Planche : ${M.escape(item.name)}, salle ${room.num} ${M.escape(room.short)}, ${item.year}${item.real ? "" : ", projection fictive"}">
     <span class="orb-ref" aria-hidden="true">${M.ref(item)}</span>${M.icon(item.room)}
     <span class="orb-room" aria-hidden="true">Salle ${room.num} · ${M.escape(room.short)}</span><span class="orb-year" aria-hidden="true">${item.year}</span></div>`;
 };
+// Crédit complet d'une photo (fiche détaillée)
+M.credit = (ph) => ph ? `<p class="photo-credit">${M.escape(ph.caption)}<br>Photo : ${M.escape(ph.credit)}, ${ph.licenseUrl ? `<a href="${ph.licenseUrl}" rel="license noopener" target="_blank">${M.escape(ph.license)}</a>` : M.escape(ph.license)}, via <a href="${ph.page}" rel="noopener" target="_blank">Wikimedia Commons</a>.</p>` : "";
 
 M.badge = (real) =>
   real ? '<span class="badge badge-real">Réel</span>' : '<span class="badge badge-fiction">Projection fictive</span>';
@@ -99,8 +109,15 @@ M.updateMemory = () => {
   const pct = Math.round((n / ROOMS.length) * 100);
   document.querySelectorAll(".memory-bar span, .memory-track span").forEach((el) => (el.style.width = pct + "%"));
   document.querySelectorAll(".memory-count").forEach((el) => (el.textContent = `${n}/${ROOMS.length}`));
-  document.querySelectorAll(".memory-marks").forEach((box) =>
-    box.querySelectorAll("i").forEach((i, k) => i.classList.toggle("on", k < n)));
+  document.querySelectorAll(".memory-marks").forEach((box) => {
+    const before = box.querySelectorAll("i.on").length;
+    box.querySelectorAll("i").forEach((i, k) => {
+      i.classList.toggle("on", k < n);
+      // la case qui vient de se remplir reçoit un coup de tampon
+      if (k === n - 1 && n > before && box.dataset.ready) { i.classList.remove("just"); void i.offsetWidth; i.classList.add("just"); }
+    });
+    box.dataset.ready = "1";
+  });
   document.querySelectorAll(".memory").forEach((el) =>
     el.setAttribute("aria-label", `Carnet : ${n} fragment${n > 1 ? "s" : ""} sur ${ROOMS.length}. Voir les salles`));
 };
@@ -163,6 +180,7 @@ M.showObject = (item) => {
       ${item.real ? "" : '<p class="fiche-fiction">◇ Projection fictive : on l\'a vu en 2046, ce n\'est pas un fait historique.</p>'}
       <p>${M.escape(item.desc)}</p>
       <div class="impact"><strong>${item.real ? "Ce que ça a changé" : "Ce que ça change, dans notre 2046"}</strong>${M.escape(item.impact)}</div>
+      ${M.credit(item.photo)}
       <p class="fiche-actions">${M.speakButton("Écouter la fiche : " + item.name)}<a href="salles.html#${room.id}">Visiter la salle ${room.num} : ${M.escape(room.name)}</a></p>
     </div>`;
   dlg.querySelector(".fiche-close").addEventListener("click", () => dlg.close());

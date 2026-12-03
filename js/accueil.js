@@ -5,6 +5,20 @@
    - le prologue, facultatif, ouvert depuis l'accueil
    - l'état de la mission Cyber Escape */
 
+/* Visuel d'une salle : la photo d'un de ses objets réels si on en a une, sinon une planche typographique */
+function roomMedia(r, items) {
+  const feat = items.find((o) => o.photo && o.id !== "trounoir") || items.find((o) => o.photo);
+  if (feat) return `<span class="room-media">
+        <img src="${feat.photo.src}" alt="" width="${feat.photo.w}" height="${feat.photo.h}" loading="lazy">
+        <span class="media-cap">${M.escape(feat.name)} · ${M.escape(feat.photo.credit)}, ${feat.photo.license}</span>
+      </span>`;
+  const fiction = items.every((o) => !o.real);
+  return `<span class="room-media room-plate ${fiction ? "fiction" : ""}">
+        <span class="plate-num" aria-hidden="true">${r.num}</span>${M.icon(r.id)}
+        <span class="media-cap">${fiction ? "◇ Aucune photo : objets de 2046" : "Planche · pas de photo libre de droits"}</span>
+      </span>`;
+}
+
 function renderHomeRooms() {
   const got = M.fragments();
   // salles restaurées depuis la dernière visite de l'accueil : leurs barres se retirent sous les yeux du visiteur
@@ -17,10 +31,7 @@ function renderHomeRooms() {
     const fiction = items.every((o) => !o.real);
     return `
     <a class="room-card ${fresh.includes(r.id) ? "restoring" : ""}" data-test="room-card" href="salles.html#${r.id}" style="--c:${r.color}">
-      <span class="room-media">
-        <img src="${r.image}" alt="" width="400" height="225">
-        <span class="media-cap" aria-hidden="true">Illustration de l'équipe</span>
-      </span>
+      ${roomMedia(r, items)}
       <span class="room-body">
         <span class="room-num">${M.icon(r.id)}Salle ${r.num} · ${r.short}</span>
         <span class="room-title">${r.name}</span>
@@ -39,7 +50,7 @@ function renderHomeRooms() {
   // Carnet : une ligne par salle, lisible d'un coup d'œil
   document.getElementById("fragment-list").innerHTML = ROOMS.map((r) => {
     const ok = got.includes(r.id);
-    return `<li class="slot ${ok ? "got" : ""}" style="--c:${r.color}">
+    return `<li class="slot ${ok ? "got" : ""} ${fresh.includes(r.id) ? "just" : ""}" style="--c:${r.color}">
       <span class="slot-box">${ok ? M.icon(r.id) : ""}</span>
       <span><span class="slot-num">${r.num}</span> ${r.short}</span>
       <span class="slot-state">${ok ? "✓ rendu" : "à visiter"}</span>

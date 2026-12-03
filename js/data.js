@@ -26,6 +26,7 @@ const ROOMS = [
 const OBJECTS = [
   // Salle 01 : Technologie
   { id: "alphago", room: "tech", year: 2016, real: true, name: "AlphaGo",
+    photo: { src: "assets/photos/alphago.jpg", w: 568, h: 655, alt: "Diagramme d'une partie de go : pierres noires et blanches numérotées dans l'ordre où elles ont été jouées", caption: "Partie 3 du match, mars 2016 : Lee Sedol (noirs) contre AlphaGo (blancs). Chaque pierre porte son numéro de coup.", credit: "Wesalius", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Lee_Sedol_(B)_vs_AlphaGo_(W)_-_Game_3.jpg" },
     short: "Un programme d'IA bat l'un des meilleurs joueurs de go du monde.",
     desc: "En mars 2016, le programme AlphaGo, créé par DeepMind, bat le champion sud-coréen Lee Sedol 4 parties à 1 au jeu de go, réputé bien plus difficile que les échecs pour un ordinateur.",
     impact: "Ce match montre au grand public que l'apprentissage automatique peut résoudre des problèmes jugés hors de portée, et lance une vague de recherche en IA." },
@@ -58,6 +59,7 @@ const OBJECTS = [
     desc: "Le 12 décembre 2015, lors de la COP21 à Paris, les pays adoptent un accord pour limiter le réchauffement climatique nettement en dessous de 2 °C, et si possible à 1,5 °C.",
     impact: "Pour la première fois, presque tous les pays du monde partagent un objectif commun et doivent présenter régulièrement leurs efforts." },
   { id: "solarimpulse", room: "planete", year: 2016, real: true, name: "Solar Impulse 2",
+    photo: { src: "assets/photos/solarimpulse.jpg", w: 1000, h: 666, alt: "L'avion solaire Solar Impulse 2, immatriculé HB-SIB, dans un hangar ; des tuyaux verts sont branchés sous ses moteurs", caption: "Escale à Hawaï, avril 2016. Les tuyaux verts refroidissent les batteries pendant l'arrêt.", credit: "Anthony Quintano", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0", page: "https://commons.wikimedia.org/wiki/File:Solar_Impulse_2_Oahu_Hawaii_April_2016.jpg" },
     short: "Le tour du monde en avion solaire, sans une goutte de carburant.",
     desc: "En juillet 2016, Bertrand Piccard et André Borschberg terminent le tour du monde à bord de Solar Impulse 2, un avion qui vole uniquement grâce à l'énergie du soleil, de jour comme de nuit.",
     impact: "L'aventure prouve que les technologies propres peuvent réaliser des exploits et fait connaître l'énergie solaire au monde entier." },
@@ -68,10 +70,12 @@ const OBJECTS = [
 
   // Salle 04 : Espace
   { id: "trounoir", room: "espace", year: 2019, real: true, name: "La première image d'un trou noir",
+    photo: { src: "assets/photos/trounoir.jpg", w: 1000, h: 1000, alt: "Un anneau de lumière orange, plus brillant en bas, autour d'une zone sombre : l'ombre du trou noir de la galaxie M87", caption: "Image publiée le 10 avril 2019. L'anneau mesure à peu près la taille de notre système solaire, vu à 55 millions d'années-lumière.", credit: "Event Horizon Telescope Collaboration", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0", page: "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg" },
     short: "On voit pour la première fois l'ombre d'un trou noir.",
     desc: "Le 10 avril 2019, la collaboration Event Horizon Telescope publie l'image du trou noir au centre de la galaxie M87, obtenue en reliant des radiotélescopes du monde entier.",
     impact: "Une prédiction de la physique devient une image visible par tous, fruit d'une coopération scientifique mondiale." },
   { id: "webb", room: "espace", year: 2021, real: true, name: "Le télescope spatial James-Webb",
+    photo: { src: "assets/photos/webb.jpg", w: 1000, h: 665, alt: "Un ingénieur en combinaison blanche, de dos, devant six segments hexagonaux dorés du miroir principal du télescope James-Webb, dans une grande chambre de test", caption: "Six des 18 segments du miroir principal, avant leurs tests à très basse température au centre Marshall de la NASA.", credit: "NASA/MSFC/David Higginbotham", license: "Domaine public", licenseUrl: "", page: "https://commons.wikimedia.org/wiki/File:James_Webb_Primary_Mirror.jpg" },
     short: "Le plus grand télescope spatial observe les premières galaxies.",
     desc: "Lancé le 25 décembre 2021 depuis Kourou par une fusée Ariane 5, le télescope James-Webb observe l'univers en infrarouge. Ses premières images sont publiées en juillet 2022.",
     impact: "Il permet d'observer des galaxies très lointaines et l'atmosphère de planètes situées autour d'autres étoiles." },
