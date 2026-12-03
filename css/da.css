@@ -100,7 +100,8 @@ dialog.fiche, dialog.intro, .keys-help { box-shadow: 0 16px 40px -20px rgba(20, 
 .fr-stage { background: var(--surface); }
 .fr-period { background: var(--surface); }
 .fr-period.fut { background: var(--surface-2); color: var(--accent); }
-.fr-future { background: var(--surface-2); opacity: .55; border-left: 1px dashed var(--accent); }
+.fr-future { background: var(--surface-2); border-left: 1px dashed var(--accent); }
+.fr-future span { color: var(--accent); }
 .fr-now { background: var(--accent); }
 .fr-now span { border-radius: 2px; color: var(--on-accent); }
 .fr-ev { border-radius: 2px; background: var(--surface-2); }
