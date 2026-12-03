@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/v2.css">
 </head>
 <body>
   <noscript><p class="noscript">Ce musée utilise JavaScript pour ses salles, sa chronologie et son quiz. Activez-le pour profiter de la visite.</p></noscript>
@@ -64,33 +65,49 @@
     </div>
   </dialog>
   <main id="contenu">
-    <section class="home-hero" aria-labelledby="hero-title">
-      <div class="wrap home-hero-grid">
-        <div class="story">
-          <p class="eyebrow">Carnet de retour · décembre 2026</p>
-          <h1 id="hero-title" tabindex="-1">On est rentrés de 2046 avec des notes incomplètes.</h1>
-          <p class="story-lead">On a commencé par mettre de côté les objets dont on se souvenait le mieux. Ils sont exposés ici, dans six salles.</p>
-          <p class="note">Ce qui date de 2006 à 2026 est réel, vérifié et daté. Ce qui vient après, on l'a seulement vu là-bas : c'est marqué « Projection fictive », partout.</p>
-          <div class="story-actions">
-            <a class="btn btn-primary" data-test="enter-rooms" href="salles.html#tech">Entrer dans les salles</a>
-            <a class="text-link" href="chronologie.html">ou comparer les dates sur la chronologie</a>
-          </div>
-          <p class="story-sign">L'équipe du musée · <button class="link-btn" type="button" id="open-prologue">Lire le prologue (30 s)</button></p>
+    <section class="portal" aria-labelledby="hero-title">
+      <div class="portal-glow" aria-hidden="true"></div>
+      <div class="wrap portal-inner">
+        <p class="portal-kicker"><span class="pulse" aria-hidden="true"></span>Carnet de retour · décembre 2026</p>
+        <p class="portal-years" aria-hidden="true"><span class="py-from">2026</span><span class="py-arrow">→</span><span class="py-to" id="portal-year">2046</span></p>
+        <h1 id="hero-title" tabindex="-1">On est rentrés de 2046 avec des notes incomplètes.</h1>
+        <p class="portal-lead">Dix-huit objets dans six salles. Avant 2026 : réel, vérifié, daté. Après : on l'a seulement vu là-bas, et c'est marqué « Projection fictive ».</p>
+        <div class="portal-actions">
+          <a class="btn btn-primary" data-test="enter-rooms" href="salles.html#tech">Entrer dans les salles <kbd class="kbd-hint">S</kbd></a>
+          <a class="btn btn-ghost" href="chronologie.html">Voir la chronologie <kbd class="kbd-hint">C</kbd></a>
+          <button class="link-btn" type="button" id="open-prologue">Lire le prologue (30 s)</button>
         </div>
-        <figure class="exhibit" aria-labelledby="exhibit-title">
-          <div class="exhibit-visual">
-            <span class="exhibit-ref" aria-hidden="true">Pièce n° 04-01</span>
-            <img src="assets/photos/trounoir.jpg" width="1000" height="1000" fetchpriority="high" alt="Un anneau de lumière orange, plus brillant en bas, autour d'une zone sombre : l'ombre du trou noir de la galaxie M87">
-            <span class="exhibit-scale" aria-hidden="true">M87* · 55 millions d'années-lumière</span>
+        <div class="ruler" aria-hidden="true">
+          <div class="ruler-track"><div class="ruler-fill"></div><div class="ruler-head"><span>2046</span></div></div>
+          <div class="ruler-labels"><span>2006</span><span>2016</span><span>2026</span><span>2036</span><span>2046</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase" aria-labelledby="exhibit-title">
+      <div class="wrap">
+        <figure class="exhibit window" data-rv>
+          <div class="window-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>archives-core / salle-04 / piece-04-01</span><span class="window-state">● en ligne</span></div>
+          <div class="window-body">
+            <div class="exhibit-visual">
+              <span class="exhibit-ref" aria-hidden="true">Inv. 04-01</span>
+              <img src="assets/photos/trounoir.jpg" width="1000" height="1000" fetchpriority="high" alt="Un anneau de lumière orange, plus brillant en bas, autour d'une zone sombre : l'ombre du trou noir de la galaxie M87">
+              <span class="exhibit-scale" aria-hidden="true">M87* · 55 millions d'années-lumière</span>
+            </div>
+            <figcaption class="cartel fiche-table">
+              <p class="eyebrow">Pièce maîtresse</p>
+              <h2 id="exhibit-title">La première image d'un trou noir</h2>
+              <dl class="inv">
+                <div><dt>N° d'inventaire</dt><dd>04-01</dd></div>
+                <div><dt>Date</dt><dd>10 avril 2019</dd></div>
+                <div><dt>Salle</dt><dd>04 · Espace</dd></div>
+                <div><dt>Statut</dt><dd><span class="badge badge-real">Réel</span></dd></div>
+              </dl>
+              <p>La collaboration Event Horizon Telescope a relié des radiotélescopes du monde entier, comme une seule antenne grande comme la Terre. Une prédiction de la physique est devenue une image.</p>
+              <p class="provenance">Image : Event Horizon Telescope Collaboration, <a href="https://creativecommons.org/licenses/by/4.0" rel="license noopener" target="_blank">CC BY 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg" rel="noopener" target="_blank">Wikimedia Commons</a>.</p>
+              <button class="btn btn-ghost btn-small" type="button" data-object="trounoir">Ouvrir la fiche</button>
+            </figcaption>
           </div>
-          <figcaption class="cartel">
-            <div class="cartel-meta"><span>Salle 04 · Espace</span><span>10 avril 2019</span><span class="badge badge-real">Réel</span></div>
-            <h2 id="exhibit-title">La première image d'un trou noir</h2>
-            <p>Pour l'obtenir, la collaboration Event Horizon Telescope a relié des radiotélescopes du monde entier, comme une seule antenne grande comme la Terre.</p>
-            <p>Pourquoi on l'a choisie : une prédiction de la physique est devenue une image que tout le monde peut regarder.</p>
-            <p class="provenance">Image : Event Horizon Telescope Collaboration, <a href="https://creativecommons.org/licenses/by/4.0" rel="license noopener" target="_blank">CC BY 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg" rel="noopener" target="_blank">Wikimedia Commons</a>.</p>
-            <button class="btn btn-ghost btn-small" type="button" data-object="trounoir">Lire la fiche de l'objet</button>
-          </figcaption>
         </figure>
       </div>
     </section>
@@ -101,7 +118,7 @@
           <h2 id="rooms-title">Les six salles</h2>
           <p class="serial" style="margin:0">18 objets · 2006 → 2046</p>
         </div>
-        <div class="room-grid" id="room-grid"></div>
+        <div class="room-grid bento" id="room-grid"></div>
       </div>
     </section>
 
@@ -111,7 +128,7 @@
           <h2 id="day-title">Sorti des réserves aujourd'hui</h2>
           <p class="serial" style="margin:0">Une pièce par jour, en plus des salles</p>
         </div>
-        <div class="day-grid">
+        <div class="day-grid" data-rv>
           <article class="expo-day" id="expo-day" aria-labelledby="expo-day-title"></article>
           <aside class="carnet" aria-labelledby="mem-title">
             <div class="carnet-head">
@@ -127,7 +144,7 @@
 
     <section class="section" aria-labelledby="alert-title" style="padding-top:0">
       <div class="wrap">
-        <a class="alert-card" href="escape.html">
+        <a class="alert-card" data-rv href="escape.html">
           <span class="alert-tag"><span class="live-dot" aria-hidden="true"></span>Incident n° 2046-0347 · Cyber Escape</span>
           <span class="alert-body">
             <span class="alert-title" id="alert-title">Cette nuit, quelqu'un a verrouillé le serveur où sont rangées nos fiches</span>
@@ -141,7 +158,7 @@
     <section class="section" aria-labelledby="after-title" style="padding-top:0">
       <div class="wrap">
         <h2 id="after-title" class="visually-hidden">Après les salles</h2>
-        <ul class="next-list">
+        <ul class="next-list" data-rv>
           <li><h3>Visite avec LUMEN</h3><p>Notre guide vous montre un détail par objet. Vous posez les questions.</p><a class="text-link" href="visite.html">Commencer la visite guidée</a></li>
           <li><h3>Dix questions</h3><p>Pour vérifier ce qui vous reste après la visite. Chaque réponse est expliquée.</p><a class="text-link" href="quiz.html">Faire le quiz</a></li>
           <li><h3>Le mur du futur</h3><p>Il nous manque des objets de 2046. Proposez le vôtre, il reste sur votre navigateur.</p><a class="text-link" href="mur-du-futur.html">Ajouter une invention</a></li>

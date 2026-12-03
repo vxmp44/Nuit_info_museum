@@ -30,21 +30,20 @@ function renderHomeRooms() {
     const years = items.map((o) => o.year);
     const fiction = items.every((o) => !o.real);
     return `
-    <a class="room-card ${fresh.includes(r.id) ? "restoring" : ""}" data-test="room-card" href="salles.html#${r.id}" style="--c:${r.color}">
+    <a class="room-card fiche ${fresh.includes(r.id) ? "restoring" : ""}" data-test="room-card" href="salles.html#${r.id}" style="--c:${r.color}" data-rv>
+      <span class="fiche-top"><span>Inv. ${r.num} · ${r.short}</span><span class="room-state ${ok ? "got" : ""}">${ok ? "● Mémoire restaurée" : "○ Pas encore visitée"}</span></span>
       ${roomMedia(r, items)}
       <span class="room-body">
-        <span class="room-num">${M.icon(r.id)}Salle ${r.num} · ${r.short}</span>
         <span class="room-title">${r.name}</span>
-        <span class="room-note">${M.redact(r.note, !ok || fresh.includes(r.id))}</span>
+        <span class="room-note">${M.escape(r.note)}</span>
         <span class="room-foot">
-          <span>${items.length} objets · ${Math.min(...years)}–${Math.max(...years)}${fiction ? " · projections" : ""}</span>
-          <span class="room-state ${ok ? "got" : ""}">${ok ? "Fragment rendu" : "Pas encore visitée"}</span>
+          <span>${items.length} objets</span><span>${Math.min(...years)} → ${Math.max(...years)}</span>${fiction ? "<span>◇ projections</span>" : ""}
         </span>
       </span>
     </a>`;
   }).join("");
 
-  document.querySelectorAll(".room-card.restoring").forEach(M.restore);
+  M.reveal(document.getElementById("room-grid"));
   M.save("m2046-restored-seen", got);
 
   // Carnet : une ligne par salle, lisible d'un coup d'œil
@@ -133,7 +132,22 @@ function renderEscapeStatus() {
   document.getElementById("alert-cta").innerHTML = 'Revoir la mission <span aria-hidden="true">→</span>';
 }
 
+/* Portail temporel : le compteur passe de 2026 à 2046 (instantané si animations réduites) */
+function portal() {
+  const out = document.getElementById("portal-year");
+  if (!out || M.reducedMotion() || document.body.classList.contains("simple")) return;
+  document.querySelector(".portal").classList.add("warping");
+  const t0 = performance.now(), dur = 1400;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 4);
+    out.textContent = Math.round(2026 + 20 * ease);
+    k < 1 ? requestAnimationFrame(step) : document.querySelector(".portal").classList.replace("warping", "arrived");
+  };
+  requestAnimationFrame(step);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  portal();
   renderEscapeStatus();
   renderHomeRooms();
   renderDailyExpo();

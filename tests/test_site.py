@@ -43,6 +43,8 @@ def seed(page, storage):
 
 
 def axe(page):
+    # état final des apparitions au défilement (sinon axe mesure un contraste en plein fondu)
+    page.evaluate("document.querySelectorAll('[data-rv]').forEach(e => { e.classList.add('in'); e.style.transition = 'none'; })")
     page.add_script_tag(content=AXE)
     return page.evaluate("""async () => (await axe.run(document, { runOnly: ['wcag2a','wcag2aa','wcag21aa','wcag22aa'] }))
         .violations.map(v => `${v.id} ${v.nodes[0].target}`)""")
@@ -84,7 +86,8 @@ def suite_museum(page):
           page.evaluate("""[...document.querySelectorAll('[data-test=room-card]')].every(c =>
               getComputedStyle(c.querySelector('.room-title')).opacity === '1' && c.querySelector('.room-state').textContent.trim())"""))
     page.click("[data-test=enter-rooms]")
-    page.wait_for_timeout(800)
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(300)
     check("« Entrer dans les salles » ouvre la salle 01", page.url.endswith("salles.html#tech"))
     check("carnet : 1/6 après la première salle", page.inner_text(".memory-count") == "1/6", page.inner_text(".memory-count") + " " + str(page.evaluate("localStorage.getItem('m2046-fragments')")))
     for rid in ["sante", "planete", "espace", "societe", "insolite"]:
