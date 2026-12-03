@@ -309,3 +309,11 @@ body.simple [data-rv] { opacity: 1 !important; transform: none !important; }
   .rv [data-rv] { opacity: 1; transform: none; transition: none; }
   .flip .stamp, .art-photo img, .faq-list summary::after { transition: none; }
 }
+
+/* contrastes : neutraliser les couleurs des anciennes feuilles */
+.home .alert-text, body.simple .home .alert-text, .home .alert-title { color: var(--ink); }
+.home .slot, .home .slot.got { background: transparent; }
+.rv .postits .new, .rv .in .postits .new { opacity: 1; }
+.home #memory-text, body.simple .home #memory-text { color: var(--ink); }
+body.simple .home #memory-text a { color: var(--ink-blue); }
+body.simple:has(main.home) { --dim: var(--ink); --ink-muted: #3f3c36; --rule: #a89b82; --rule-strong: #8c806a; --amber-soft: var(--ink-blue-hover); }
