@@ -260,6 +260,14 @@ document.addEventListener("DOMContentLoaded", () => {
     tick(); setInterval(tick, 1000);
   }
 
+  // Bouton de visite toujours visible dans l'en-tête, et filet sous l'en-tête une fois la page défilée
+  if (inner && !inner.querySelector(".nav-cta") && document.querySelector("main.home")) {
+    inner.querySelector(".memory")?.insertAdjacentHTML("afterend", '<a class="btn btn-primary btn-small nav-cta" href="visite.html">Commencer la visite</a>');
+  }
+  const header = document.querySelector(".site-header");
+  const onScroll = () => header?.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
   // Raccourcis clavier (désactivables : critère WCAG 2.1.4 ; coupés en mode accessibilité)
   const KEYS = { s: ["salles.html", "Salles"], c: ["chronologie.html", "Chronologie"], g: ["galerie.html", "Galerie"], x: ["escape.html", "Cyber Escape"] };
   const shortcutsOn = () => M.load("m2046-keys", true) && !document.body.classList.contains("simple");
