@@ -1,386 +1,367 @@
-/* MUSEUM 2046 : Cyber Escape Challenge (défi AMAN Technologies × SupNum)
-   Un pirate temporel a verrouillé ARCHIVES-CORE, le serveur d'archives du musée.
-   4 étapes : Web, Cryptographie, Forensic, Réseau. Chaque étape donne un FLAG{...}.
-
-   Les réponses ne sont pas écrites en clair : on compare une empreinte (hash) de ce que
-   le joueur tape avec l'empreinte de la bonne réponse. Les solutions sont dans CYBER-ESCAPE.md. */
+/* MUSEUM 2046 · Cyber Escape : incident n° 2046-0347
+   Les flags ne sont jamais écrits en clair : on compare des empreintes SHA-256 de la saisie normalisée.
+   Les deux flags affichés par le jeu (étapes 1 et 4) sont chiffrés et ne se déchiffrent qu'avec
+   la bonne réponse du joueur. La progression vit dans localStorage (museum2046.escape). */
 (() => {
-  const KEY = "m2046-escape";
-  const DURATION = 30 * 60; // 30 minutes, en secondes
-  const HINT_COST = 60;     // un indice = 1 minute de pénalité
-
-  // Empreinte d'un texte (fonction cyrb53) : même texte = même empreinte
-  const hash = (str, seed = 0) => {
-    let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
-    for (let i = 0; i < str.length; i++) {
-      const ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
-    h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
-    h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  const KEY = "museum2046.escape";
+  const DURATION = 30 * 60;
+  const HASH = {
+    1: "5fb6dea6812de19608f4fac89f271fc55cd9eb246ba861e42e9b9fe8e34d7281",
+    2: "b4c3e747ed4b34140c9bb5bacac61e228fe33ce31bdc4dd1b9b3ca0a4c7fa547",
+    3: "c9dcb630e0dbf77516f0bbb66c696e677de63cadad7a2ef846c28e9f3b40faba",
+    4: "f8e73966102c65dd438ddad87177430380ad142f4fe6da0fbe93cbef4824805c",
+    login: "b90250246802f67c96772f7eee8f087b9b550e866579f28a5f5c5b21238bd5d2",
   };
-
-  const FLAG_HASH = { 1: "12cc736aa6400d", 2: "1f54fa6d511ca8", 3: "1902dc600d0268", 4: "1801c375cde78a" };
-  const USER_HASH = "1f026871496b1f", PASS_HASH = "1fa17e6e64f8c9", KEY3_HASH = "1c5e8852f332ea";
-
+  const SEALED = { 1: "MCU1NRIHC15CVVdCExwGLVteURtP", 4: "dHx1cUEMBxANDCkWEkdGUWkIUUZVFQ==" };
+  const NAMES = { 1: "Web", 2: "Crypto", 3: "Forensic", 4: "Réseau" };
   const HINTS = {
-    1: ["Les développeurs pressés laissent parfois des notes dans le code source de la page. Clic droit, « Afficher le code source », ou F12 pour l'inspecteur.",
-        "Cherchez un commentaire HTML (il commence par <!--) juste avant le formulaire de connexion. Gérard y a noté l'identifiant et le mot de passe."],
-    2: ["« Signé de ses cinq doigts »… et une méthode vieille de deux mille ans : c'est le chiffre de César, qui décale chaque lettre de l'alphabet.",
-        "Le message a été chiffré avec un décalage de +5. Pour le lire, décalez de 21 (26 − 5) avec le décrypteur, ou reculez chaque lettre de 5."],
-    3: ["Filtrez les journaux : une seule adresse IP ne vient pas du réseau interne du musée (10.46.x.x), et elle agit au milieu de la nuit.",
-        "La ligne suspecte vient de 203.0.113.66. Son paramètre token se termine par « == » : c'est du Base64. Collez-le dans le décodeur."],
-    4: ["Commencez par ls, puis lisez les fichiers avec cat. La commande scan liste les ports ouverts du serveur.",
-        "Le cœur des archives est sur le port 2046. La clé est le contenu du flag de l'étape 3 : tapez unlock 2046 trace_fantome, puis restore."]
+    1: ["Ce qui s'affiche n'est pas tout ce que la page contient.",
+        "Affichez le code source (Ctrl+U, ou Cmd+Option+U sur Mac), ou ouvrez « Inspecter le code du panneau ».",
+        "Un commentaire HTML <!-- … --> se trouve juste au-dessus du formulaire."],
+    2: ["« De ses cinq doigts » : le chiffre compte.",
+        "Chaque lettre est décalée de 5 rangs. Pour revenir en arrière, décalez de 26 − 5.",
+        "Réglez le décrypteur sur 21."],
+    3: ["Filtrez le journal par niveau : une seule ligne est en ERROR.",
+        "L'adresse 203.0.113.47 revient toutes les 15 minutes. Cherchez-la.",
+        "Copiez la valeur après « contenu= » dans le décodeur Base64."],
+    4: ["Commencez par ls et cat : le pirate et Gérard ont laissé des fichiers.",
+        "Un scan rapide ignore les ports non courants. Essayez scan --all.",
+        "unlock 2046, puis restore."],
+  };
+  const NOTIONS = {
+    1: "Tout ce que reçoit le navigateur est lisible : code source, commentaires, scripts. Un secret n'a sa place que sur le serveur, jamais dans le code client.",
+    2: "César n'a que 25 clés possibles : on les essaie toutes en quelques secondes. Un vrai chiffrement repose sur tant de clés qu'aucune machine ne peut toutes les tester.",
+    3: "Les journaux gardent la trace de chaque connexion : c'est là qu'on repère une intrusion. Une activité régulière en pleine nuit, depuis une adresse inconnue, doit alerter.",
+    4: "Chaque service écoute sur un port, une porte d'entrée de la machine. Un scan rapide ne teste que les ports courants : un attaquant cache volontiers un service ailleurs.",
   };
 
-  const LOGS = [
-    ["00:02:11", "INFO", "10.46.0.12", "Démarrage de la ronde automatique des vitrines (salle 01)"],
-    ["00:05:43", "INFO", "10.46.0.12", "Vitrine T-03 « AlphaGo » : température 19,2 °C, RAS"],
-    ["00:11:09", "INFO", "10.46.0.20", "Sauvegarde nocturne des fiches d'objets : 18/18 OK"],
-    ["00:17:54", "WARN", "10.46.0.31", "Badge refusé porte B : utilisateur gerard.m (encore)"],
-    ["00:18:02", "INFO", "10.46.0.31", "Badge accepté porte B : utilisateur gerard.m (code de secours)"],
-    ["00:26:30", "INFO", "10.46.0.12", "Climatisation salle 04 « Espace » : passage en mode nuit"],
-    ["00:34:12", "INFO", "10.46.0.20", "Mise à jour du quiz 2046 : 10 questions synchronisées"],
-    ["00:41:47", "WARN", "10.46.0.12", "Vitrine I-02 « Pull caméléon » : le pull a encore changé de couleur tout seul"],
-    ["00:52:05", "INFO", "10.46.0.44", "Robot d'entretien R2-ASPI : début du nettoyage du hall"],
-    ["01:03:18", "INFO", "10.46.0.44", "Robot d'entretien R2-ASPI : bloqué contre le socle de la station ARÈS"],
-    ["01:03:59", "INFO", "10.46.0.44", "Robot d'entretien R2-ASPI : débloqué, reprise du nettoyage"],
-    ["01:15:26", "INFO", "10.46.0.20", "Rotation des journaux : archives-core.log.1 compressé"],
-    ["01:22:40", "INFO", "10.46.0.12", "Vitrine S-02 « Vaccins ARNm » : humidité 41 %, RAS"],
-    ["01:37:13", "WARN", "10.46.0.31", "Machine à café du poste de sécurité : réservoir vide"],
-    ["01:48:02", "INFO", "10.46.0.20", "Exposition éphémère du jour préparée : 1 pièce sortie des réserves"],
-    ["02:01:55", "INFO", "10.46.0.12", "Ronde automatique des vitrines (salle 03) : RAS"],
-    ["02:09:31", "ERROR", "10.46.0.20", "Imprimante du hall : bourrage papier (comme d'habitude)"],
-    ["02:16:44", "INFO", "10.46.0.44", "Robot d'entretien R2-ASPI : retour à la base de recharge"],
-    ["02:28:19", "INFO", "10.46.0.12", "Éclairage de nuit du Mur du futur : 12 % de luminosité"],
-    ["02:39:07", "INFO", "10.46.0.20", "Contrôle d'intégrité des archives : 40/40 années OK"],
-    ["02:51:36", "WARN", "10.46.0.31", "Caméra 07 : un pigeon devant l'objectif depuis 6 minutes"],
-    ["03:02:48", "INFO", "10.46.0.20", "Synchronisation horaire NTP : décalage 0,002 s"],
-    ["03:14:15", "WARN", "203.0.113.66", "GET /archives/export?token=RkxBR3t0cmFjZV9mYW50b21lfQ== (agent : chrono-pirate/1.0)"],
-    ["03:14:16", "ERROR", "10.46.0.20", "ARCHIVES-CORE : accès principal verrouillé par un processus inconnu"],
-    ["03:16:02", "INFO", "10.46.0.31", "Alerte transmise au technicien de nuit"],
-    ["03:18:40", "INFO", "10.46.0.12", "Vitrine E-01 « Trou noir » : température 18,9 °C, RAS"],
-    ["03:25:11", "WARN", "10.46.0.31", "Technicien de nuit : demande de café en urgence (refusée, réservoir vide)"],
-    ["03:33:57", "INFO", "10.46.0.44", "Robot d'entretien R2-ASPI : en veille"],
-    ["03:41:22", "INFO", "10.46.0.20", "Console de secours accessible sur le réseau interne"],
-    ["03:47:05", "INFO", "10.46.0.12", "Ronde automatique des vitrines (salle 06) : RAS"]
-  ];
-
-  /* ---------- État de la partie (sauvegardé) ---------- */
-  const fresh = () => ({ start: null, penalty: 0, solved: 0, hints: { 1: 0, 2: 0, 3: 0, 4: 0 }, finished: null, remaining: null,
-                         logged: false, unlocked: false, restored: false, a11y: false, history: [] });
-  let st = Object.assign(fresh(), M.load(KEY, {}));
-  // Un seul mode accessibilité pour tout le site (clé m2046-simple, partagée avec le musée)
-  st.a11y = M.load("m2046-simple", false);
-  const save = () => M.save(KEY, st);
   const $ = (id) => document.getElementById(id);
-  const live = (msg) => { $("esc-live").textContent = ""; setTimeout(() => ($("esc-live").textContent = msg), 50); };
-  const norm = (txt) => {
-    let t = txt.trim().toLowerCase().replace(/\s+/g, "");
-    if (!t.startsWith("flag{")) t = `flag{${t.replace(/^\{|\}$/g, "")}}`;
-    return t;
+  const fresh = () => ({ started: false, used: 0, solved: 0, hints: { 1: 0, 2: 0, 3: 0, 4: 0 }, flags: {}, current: 1, unlocked: false, done: false });
+  let st = Object.assign(fresh(), M.load(KEY, {}));
+  let a11y = M.load("m2046-simple", false);
+  const quiet = () => a11y || M.reducedMotion();
+  const save = () => M.save(KEY, st);
+  const live = (t) => { $("esc-live").textContent = ""; requestAnimationFrame(() => { $("esc-live").textContent = t; }); };
+  const fmt = (s) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
+  const norm = (s) => s.trim().toLowerCase().replace(/\s+/g, "");
+  const sha = async (s) => {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   };
+  const unseal = (b64, key) => [...atob(b64)].map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).join("");
 
-  /* ---------- Chrono ---------- */
-  const remaining = () => {
-    if (st.finished) return st.remaining;
-    if (!st.start) return DURATION;
-    return Math.round(DURATION - (Date.now() - st.start) / 1000 - st.penalty);
-  };
-  const fmt = (s) => {
-    const neg = s < 0; s = Math.abs(s);
-    return `${neg ? "-" : ""}${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  };
-  function tick() {
-    const timeEl = $("esc-time");
-    if (st.a11y) { timeEl.textContent = "désactivé"; $("esc-timeup").hidden = true; return; }
-    const r = remaining();
-    timeEl.textContent = fmt(Math.max(0, r));
-    $("esc-timer").classList.toggle("low", r <= 300 && r > 0 && !st.finished);
-    $("esc-timeup").hidden = !(r <= 0 && st.start && !st.finished);
+  /* ---------- Chrono : s'arrête si l'onglet est caché, coupé en mode accessibilité ---------- */
+  function renderTimer() {
+    const left = DURATION - st.used;
+    if (a11y) { $("esc-time").textContent = "Désactivé"; $("esc-timer").classList.remove("danger"); $("esc-timeup").hidden = true; return; }
+    $("esc-time").textContent = fmt(left);
+    $("esc-timer").classList.toggle("danger", st.started && left < 5 * 60);
+    $("esc-timeup").hidden = !(st.started && left <= 0 && !st.done);
+  }
+  setInterval(() => {
+    if (!st.started || st.done || a11y || document.hidden) return;
+    st.used += 1;
+    if (DURATION - st.used === 0) live("Temps écoulé. La mission continue.");
+    renderTimer(); save();
+  }, 1000);
+  function penalty() {
+    st.used += 60; save(); renderTimer();
+    if (quiet()) return;
+    const p = $("esc-penalty");
+    p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
   }
 
-  /* ---------- Affichage des étapes ---------- */
-  function render() {
-    $("esc-brief").hidden = !!st.start;
-    $("esc-steps").hidden = !st.start;
-    document.body.classList.toggle("esc-a11y", st.a11y);
-    $("esc-a11y").setAttribute("aria-pressed", st.a11y);
-
-    document.querySelectorAll("#esc-progress li").forEach((li) => {
-      const n = Number(li.dataset.p);
-      li.className = n <= st.solved ? "done" : n === st.solved + 1 && st.start ? "current" : "";
-      li.setAttribute("aria-label", `Étape ${n} : ${n <= st.solved ? "réussie" : n === st.solved + 1 ? "en cours" : "verrouillée"}`);
+  /* ---------- Onglets (motif ARIA tabs : flèches, Début, Fin) ---------- */
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  function select(n, focus) {
+    st.current = n; save();
+    tabs.forEach((t) => {
+      const on = Number(t.dataset.tab) === n;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
     });
-
-    document.querySelectorAll(".esc-step").forEach((step) => {
-      const n = Number(step.dataset.step);
-      const locked = n > st.solved + 1, done = n <= st.solved;
-      step.classList.toggle("locked", locked);
-      step.classList.toggle("done", done);
-      step.querySelector("[data-body]").hidden = locked;
-      step.querySelector("[data-status]").textContent = locked ? "Scellé · validez l'étape précédente" : done ? "Flag validé" : "En cours";
-      if (!locked && !step.querySelector(".esc-extra")) buildExtras(step, n);
-      const extra = step.querySelector(".esc-extra");
-      if (extra) {
-        extra.hidden = locked;
-        extra.querySelectorAll("[data-hint]").forEach((b) => {
-          const i = Number(b.dataset.hint);
-          b.disabled = st.hints[n] >= i || (i === 2 && st.hints[n] < 1);
-        });
-        extra.querySelector(".esc-hints-out").innerHTML = HINTS[n].slice(0, st.hints[n])
-          .map((h, i) => `<p><strong>Indice ${i + 1} :</strong> ${M.escape(h)}</p>`).join("");
-        const form = extra.querySelector("form");
-        form.querySelector("input").disabled = done;
-        form.querySelector("button").disabled = done;
-        if (done) form.querySelector("input").value = form.querySelector("input").value || "FLAG validé";
-      }
-    });
-
-    if (st.logged) showLoginSuccess();
-    $("esc-win").hidden = !st.finished;
-    if (st.finished) renderWin();
-    tick();
+    document.querySelectorAll(".esc-step").forEach((p) => { p.hidden = Number(p.dataset.step) !== n; });
   }
+  $("esc-tabs").addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) select(Number(t.dataset.tab)); });
+  $("esc-tabs").addEventListener("keydown", (e) => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    const to = { ArrowRight: (i + 1) % 4, ArrowLeft: (i + 3) % 4, Home: 0, End: 3 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); select(to + 1, true);
+  });
 
-  // Indices + formulaire du flag, ajoutés sous chaque étape débloquée
-  function buildExtras(step, n) {
-    const box = document.createElement("div");
-    box.className = "esc-extra";
-    box.innerHTML = `
-      <div class="esc-hints">
-        <button class="esc-btn esc-btn-ghost esc-btn-small" type="button" data-hint="1">Indice 1 (−1 min)</button>
-        <button class="esc-btn esc-btn-ghost esc-btn-small" type="button" data-hint="2">Indice 2 (−1 min)</button>
-        <div class="esc-hints-out" aria-live="polite"></div>
+  /* ---------- Blocs ajoutés à chaque étape : flag, indices, notion ---------- */
+  document.querySelectorAll(".esc-step").forEach((step) => {
+    const n = Number(step.dataset.step);
+    step.querySelector("[data-body]").insertAdjacentHTML("afterend", `
+      <p class="esc-locked" data-locked>Verrouillé · résolvez d'abord l'étape 0${n - 1}.</p>
+      <form class="esc-flag" data-flag novalidate>
+        <div class="esc-field"><label for="flag-${n}">Flag de l'étape 0${n}</label>
+          <input type="text" id="flag-${n}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="flag-${n}-msg"></div>
+        <button class="esc-btn" type="submit">Valider le flag</button>
+        <p class="esc-msg" id="flag-${n}-msg" role="status"></p>
+      </form>
+      <div class="esc-hints" data-hints>
+        <p class="esc-label">Indices · −1:00 chacun</p>
+        <div class="esc-hint-btns">${[1, 2, 3].map((h) => `<button class="esc-btn esc-btn-ghost esc-btn-s" type="button" data-hint="${h}">Indice ${h}</button>`).join("")}</div>
+        <ol class="esc-hint-list" data-hint-list></ol>
       </div>
-      <form class="esc-flag" novalidate>
-        <label for="flag-${n}">Flag de l'étape ${n}</label>
-        <div class="esc-flag-row">
-          <input type="text" id="flag-${n}" placeholder="FLAG{...}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="flag-${n}-msg">
-          <button class="esc-btn" type="submit">Valider le flag</button>
-        </div>
-        <p class="esc-feedback" id="flag-${n}-msg" role="status"></p>
-      </form>`;
-    step.append(box);
-    box.querySelectorAll("[data-hint]").forEach((b) => b.addEventListener("click", () => {
-      st.hints[n] = Number(b.dataset.hint);
-      st.penalty += HINT_COST;
-      save(); render();
-      live(`Indice ${b.dataset.hint} affiché. Une minute de pénalité.`);
-    }));
-    box.querySelector("form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = box.querySelector("input"), msg = box.querySelector(".esc-feedback");
-      if (!input.value.trim()) { msg.className = "esc-feedback bad"; msg.textContent = "Le champ est vide. Même le pirate fait mieux."; input.focus(); return; }
-      if (hash(norm(input.value)) === FLAG_HASH[n]) {
-        st.solved = Math.max(st.solved, n);
-        step.classList.add("just-done");
-        msg.className = "esc-feedback ok";
-        msg.textContent = n < 4 ? "Flag accepté. Le dossier suivant est descellé." : "Flag accepté. Restauration terminée.";
-        if (n === 4) finish();
-        save(); render();
-        live(msg.textContent);
-        const next = document.querySelector(`.esc-step[data-step="${n + 1}"]`);
-        if (next) { next.scrollIntoView({ block: "start", behavior: M.reducedMotion() || st.a11y ? "auto" : "smooth" }); next.querySelector("h2").setAttribute("tabindex", "-1"); next.querySelector("h2").focus({ preventScroll: true }); }
-      } else {
-        msg.className = "esc-feedback bad";
-        msg.textContent = "Flag refusé. Vérifiez l'orthographe : le format attendu est FLAG{mots_en_minuscules}.";
-        input.setAttribute("aria-invalid", "true");
-        input.focus();
-      }
+      <aside class="esc-notion" data-notion hidden><p class="esc-label">Ce qu'il faut retenir</p><p>${NOTIONS[n]}</p></aside>`);
+    step.querySelector("[data-flag]").addEventListener("submit", (e) => { e.preventDefault(); checkFlag(n); });
+    step.querySelector("[data-hints]").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hint]"); if (!b || b.disabled) return;
+      st.hints[n] = Math.max(st.hints[n], Number(b.dataset.hint));
+      penalty(); renderStep(step); live(`Indice ${b.dataset.hint} : ${HINTS[n][b.dataset.hint - 1]} Une minute de pénalité.`);
     });
+  });
+
+  function renderStep(step) {
+    const n = Number(step.dataset.step);
+    const locked = n > st.solved + 1, solved = n <= st.solved;
+    step.querySelector("[data-body]").hidden = locked;
+    step.querySelector("[data-locked]").hidden = !locked;
+    step.querySelector("[data-flag]").hidden = locked || solved;
+    step.querySelector("[data-hints]").hidden = locked || solved;
+    step.querySelector("[data-notion]").hidden = !solved;
+    const status = step.querySelector("[data-status]");
+    status.textContent = solved ? `✓ Résolu · ${st.flags[n]}` : locked ? "Verrouillé" : "En cours";
+    status.dataset.state = solved ? "ok" : locked ? "lock" : "on";
+    step.querySelectorAll("[data-hint]").forEach((b) => { b.disabled = Number(b.dataset.hint) !== st.hints[n] + 1; });
+    step.querySelector("[data-hint-list]").innerHTML = HINTS[n].slice(0, st.hints[n]).map((h) => `<li>${M.escape(h)}</li>`).join("");
+    const tab = $(`tab-${n}`);
+    tab.dataset.state = solved ? "ok" : locked ? "lock" : "on";
+    tab.setAttribute("aria-disabled", locked);
+    tab.querySelector(".esc-tab-state").textContent = solved ? " · résolu" : locked ? " · verrouillé" : " · en cours";
   }
 
-  /* ---------- Étape 1 : connexion au panneau de maintenance ---------- */
-  function showLoginSuccess() {
-    $("s1-out").className = "esc-out ok";
-    $("s1-out").textContent = `Connexion réussie. Bienvenue, conservateur. Jeton de session : ${atob("RkxBR3tpbnNwZWN0ZXVyXzIwNDZ9")}`;
+  function render() {
+    $("esc-brief").hidden = st.started;
+    $("esc-game").hidden = !st.started || st.done;
+    $("esc-win").hidden = !st.done;
+    document.querySelectorAll(".esc-step").forEach(renderStep);
+    const lines = [1, 2, 3, 4].filter((n) => n <= st.solved)
+      .map((n) => `<li><button type="button" data-goto="${n}"><span aria-hidden="true">✓</span> 0${n} ${NAMES[n]} · <code>${M.escape(st.flags[n])}</code></button></li>`).join("");
+    $("esc-done").innerHTML = lines;
+    $("esc-done").hidden = !lines;
+    select(Math.min(st.current, st.solved + 1));
+    renderTimer();
+    if (st.done) renderWin();
   }
-  $("s1-login").addEventListener("submit", (e) => {
+  $("esc-done").addEventListener("click", (e) => { const b = e.target.closest("[data-goto]"); if (b) select(Number(b.dataset.goto), true); });
+
+  async function checkFlag(n) {
+    const input = $(`flag-${n}`), msg = $(`flag-${n}-msg`);
+    const raw = input.value;
+    const show = (text, ok) => { msg.textContent = text; msg.className = `esc-msg ${ok ? "ok" : "bad"}`; };
+    if (!/^\s*flag\s*\{.+\}\s*$/i.test(raw)) { show("Flag invalide : format attendu FLAG{...}", false); input.focus(); return; }
+    if (!(window.crypto && crypto.subtle)) { show("Vérification impossible : ce navigateur bloque le module de chiffrement. Ouvrez le site en https.", false); return; }
+    if (await sha(norm(raw)) !== HASH[n]) { show("Flag refusé : la valeur ne correspond pas. Vérifiez chaque caractère.", false); input.select(); return; }
+    st.flags[n] = `FLAG{${norm(raw).slice(5, -1)}}`;
+    st.solved = Math.max(st.solved, n);
+    if (n === 4) { st.done = true; M.save("m2046-escape-done", { remaining: Math.max(0, DURATION - st.used), date: Date.now() }); }
+    else st.current = n + 1;
+    save();
+    live(n === 4 ? "Flag 4 accepté. Archives restaurées." : `Flag ${n} accepté. Étape 0${n + 1} déverrouillée.`);
+    render();
+    document.querySelector(`.esc-step[data-step="${Math.min(4, n + 1)}"]`)?.classList.add("just-open");
+    if (n === 4) $("win-title").focus();
+  }
+
+  /* ---------- Étape 1 : connexion ---------- */
+  let tries = 0;
+  $("s1-login").addEventListener("submit", async (e) => {
     e.preventDefault();
     const user = $("s1-user").value.trim().toLowerCase(), pass = $("s1-pass").value.trim();
-    if (hash(user) === USER_HASH && hash(pass) === PASS_HASH) {
-      st.logged = true; save(); showLoginSuccess(); live("Connexion réussie. Le flag de l'étape 1 est affiché.");
-    } else {
-      $("s1-out").className = "esc-out bad";
-      $("s1-out").textContent = "Accès refusé. Tentative enregistrée (mais personne ne lit les journaux, rassurez-vous).";
+    const out = $("s1-out");
+    if (!(window.crypto && crypto.subtle)) { out.textContent = "Connexion impossible : module de chiffrement indisponible (ouvrez le site en https)."; return; }
+    if (await sha(`${user}:${pass}`) !== HASH.login) {
+      tries += 1;
+      out.className = "esc-out bad";
+      out.textContent = `Accès refusé. Tentative ${tries}/∞. Le pirate a laissé un fichier : merci.txt`;
+      return;
     }
+    out.className = "esc-out ok";
+    out.textContent = `Accès accordé. Fichier récupéré : flag.txt → ${unseal(SEALED[1], pass)}`;
   });
 
-  /* ---------- Étape 2 : décrypteur César ---------- */
-  const caesar = (t, k) => t.replace(/[a-z]/gi, (c) => {
-    const b = c <= "Z" ? 65 : 97;
-    return String.fromCharCode(((c.charCodeAt(0) - b + k) % 26 + 26) % 26 + b);
+  /* ---------- Étape 2 : César ---------- */
+  const cipher = $("s2-cipher").textContent;
+  const caesar = (txt, k) => txt.replace(/[a-z]/gi, (c) => {
+    const base = c <= "Z" ? 65 : 97;
+    return String.fromCharCode(((c.charCodeAt(0) - base + k) % 26) + base);
   });
   const shift = $("s2-shift");
-  const updateCipher = () => {
-    $("s2-shift-val").textContent = shift.value;
-    $("s2-out").textContent = caesar($("s2-cipher").textContent, Number(shift.value));
-  };
-  shift.addEventListener("input", updateCipher);
-  updateCipher();
+  const decode = () => { $("s2-shift-val").textContent = shift.value; $("s2-out").textContent = caesar(cipher, Number(shift.value)); };
+  shift.addEventListener("input", decode);
+  decode();
 
-  /* ---------- Étape 3 : visionneuse de journaux + décodeur Base64 ---------- */
-  function renderLogs() {
-    const q = $("s3-search").value.trim().toLowerCase(), lvl = $("s3-level").value;
-    const rows = LOGS.filter(([t, l, ip, m]) => (!lvl || l === lvl) && (!q || `${t} ${l} ${ip} ${m}`.toLowerCase().includes(q)));
-    $("s3-count").textContent = `${rows.length} ligne${rows.length > 1 ? "s" : ""} sur ${LOGS.length}`;
-    $("s3-logs").innerHTML = rows.map(([t, l, ip, m]) =>
-      `<li class="lvl-${l.toLowerCase()}"><span class="t">${t}</span><span class="l">${l}</span><span class="ip">${ip}</span><span class="m">${M.escape(m)}</span></li>`).join("")
-      || "<li>Aucune ligne ne correspond.</li>";
+  /* ---------- Étape 3 : journal (bruit réaliste + une adresse qui revient toutes les 15 min) ---------- */
+  const IP = "203.0.113.47";
+  const LOG = [];
+  const at = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}:${String((m * 37) % 60).padStart(2, "0")}`;
+  const add = (m, level, text) => LOG.push({ m, level, text });
+  for (let m = 0; m <= 195; m += 15) add(m, "INFO", `healthcheck: disque ${68 + (m % 7)} %, salle serveur ${(19 + (m % 4) / 10).toFixed(1).replace(".", ",")} °C, ventilation nominale`);
+  for (let m = 7; m <= 187; m += 15) add(m, "WARN", m % 30 === 7
+    ? `auth: session SSH ouverte pour « archives » depuis ${IP} (clé inconnue)`
+    : `nginx: GET /export/fiches?lot=${String(m).padStart(3, "0")} 200 · 2,4 Mo · client ${IP}`);
+  for (let m = 30; m <= 180; m += 30) add(m, "INFO", `cron: sauvegarde incrémentale /archives terminée (${(1.8 + m / 300).toFixed(1).replace(".", ",")} Go, ${40 + m % 13} s)`);
+  for (let m = 10; m <= 190; m += 30) add(m, "INFO", "nginx: GET /healthz 200 · sonde interne 10.0.4.2");
+  for (let m = 20; m <= 200; m += 60) add(m, "INFO", "ntp: horloge synchronisée sur pool.ntp.org (écart 3 ms)");
+  add(41, "WARN", "badge: lecteur porte B, badge 0042 (G. Martin) refusé · badge expiré");
+  add(43, "INFO", "badge: lecteur porte B, ouverture manuelle par le poste de sécurité");
+  add(72, "INFO", "clim: consigne salle serveur ramenée à 19 °C");
+  add(118, "INFO", "vitrine: salle 04, capteur d'ouverture réarmé");
+  add(140, "WARN", "disque: /var/archives à 85 % · purge planifiée à 06:00");
+  add(172, "ERROR", `export: transfert sortant non autorisé vers ${IP} · contenu=RkxBR3t0cmFjZV9mYW50b21lfQ==`);
+  add(192, "INFO", "auth: session locale ouverte pour « technicien » (poste de sécurité)");
+  LOG.sort((a, b) => a.m - b.m);
+
+  const search = $("s3-search"), level = $("s3-level");
+  function filterLog() {
+    const q = search.value.trim().toLowerCase(), lv = level.value;
+    const rows = LOG.filter((l) => (!lv || l.level === lv) && (!q || `${at(l.m)} ${l.level} ${l.text}`.toLowerCase().includes(q)));
+    $("s3-count").textContent = `${rows.length} ligne${rows.length > 1 ? "s" : ""} sur ${LOG.length}`;
+    const re = q && new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    const mark = (s) => re ? M.escape(s).replace(re, (x) => `<mark>${x}</mark>`) : M.escape(s);
+    $("s3-logs").innerHTML = rows.length
+      ? rows.map((l) => `<li class="lv-${l.level.toLowerCase()}"><time>${at(l.m)}</time><span class="lv">${l.level}</span><span class="msg">${mark(l.text)}</span></li>`).join("")
+      : `<li class="esc-empty">Aucune ligne ne correspond à « ${M.escape(search.value.trim() || lv)} ».</li>`;
   }
-  $("s3-search").addEventListener("input", renderLogs);
-  $("s3-level").addEventListener("input", renderLogs);
-  renderLogs();
+  search.addEventListener("input", filterLog);
+  level.addEventListener("change", filterLog);
+  filterLog();
   $("s3-decode").addEventListener("click", () => {
-    const raw = $("s3-b64").value.trim().replace(/^.*token=/, "");
+    const res = $("s3-b64-out"), v = $("s3-b64").value.trim();
     try {
-      const out = decodeURIComponent(escape(atob(raw)));
-      $("s3-b64-out").textContent = out || "(vide)";
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(v)) throw new Error("format");
+      res.textContent = new TextDecoder().decode(Uint8Array.from(atob(v), (c) => c.charCodeAt(0)));
+      res.classList.remove("bad");
     } catch {
-      $("s3-b64-out").textContent = "Impossible de décoder : ce n'est pas du Base64 valide.";
+      res.textContent = "Chaîne invalide : Base64 attendu (lettres, chiffres, + et /, terminée par = au besoin).";
+      res.classList.add("bad");
     }
   });
 
-  /* ---------- Étape 4 : terminal ---------- */
-  const out = $("s4-out"), cmdInput = $("s4-cmd");
+  /* ---------- Étape 4 : console de secours ---------- */
+  const out = $("s4-out"), cmd = $("s4-cmd");
   const FILES = {
-    "readme.txt": "Console de secours d'ARCHIVES-CORE.\nL'accès principal est verrouillé. Seuls les ports ouverts peuvent être déverrouillés.\nRappel de Gérard : « unlock <port> <clé> », puis « restore ».",
-    "journal_pirate.log": "[chrono-pirate] Note pour moi-même :\n- Le cœur des archives est planqué derrière un port. Pas le 80, trop évident.\n- Le bon port ? L'année où ils prétendent avoir tout sauvé. Quelle prétention.\n- La clé, c'est la trace que j'ai laissée dans leurs journaux. Ils ne lisent jamais les journaux.",
-    "ports.conf": "Permission refusée. Bien essayé."
+    "merci.txt": "Merci pour les archives. Le port ? Un scan rapide ne le verra pas. — P.",
+    "notes_gerard.txt": "Le scan rapide ne teste que les ports courants. Pour tout voir : scan --all.\nPenser à racheter du café.",
+    "ports.conf": "22   ssh\n80   http   # panneau de maintenance v3.1\n443  https\n# tout le reste : fermé (normalement)",
   };
-  // La console répond ligne par ligne, comme un vrai terminal (instantané en mode accessibilité ou animations réduites)
+  const COMMANDS = ["help", "clear", "ls", "cat", "scan", "unlock", "restore", "sudo"];
   let queue = Promise.resolve();
+  // la console répond ligne par ligne comme un vrai terminal ; instantané si animations réduites
   const print = (text, cls = "") => {
     queue = queue.then(() => new Promise((done) => {
-      const lines = text.split("\n");
-      const fast = st.a11y || M.reducedMotion();
+      const lines = String(text).split("\n");
       const step = () => {
         const row = document.createElement("div");
         if (cls) row.className = cls;
         row.textContent = lines.shift();
         out.append(row);
         out.scrollTop = out.scrollHeight;
-        lines.length ? setTimeout(step, fast ? 0 : 28) : done();
+        lines.length ? setTimeout(step, quiet() ? 0 : 28) : done();
       };
       step();
     }));
   };
-  const COMMANDS = {
-    help: () => print("Commandes disponibles :\n  help              cette aide\n  ls                lister les fichiers\n  cat <fichier>     lire un fichier\n  scan              lister les ports du serveur\n  unlock <port> <clé>  déverrouiller un port\n  restore           lancer la restauration des archives\n  whoami, date, clear"),
-    ls: () => print("readme.txt   journal_pirate.log   ports.conf"),
-    cat: (args) => {
-      if (!args[0]) return print("cat : quel fichier ? Essayez ls.", "err");
-      FILES[args[0]] ? print(FILES[args[0]], args[0] === "ports.conf" ? "err" : "") : print(`cat : ${args[0]} : fichier introuvable`, "err");
-    },
-    scan: () => print("Analyse des ports d'ARCHIVES-CORE…\nPORT       ÉTAT      SERVICE\n22/tcp     filtré    ssh\n80/tcp     ouvert    http (leurre : page « Rien à voir ici »)\n443/tcp    ouvert    https (miroir en lecture seule)\n2046/tcp   ouvert    archives-core (VERROUILLÉ)\n8080/tcp   fermé     -"),
-    unlock: (args) => {
-      if (!args[0]) return print("Usage : unlock <port> <clé>", "err");
-      if (args[0] !== "2046") return print(`Port ${args[0]} : ce n'est pas le cœur des archives. Le pirate ricane quelque part.`, "err");
-      if (!args[1]) return print("Port 2046 trouvé. Clé requise : unlock 2046 <clé>", "warn");
-      const k = args[1].toLowerCase().replace(/^flag\{|\}$/g, "");
-      if (hash(k) !== KEY3_HASH) return print("Clé refusée. Indice : la trace laissée dans les journaux.", "err");
-      st.unlocked = true; save();
-      print("Clé acceptée. Port 2046 déverrouillé.\nLancez « restore » pour restaurer les archives.", "ok");
-    },
-    restore: () => {
-      if (!st.unlocked) return print("restore : le cœur des archives est toujours verrouillé.", "err");
-      st.restored = true; save();
-      print("Restauration en cours…\n[##########] 40/40 années restaurées\nPirate temporel déconnecté. Café toujours vide.", "ok");
-      print(`Code de clôture de l'incident : ${atob("RkxBR3ttdXNlZV9zYXV2ZV8yMDQ2fQ==")}`, "ok");
-      print("Entrez ce code dans le champ « Flag de l'étape 4 » pour clore l'incident.");
-    },
-    whoami: () => print("technicien_de_nuit (niveau de caféine : critique)"),
-    date: () => print("Jeudi 3 décembre 2046, 03:47 (heure du serveur)"),
-    clear: () => { out.innerHTML = ""; }
-  };
-  let histIndex = -1;
+  const history = []; let hpos = 0;
+  function run(raw) {
+    const [name, ...args] = raw.trim().split(/\s+/);
+    print(`technicien@archives-core:~$ ${raw}`, "cmd");
+    switch ((name || "").toLowerCase()) {
+      case "": return;
+      case "help": return print("help             cette liste\nclear            vider l'écran\nls               lister les fichiers\ncat <fichier>    afficher un fichier\nscan [--all]     scanner les ports (rapide ou complet)\nunlock <port>    retirer le verrou du pirate sur un port\nrestore          restaurer les archives\n↑ ↓ : historique · Tab : compléter");
+      case "clear": queue = queue.then(() => { out.innerHTML = ""; }); return;
+      case "ls": return print(Object.keys(FILES).join("   "));
+      case "cat":
+        if (!args[0]) return print("cat : nom de fichier manquant. Exemple : cat merci.txt", "err");
+        return FILES[args[0]] ? print(FILES[args[0]]) : print(`cat : ${args[0]} : fichier introuvable`, "err");
+      case "scan": {
+        const all = ["--all", "-a", "-p-"].includes(args[0]);
+        print(`Scan ${all ? "complet (65 535 ports)" : "rapide (1 000 ports courants)"} de 10.0.4.17…`);
+        print("PORT      ÉTAT     SERVICE\n22/tcp    ouvert   ssh\n80/tcp    ouvert   http (panneau v3.1)\n443/tcp   ouvert   https");
+        return all ? print("2046/tcp  filtré   archives-core · verrou posé par un tiers", "warn")
+          : print("Ports non courants ignorés. Pour un scan complet : scan --all");
+      }
+      case "unlock": {
+        const port = args[0];
+        if (!port) return print("unlock : port manquant. Usage : unlock <port>", "err");
+        if (!/^\d+$/.test(port)) return print(`unlock : port invalide « ${port} »`, "err");
+        if (port !== "2046") return print(`unlock : le port ${port} n'est pas verrouillé. Rien à faire.`, "err");
+        st.unlocked = true; save();
+        return print("Verrou du pirate retiré sur 2046/tcp.\nRéponse du pirate : « Déjà ? Vous trichez. »", "ok");
+      }
+      case "restore":
+        if (!st.unlocked) return print("restore : archives inaccessibles. Un port est encore verrouillé.", "err");
+        print("Restauration de ARCHIVES-CORE…\n[1/3] vérification des sommes de contrôle… ok\n[2/3] réindexation de 18 fiches… ok\n[3/3] fermeture de la session pirate… ok");
+        return print(`Restauration terminée. Fichier de contrôle : ${unseal(SEALED[4], "2046:archives")}`, "ok");
+      case "sudo": return print("sudo : vous êtes technicien, pas administrateur. Le pirate, lui, l'est. Pour l'instant.", "err");
+      default: return print(`commande introuvable : ${name}. Tapez help.`, "err");
+    }
+  }
   $("s4-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const raw = cmdInput.value.trim();
-    cmdInput.value = "";
-    if (!raw) return;
-    print(`technicien@archives-core:~$ ${raw}`, "cmd");
-    st.history.push(raw); st.history = st.history.slice(-30); histIndex = -1; save();
-    const [cmd, ...args] = raw.split(/\s+/);
-    (COMMANDS[cmd.toLowerCase()] || (() => print(`${cmd} : commande inconnue. Tapez help.`, "err")))(args);
+    const v = cmd.value; cmd.value = "";
+    if (v.trim()) { history.push(v); hpos = history.length; }
+    run(v);
   });
-  // flèches haut / bas : historique des commandes
-  cmdInput.addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-    e.preventDefault();
-    const h = st.history;
-    if (!h.length) return;
-    histIndex = e.key === "ArrowUp" ? (histIndex < 0 ? h.length - 1 : Math.max(0, histIndex - 1)) : (histIndex < 0 ? -1 : histIndex + 1);
-    if (histIndex >= h.length) histIndex = -1;
-    cmdInput.value = histIndex < 0 ? "" : h[histIndex];
+  cmd.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp" && history.length) { e.preventDefault(); hpos = Math.max(0, hpos - 1); cmd.value = history[hpos]; }
+    else if (e.key === "ArrowDown" && history.length) { e.preventDefault(); hpos = Math.min(history.length, hpos + 1); cmd.value = history[hpos] || ""; }
+    else if (e.key === "Tab" && cmd.value.trim()) {
+      // Tab complète la commande, puis le nom de fichier après « cat » ; vide, Tab sert à quitter le champ
+      e.preventDefault();
+      const parts = cmd.value.split(" ");
+      const pool = parts.length === 1 ? COMMANDS : parts[0] === "cat" ? Object.keys(FILES) : [];
+      const last = parts[parts.length - 1];
+      const hits = pool.filter((c) => c.startsWith(last));
+      if (hits.length === 1) { parts[parts.length - 1] = hits[0] + (parts.length === 1 ? " " : ""); cmd.value = parts.join(" "); }
+      else if (hits.length > 1) print(hits.join("   "));
+    }
   });
-  print("ARCHIVES-CORE · console de secours v1.4\nConnexion établie. Tapez help pour la liste des commandes.");
-  $("s4-term").addEventListener("click", (e) => { if (!e.target.closest("button, a")) cmdInput.focus(); });
+  print("ARCHIVES-CORE · console de secours · liaison série 9600 bauds\nUn fichier a été ajouté cette nuit dans votre dossier. Tapez help.");
 
   /* ---------- Fin de mission ---------- */
-  function finish() {
-    if (st.finished) return;
-    st.remaining = st.a11y ? null : remaining();
-    st.finished = Date.now();
-    M.save("m2046-escape-done", { remaining: st.remaining, date: st.finished });
-  }
-  function renderWin() {
-    const r = st.remaining;
-    $("win-text").textContent = r === null
-      ? "Mission accomplie en mode accessibilité (sans chrono)."
-      : r > 0 ? `Mission accomplie avec ${fmt(r)} d'avance sur le chrono. Indices utilisés : ${Object.values(st.hints).reduce((a, b) => a + b, 0)}.`
-              : `Mission accomplie, avec ${fmt(-r)} de retard sur le chrono. L'essentiel est que le musée soit sauvé.`;
-    // flags encodés en Base64 pour ne pas les laisser lisibles dans le code
-    $("win-flags").innerHTML = ["RkxBR3tpbnNwZWN0ZXVyXzIwNDZ9", "RkxBR3thcmNoaXZlX2RlY2hpZmZyZWV9", "RkxBR3t0cmFjZV9mYW50b21lfQ==", "RkxBR3ttdXNlZV9zYXV2ZV8yMDQ2fQ=="]
-      .map((f, i) => `<li><span>Étape ${i + 1}</span> ${atob(f)}</li>`).join("");
-  }
-
-  /* ---------- Boutons généraux ---------- */
-  $("esc-start").addEventListener("click", () => {
-    st.start = Date.now(); save(); render();
-    live("Chrono lancé. Étape 1 : le panneau de maintenance.");
-    const h = document.querySelector('.esc-step[data-step="1"] h2');
-    h.setAttribute("tabindex", "-1"); h.focus();
-  });
-  // le bouton de la barre d'incident pilote le même mode que celui de l'en-tête
-  $("esc-a11y").addEventListener("click", () => document.querySelector(".simple-toggle").click());
-  document.addEventListener("simple-change", () => {
-    st.a11y = document.body.classList.contains("simple"); save(); render();
-    live(st.a11y ? "Mode accessibilité activé : contraste renforcé, animations et chrono désactivés." : "Mode accessibilité désactivé.");
-  });
-  const reset = () => {
-    if (!confirm("Réinitialiser la mission ? Votre progression et le chrono repartiront de zéro.")) return;
-    st = fresh(); st.a11y = M.load("m2046-simple", false); save();
-    location.reload();
+  const hintsUsed = () => Object.values(st.hints).reduce((a, b) => a + b, 0);
+  const rank = () => {
+    const h = hintsUsed(), left = DURATION - st.used;
+    if (h <= 1 && (a11y || left >= 15 * 60)) return "Légende";
+    if (h <= 4 && (a11y || left > 0)) return "Gardien";
+    return "Archiviste";
   };
-  $("esc-reset").addEventListener("click", reset);
-  $("esc-replay").addEventListener("click", reset);
-
-  // Briefing : effet de saisie clavier (sauf animations réduites)
-  if (!st.start && !M.reducedMotion() && !st.a11y) {
-    const paras = [...$("esc-brief-text").querySelectorAll("p")];
-    paras.forEach((p) => { p.dataset.html = p.innerHTML; p.style.visibility = "hidden"; });
-    let i = 0;
-    const next = () => {
-      if (i >= paras.length) return;
-      const p = paras[i++], text = p.textContent;
-      p.style.visibility = "visible"; p.textContent = "";
-      let c = 0;
-      const step = setInterval(() => {
-        c += 3; p.textContent = text.slice(0, c);
-        if (c >= text.length) { clearInterval(step); p.innerHTML = p.dataset.html; next(); }
-      }, 12);
-    };
-    next();
+  function renderWin() {
+    $("win-time").textContent = a11y ? `${fmt(st.used)} (chrono désactivé)` : `${fmt(st.used)} sur 30:00${st.used > DURATION ? " · dépassement" : ""}`;
+    $("win-hints").textContent = `${hintsUsed()} sur 12`;
+    $("win-rank").textContent = rank();
+    $("win-flags").innerHTML = [1, 2, 3, 4].map((n) => `<li><span aria-hidden="true">✓</span> 0${n} ${NAMES[n]} · <code>${M.escape(st.flags[n] || "")}</code></li>`).join("");
   }
+  $("esc-copy").addEventListener("click", async () => {
+    const report = [
+      "RAPPORT D'INCIDENT · n° 2046-0347",
+      "Serveur : ARCHIVES-CORE · Statut : RÉSOLU",
+      `Temps final : ${fmt(st.used)} sur 30:00`,
+      `Indices utilisés : ${hintsUsed()} sur 12`,
+      `Rang : ${rank()}`,
+      ...[1, 2, 3, 4].map((n) => `Étape 0${n} ${NAMES[n]} : ${st.flags[n]}`),
+      "Causes : identifiants dans un commentaire HTML, chiffrement César, export nocturne non surveillé, service caché sur le port 2046.",
+      "Actions : retirer les secrets du code client, surveiller les journaux, scanner tous les ports.",
+      "MUSEUM 2046 · Nuit de l'Info 2026",
+    ].join("\n");
+    try { await navigator.clipboard.writeText(report); $("esc-copy-out").textContent = "Rapport copié dans le presse-papiers."; }
+    catch { $("esc-copy-out").textContent = "Copie bloquée par le navigateur. Autorisez le presse-papiers puis réessayez."; }
+  });
 
-  if (st.finished) $("win-title").setAttribute("tabindex", "-1");
+  /* ---------- Démarrage, réinitialisation, mode accessibilité ---------- */
+  $("esc-start").addEventListener("click", () => { st.started = true; save(); render(); $("tab-1").focus(); live("Chrono lancé : 30 minutes. Étape 01 en cours."); });
+  const reset = () => { st = fresh(); localStorage.removeItem("m2046-escape-done"); save(); out.innerHTML = ""; print("Console réinitialisée. Tapez help."); render(); };
+  $("esc-reset").addEventListener("click", () => { if (confirm("Réinitialiser la mission ? Flags, indices et chrono seront effacés.")) reset(); });
+  $("esc-replay").addEventListener("click", reset);
+  $("esc-a11y").addEventListener("click", () => document.querySelector(".simple-toggle")?.click());
+  const syncA11y = () => { a11y = M.load("m2046-simple", false); $("esc-a11y").setAttribute("aria-pressed", a11y); renderTimer(); };
+  document.addEventListener("simple-change", syncA11y);
+  syncA11y();
   render();
-  setInterval(tick, 1000);
 })();

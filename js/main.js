@@ -119,6 +119,7 @@ M.addFragment = (roomId) => {
 };
 M.resetFragments = () => {
   M.save(FRAG_KEY, []);
+  ["museum2046.escape", "m2046-escape", "m2046-escape-done"].forEach((k) => localStorage.removeItem(k));
   M.updateMemory();
   document.dispatchEvent(new CustomEvent("fragments-change"));
 };
