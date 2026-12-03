@@ -140,9 +140,10 @@ def suite_museum(page):
     page.keyboard.press("Escape")
     check("prologue fermé par Échap, focus rendu", not page.eval_on_selector("#intro", "d => d.open")
           and page.evaluate("document.activeElement.id") == "open-prologue")
-    page.click("#expo-open")
-    check("pièce du jour : fiche ouverte", page.eval_on_selector("#fiche", "d => d.open"))
-    page.keyboard.press("Escape")
+    page.click("#flip-tag")
+    check("étiquette Réel / Projection basculée", page.get_attribute("#flip-tag", "aria-pressed") == "true")
+    page.click(".faq-list summary")
+    check("FAQ : première question ouverte", page.eval_on_selector(".faq-list details", "d => d.open"))
 
 
 def suite_a11y_mode(page):
