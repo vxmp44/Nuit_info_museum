@@ -2,306 +2,128 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MUSEUM 2046 · Le musée des réussites de l'Humanité, 2006–2046</title>
-  <meta name="description" content="Revenus de 2046, on expose 18 réussites de l'Humanité dans 6 salles : des faits réels jusqu'en 2026, des projections fictives ensuite. Accessible, sans compte. Nuit de l'Info 2026.">
-  <meta name="theme-color" content="#14120f">
-  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="MUSEUM 2046 · Le musée des réussites de l'humanité">
-  <meta property="og:description" content="Revenus de 2046. Voici ce qu'on a vu : 18 objets, 6 salles, 40 ans d'histoire. Nuit de l'Info 2026.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Musée 2046 — De retour de 2046, découvrez les 8 inventions qui vont changer notre quotidien, de 2026 à 2046.">
+  <meta property="og:title" content="Musée 2046 — Les inventions du futur">
+  <meta property="og:description" content="De retour de 2046, découvrez les 8 inventions qui vont changer notre quotidien. Nuit de l'Info 2026.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/photos/trounoir.webp">
   <meta property="og:locale" content="fr_FR">
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/animations.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/v2.css">
-  <link rel="stylesheet" href="css/paper.css">
+  <title>Musée 2046 — Les inventions du futur</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/inventions.css">
 </head>
 <body>
-  <noscript><p class="noscript">Ce musée utilise JavaScript pour ses salles, sa chronologie et son quiz. Activez-le pour profiter de la visite.</p></noscript>
-  <a class="skip" href="#contenu">Aller au contenu</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="logo" href="index.html" aria-label="MUSEUM 2046, retour à l'accueil"><span class="logo-mark" aria-hidden="true"></span>MUSEUM <span>2046</span></a>
-      <nav class="main-nav" id="menu" aria-label="Navigation principale">
-        <ul>
-          <li><a href="index.html" aria-current="page">Accueil</a></li>
-          <li><a href="salles.html">Salles</a></li>
-          <li><a href="chronologie.html">Chronologie</a></li>
-          <li><a href="galerie.html">Galerie</a></li>
-          <li class="has-sub">
-            <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-explorer">Explorer <span aria-hidden="true">▾</span></button>
-            <ul class="sub-menu" id="sub-explorer">
-              <li><a href="visite.html"><strong>Visite guidée</strong><span>Suivez LUMEN dans le musée</span></a></li>
-              <li><a href="quiz.html"><strong>Quiz 2046</strong><span>Êtes-vous prêt pour 2046 ?</span></a></li>
-              <li><a href="mur-du-futur.html"><strong>Mur du futur</strong><span>Proposez votre invention</span></a></li>
-              <li><a href="escape.html"><strong>Cyber Escape</strong><span>Sauvez le serveur du musée</span></a></li>
-            </ul>
-          </li>
-          <li class="nav-simple"><button class="simple-toggle btn btn-ghost btn-small" type="button" aria-pressed="false">Mode accessibilité</button></li>
-        </ul>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <!-- Barre supérieure -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#concept" class="brand">Musée 2046</a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#concept">Le concept</a>
+        <a href="#inventions">Les inventions</a>
+        <a href="#salles">Les 4 salles</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="chronologie.html">Chronologie</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="escape.html">Cyber Escape</a>
       </nav>
-      <a class="memory" href="salles.html#fragments">
-        <span class="memory-label">Carnet</span>
-        <span class="memory-marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="memory-count">0/6</span>
-      </a>
-      <button class="nav-toggle btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     </div>
   </header>
-  <dialog class="intro" id="intro" aria-labelledby="intro-title">
-    <div class="intro-inner">
-      <p class="serial" id="intro-title">Prologue · journal de bord du retour</p>
-      <p class="intro-line"><span class="p">&gt;</span> 02 h 41 : la machine nous renvoie en 2026. Personne n'est blessé.</p>
-      <p class="intro-line"><span class="p">&gt;</span> 02 h 50 : on compare nos notes. Il manque des pages, des dates se mélangent.</p>
-      <p class="intro-line"><span class="p">&gt;</span> 03 h 15 : on décide d'écrire tout ce dont on est sûrs, salle par salle.</p>
-      <p class="intro-line"><span class="p">&gt;</span> 03 h 30 : on sépare ce qui est vrai aujourd'hui de ce qu'on a seulement vu là-bas.</p>
-      <p class="intro-year" aria-hidden="true">2046</p>
-      <div class="intro-actions">
-        <a class="btn btn-primary" href="salles.html#tech">Entrer dans les salles</a>
-        <button class="btn btn-ghost" type="button" id="intro-skip">Fermer le prologue</button>
-      </div>
-    </div>
-  </dialog>
-  <main id="contenu" class="home">
 
-    <!-- 2 · HERO -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-text">
-          <p class="kicker">Musée des réussites de l'Humanité · 2006 → 2046</p>
-          <h1 id="hero-title" tabindex="-1">Revenus de 2046. <span>Voici ce qu'on a vu.</span></h1>
-          <p class="hero-lead">Un musée des réussites humaines, de 2006 à 2046. Ouvert à toutes et tous, sans compte, et honnête sur ce qui est réel et ce qui ne l'est pas encore.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="visite.html">Commencer la visite guidée</a>
-            <a class="text-link" data-test="enter-rooms" href="salles.html#tech">Voir les 6 salles</a>
+  <main id="contenu">
+    <!-- 1. Hero -->
+    <section class="hero" id="concept">
+      <div class="container">
+        <span class="hero-badge">Exposition · Archives du futur 2026 — 2046</span>
+        <h1 class="hero-title">
+          De retour de 2046.
+          <span>Découvrez les 8 inventions qui vont changer notre quotidien.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Un voyage dans le futur nous a permis de rapporter ces idées avant que nos souvenirs ne s'effacent. Explorez-les année par année, de 2026 à 2046.
+        </p>
+        <a href="#inventions" class="btn-primary">Commencer la visite</a>
+
+        <div class="stats-row" role="group" aria-label="Chiffres clés du musée">
+          <div class="stat-box"><strong>8 inventions</strong><span>Innovations marquantes</span></div>
+          <div class="stat-box"><strong>4 thèmes</strong><span>Salles d'exposition</span></div>
+          <div class="stat-box"><strong>2026 → 2046</strong><span>Frise chronologique</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Frise chronologique et filtres -->
+    <section class="inventions-section" id="inventions">
+      <div class="container">
+        <div class="section-header">
+          <h2>Les inventions, année par année</h2>
+          <p>Filtrez par thème ou parcourez la chronologie de 2026 à 2046.</p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filtrer les inventions par thème">
+          <button class="filter-pill active" type="button" data-filter="all" aria-pressed="true">Tout voir</button>
+          <button class="filter-pill" type="button" data-filter="climat" aria-pressed="false">Climat &amp; Habitat</button>
+          <button class="filter-pill" type="button" data-filter="quotidien" aria-pressed="false">Vie quotidienne</button>
+          <button class="filter-pill" type="button" data-filter="numerique" aria-pressed="false">Numérique &amp; Santé</button>
+          <button class="filter-pill" type="button" data-filter="espace" aria-pressed="false">Espace &amp; Partage</button>
+        </div>
+
+        <div class="timeline-wrapper" id="timelineWrapper">
+          <div class="timeline-spine" aria-hidden="true">
+            <div class="timeline-progress" id="timelineProgress"></div>
           </div>
-          <p class="hero-sign">Note de l'équipe · <button class="link-btn" type="button" id="open-prologue">Lire le prologue (30 s)</button></p>
-        </div>
-        <dl class="hero-figures">
-          <div><dt>Objets exposés</dt><dd>18</dd></div>
-          <div><dt>Salles</dt><dd>6</dd></div>
-          <div><dt>Ans d'histoire</dt><dd>40</dd></div>
-        </dl>
-      </div>
-      <div class="marquee" data-marquee role="region" tabindex="0" aria-label="Les 18 objets du musée">
-        <ul class="marquee-track" id="marquee-objects"></ul>
-      </div>
-    </section>
-
-    <!-- 3 · JOURNAL DU VOYAGEUR (récit fictif, pas des avis) -->
-    <section class="section journal" aria-labelledby="journal-title">
-      <div class="wrap">
-        <h2 id="journal-title" class="visually-hidden">Journal du voyageur</h2>
-        <div class="journal-grid">
-          <figure class="journal-entry" data-rv>
-            <blockquote><p>« On pensait trouver des voitures volantes. On a trouvé des villes qui produisent leur énergie sur leurs toits, et des gens qui partagent leurs découvertes. C'est moins spectaculaire, et bien plus utile. »</p></blockquote>
-            <figcaption>Note de l'équipe, retour de 2046 · <span class="stamp stamp-fiction">Récit fictif</span></figcaption>
-          </figure>
-          <figure class="journal-entry" data-rv>
-            <blockquote><p>« Le plus étrange, c'est que beaucoup de ces réussites avaient déjà commencé en 2026. On les avait juste sous les yeux. On a donc rangé le musée par date, pour que ça se voie. »</p></blockquote>
-            <figcaption>Note de l'équipe, retour de 2046 · <span class="stamp stamp-fiction">Récit fictif</span></figcaption>
-          </figure>
+          <div class="timeline-list" id="inventionsGrid" aria-live="polite"></div>
+          <div class="timeline-arrow-tip" id="timelineArrowTip" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v15"></path>
+              <path d="m6 13 6 6 6-6"></path>
+            </svg>
+            <span class="timeline-arrow-label">2046</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 4 · POURQUOI CE MUSÉE -->
-    <section class="section why" aria-labelledby="why-title">
-      <div class="wrap">
-        <p class="kicker">Pourquoi ce musée</p>
-        <h2 id="why-title" class="title-two">Ce musée ne regarde pas que le passé. <span>Il montre ce qui peut venir.</span></h2>
-        <dl class="big-figures" data-rv>
-          <div><dd>18</dd><dt>objets, chacun daté et étiqueté</dt></div>
-          <div><dd>6</dd><dt>salles thématiques</dt></div>
-          <div><dd>2006 → 2046</dd><dt>vingt ans réels, vingt ans imaginés</dt></div>
-        </dl>
-        <ul class="points">
-          <li><strong>Accessible</strong> — un mode dédié, la navigation au clavier, des textes lisibles.</li>
-          <li><strong>Sans compte</strong> — votre progression reste dans votre navigateur.</li>
-          <li><strong>Réel ou fictif</strong> — chaque objet dit clairement ce qu'il est.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 5 · COMMENT SE PASSE LA VISITE -->
-    <section class="section visit" id="musee" aria-labelledby="rooms-title">
-      <div class="wrap visit-head">
-        <div>
-          <p class="kicker">La visite</p>
-          <h2 id="rooms-title" class="title-two">Six salles, rangées par date. <span>Vous avancez dans le temps.</span></h2>
+    <!-- 3. Les 4 salles du musée -->
+    <section class="rooms-section" id="salles">
+      <div class="container">
+        <div class="section-header">
+          <h2>Les 4 salles du musée</h2>
+          <p>Cliquez sur une salle pour afficher uniquement ses inventions dans la frise.</p>
         </div>
-        <p>Chaque salle réunit trois objets et une note de l'équipe. En la visitant, vous ajoutez un fragment à votre carnet. LUMEN, notre guide, peut aussi vous accompagner. <a class="text-link" href="visite.html">Suivre la visite guidée</a></p>
-      </div>
-      <div class="marquee marquee-years" data-marquee role="region" tabindex="0" aria-label="Frise des années, de 2006 à 2046">
-        <ul class="marquee-track">
-          <li>2006</li><li>2010</li><li>2016</li><li>2019</li><li class="now">2026 <span>aujourd'hui</span></li><li class="fut">2030</li><li class="fut">2038</li><li class="fut">2046</li>
-        </ul>
-      </div>
-      <div class="wrap">
-        <div class="room-grid" id="room-grid"></div>
-        <p class="section-cta"><a class="btn btn-primary" href="visite.html">Commencer la visite</a></p>
-      </div>
-    </section>
-
-    <!-- 6 · CE QUE VOUS TROUVEREZ (01/07) -->
-    <section class="section features" aria-labelledby="features-title">
-      <div class="wrap">
-        <p class="kicker">Dans le musée</p>
-        <h2 id="features-title" class="title-two">Sept façons de visiter. <span>Choisissez la vôtre.</span></h2>
-        <ol class="feature-list">
-          <li class="feature" data-rv>
-            <div class="feature-text"><p class="feature-num">01/07</p><h3>Visite guidée avec LUMEN</h3><p>LUMEN vous montre un détail par objet et répond à vos questions. Vous choisissez le rythme.</p><a class="text-link" href="visite.html">Lancer la visite</a></div>
-            <div class="feature-art art-chat" aria-hidden="true"><p class="bubble-a">Par quoi commence-t-on ?</p><p class="bubble-b">Par 2016. Une partie de go a surpris tout le monde.</p></div>
-          </li>
-          <li class="feature" data-rv>
-            <div class="feature-text"><p class="feature-num">02/07</p><h3>Les 6 salles</h3><p>Technologie, Santé, Climat, Espace, Société, Concours Lépine. Trois objets chacune.</p><a class="text-link" href="salles.html#tech">Entrer en salle 01</a></div>
-            <div class="feature-art art-photo"><img src="assets/photos/webb.webp" width="1000" height="665" loading="lazy" alt="Six segments hexagonaux dorés du miroir du télescope James-Webb, devant un ingénieur en combinaison blanche"></div>
-          </li>
-          <li class="feature" data-rv>
-            <div class="feature-text"><p class="feature-num">03/07</p><h3>Chronologie 2006–2046</h3><p>Une frise à faire glisser, une ligne par salle. À gauche de 2026 : des faits. À droite : nos souvenirs.</p><a class="text-link" href="chronologie.html">Ouvrir la frise</a></div>
-            <div class="feature-art art-ruler" aria-hidden="true"><span>2006</span><span>2016</span><span class="now">2026</span><span>2036</span><span>2046</span></div>
-          </li>
-          <li class="feature" data-rv>
-            <div class="feature-text"><p class="feature-num">04/07</p><h3>Galerie</h3><p>Les 18 fiches sur une table. Recherche, filtres par salle et par période.</p><a class="text-link" href="galerie.html">Voir la galerie</a></div>
-            <div class="feature-art art-photo"><img src="assets/photos/solarimpulse.webp" width="1000" height="666" loading="lazy" alt="L'avion solaire Solar Impulse 2 dans un hangar à Hawaï, en avril 2016"></div>
-          </li>
-          <li class="feature" data-rv>
-            <div class="feature-text"><p class="feature-num">05/07</p><h3>Quiz 2046</h3><p>Dix questions pour vérifier ce qui reste après la visite. Chaque réponse est expliquée.</p><a class="text-link" href="quiz.html">Faire le quiz</a></div>
-            <div class="feature-art art-quiz" aria-hidden="true"><p>En quelle année a été publiée la première image d'un trou noir ?</p><span>2012</span><span class="ok">2019 ✓</span><span>2024</span></div>
-          </li>
-          <li class="feature" data-rv>
-            <div class="feature-text"><p class="feature-num">06/07</p><h3>Mur du futur</h3><p>Il nous manque des objets de 2046. Proposez le vôtre : il reste dans votre navigateur.</p><a class="text-link" href="mur-du-futur.html">Ajouter une invention</a></div>
-            <div class="feature-art art-wall" aria-hidden="true"><p>Une gourde qui filtre l'eau de pluie</p><p>Un banc public qui recharge les vélos</p><p>Un traducteur de langue des signes</p></div>
-          </li>
-          <li class="feature feature-alert" data-rv>
-            <div class="feature-text alert-card"><p class="feature-num">07/07 · <span class="alert-tag">Incident n° 2046-0347</span></p>
-              <h3 class="alert-title" id="alert-title">Cyber Escape : le serveur d'archives est verrouillé</h3>
-              <p class="alert-text" id="alert-text">Quatre énigmes de cybersécurité (web, cryptographie, forensic, réseau). Trente minutes.</p>
-              <a class="text-link" href="escape.html" id="alert-cta">Prendre la mission</a></div>
-            <div class="feature-art art-term" aria-hidden="true"><p>technicien@archives-core:~$ scan --all</p><p>2046/tcp  filtré  archives-core</p><p class="cur">technicien@archives-core:~$ </p></div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 7 · LES SOUVENIRS S'EFFACENT -->
-    <section class="section fading" aria-labelledby="fading-title">
-      <div class="wrap">
-        <p class="kicker">Le temps presse</p>
-        <h2 id="fading-title" class="title-two">Les souvenirs s'effacent. <span>Le musée les retient.</span></h2>
-        <div class="fading-grid">
-          <article class="fade-card" data-rv>
-            <p class="fade-word" aria-hidden="true" data-fade>Juillet 2041, Paris</p>
-            <h3>Vos souvenirs s'effacent</h3>
-            <p>Plus on attend, moins on se souvient de 2046. On a noté ce qu'on pouvait, vite.</p>
-          </article>
-          <article class="fade-card carnet" aria-labelledby="mem-title" data-rv>
-            <div class="carnet-head"><h3 id="mem-title">Votre carnet se remplit</h3><span class="carnet-count" id="memory-pct">0 / 6</span></div>
-            <ul class="fragment-slots" id="fragment-list"></ul>
-            <p id="memory-text">Chaque salle visitée rend un fragment. Avec les six, l'exposition « Le monde de 2046 » s'ouvre.</p>
-          </article>
-          <article class="fade-card" data-rv>
-            <button class="flip" type="button" id="flip-tag" aria-pressed="false"><span class="stamp stamp-real">Réel · 2019</span><span class="stamp stamp-fiction">Projection fictive · 2044</span></button>
-            <h3>Réel ou projection</h3>
-            <p>Avant 2026, des faits vérifiés. Après, nos souvenirs. Appuyez sur l'étiquette pour comparer.</p>
-          </article>
-          <article class="fade-card" data-rv>
-            <div class="postits" aria-hidden="true"><p>Un pull qui change de couleur</p><p class="new">Votre idée ici</p></div>
-            <h3>À vous d'inventer</h3>
-            <p>Le futur n'est pas fini. <a class="text-link" href="mur-du-futur.html">Proposez une invention au Mur du futur</a></p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8 · NUIT DE L'INFO -->
-    <section class="made" aria-label="Contexte du projet">
-      <p class="wrap">Conçu en une nuit pendant la 20e édition de la <a href="https://www.nuitdelinfo.com/" rel="noopener" target="_blank">Nuit de l'Info</a>, par une équipe de BUT Informatique.</p>
-    </section>
-
-    <!-- 9 · FAQ -->
-    <section class="section faq" aria-labelledby="faq-title">
-      <div class="wrap faq-grid">
-        <div>
-          <p class="kicker">Questions</p>
-          <h2 id="faq-title" class="title-two">Avant d'entrer. <span>Les questions qu'on nous pose.</span></h2>
-        </div>
-        <div class="faq-list">
-          <details><summary>Les objets sont-ils réels ?</summary><p>Tout ce qui est daté jusqu'en 2026 est réel : date, nom et lieu sont vérifiés. Ce qui est daté après 2026 vient de notre voyage, donc de notre imagination.</p></details>
-          <details><summary>Que veut dire « Projection fictive » ?</summary><p>Un objet de 2027 à 2046 que nous avons imaginé. L'étiquette est écrite en toutes lettres sur chaque fiche, jamais signalée par la seule couleur.</p></details>
-          <details><summary>Faut-il créer un compte ?</summary><p>Non. Rien à remplir, rien à valider.</p></details>
-          <details><summary>Mes données sont-elles envoyées quelque part ?</summary><p>Non. Le carnet, le score du quiz, vos idées du Mur du futur et la mission Cyber Escape restent dans le stockage local de votre navigateur. « Effacer ma progression », en bas de page, remet tout à zéro.</p></details>
-          <details><summary>Comment fonctionne le Carnet ?</summary><p>Chaque salle visitée ajoute un fragment. Avec les six, l'exposition « Le monde de 2046 » s'ouvre en bas de la page des salles.</p></details>
-          <details><summary>Le site est-il accessible ?</summary><p>Le bouton « Mode accessibilité » coupe les animations, renforce les contrastes et agrandit le texte. Tout se fait au clavier. Chaque page passe un audit automatique WCAG 2.2 AA.</p></details>
-          <details><summary>Combien de temps dure la visite ?</summary><p>Comptez une vingtaine de minutes pour les six salles, et trente de plus pour le Cyber Escape. <!-- À VÉRIFIER : durée estimée par l'équipe, à chronométrer --></p></details>
-          <details><summary>Puis-je proposer une invention ?</summary><p>Oui, sur le <a href="mur-du-futur.html">Mur du futur</a>. Elle reste dans votre navigateur.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10 · CTA FINAL -->
-    <section class="section final" aria-labelledby="final-title">
-      <div class="wrap final-box">
-        <h2 id="final-title" class="title-two">Vos souvenirs du futur s'effacent déjà. <span>Commencez la visite tant qu'il est temps.</span></h2>
-        <a class="btn btn-primary" href="visite.html">Commencer la visite</a>
+        <div class="rooms-grid" id="roomsGrid"></div>
       </div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span>MUSEUM <span>2046</span></a>
-          <p class="footer-quote">On n'a pas tout retenu de 2046. On expose ce dont on est sûrs, et on dit clairement ce qui est imaginé.</p>
-          <p class="muted">Une exposition montée par une équipe d'étudiants en BUT Informatique.</p>
-        </div>
-        <button class="btn btn-ghost btn-small to-top" type="button" data-top>↑ Retour en haut</button>
-      </div>
-      <div class="footer-grid">
-        <nav aria-label="Les salles">
-          <h2>Les salles</h2>
-          <ul>
-            <li><a href="salles.html#tech">01 · Technologie</a></li>
-            <li><a href="salles.html#sante">02 · Santé</a></li>
-            <li><a href="salles.html#planete">03 · Climat</a></li>
-            <li><a href="salles.html#espace">04 · Espace</a></li>
-            <li><a href="salles.html#societe">05 · Société</a></li>
-            <li><a href="salles.html#insolite">06 · Concours Lépine</a></li>
-          </ul>
-        </nav>
-        <nav aria-label="Le musée">
-          <h2>Le musée</h2>
-          <ul>
-            <li><a href="chronologie.html">Voyage temporel</a></li>
-            <li><a href="galerie.html">Objets exposés</a></li>
-            <li><a href="salles.html#fragments">Exposition secrète</a></li>
-          </ul>
-        </nav>
-        <nav aria-label="Participer">
-          <h2>Participer</h2>
-          <ul>
-            <li><a href="visite.html">Visite guidée</a></li>
-            <li><a href="quiz.html">Quiz 2046</a></li>
-            <li><a href="mur-du-futur.html">Mur du futur</a></li>
-            <li><a href="escape.html">Cyber Escape</a></li>
-          </ul>
-        </nav>
-        <div>
-          <h2>Le projet</h2>
-          <p class="muted">Réalisé en une nuit pour la <strong>Nuit de l'Info 2026</strong>, 20e édition. Faits et dates vérifiés jusqu'en 2026 ; au-delà, tout est projection.</p>
-        </div>
-      </div>
-      <div class="footer-note">
-        <p><strong>Les inventions datées après 2026 sont des projections fictives</strong>, signalées par le badge « ◇ Projection fictive ».</p>
-        <p>Aucune donnée n'est envoyée : votre progression reste dans ce navigateur. <button class="link-btn" type="button" data-reset>Effacer ma progression</button></p>
-      </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Musée 2046</strong> — Les inventions du futur</div>
+      <div>Nuit de l'Info 2026 · 8 inventions · 4 salles · <a href="salles.html">Ancien parcours en 6 salles</a></div>
     </div>
   </footer>
-  <script src="js/data.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/accueil.js"></script>
+
+  <!-- Modale -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <button class="modal-close" type="button" aria-label="Fermer la fenêtre">×</button>
+      <div class="modal-media" id="modalMedia"></div>
+      <span class="modal-year" id="modalYear"></span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <div class="modal-room-pill" id="modalRoom"></div>
+      <div class="modal-footer">
+        <button class="modal-btn" id="audioBtn" type="button">🔊 Écouter</button>
+        <div class="modal-nav">
+          <button class="modal-btn" id="prevBtn" type="button">‹ Précédent</button>
+          <button class="modal-btn" id="nextBtn" type="button">Suivant ›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/inventions.js"></script>
 </body>
 </html>
