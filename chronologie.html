@@ -51,15 +51,34 @@
     </div>
   </header>
   <main id="contenu">
-    <section class="page-hero">
-      <div class="wrap">
-        <p class="eyebrow">Chronologie</p>
-        <h1>Quarante ans, année par année</h1>
-        <p>Choisissez une année pour voir ce qui s'y est passé, puis passez à la suivante pour comparer. Jusqu'en 2026, les dates sont vérifiées. Après, ce sont nos souvenirs de 2046, marqués ◇.</p>
+    <section class="fr-hero" aria-labelledby="fr-title" data-enter>
+      <div class="wrap fr-head">
+        <div>
+          <p class="eyebrow">Chronologie · 2006 → 2046</p>
+          <h1 id="fr-title">Quarante ans sur une seule frise</h1>
+        </div>
+        <p class="fr-intro">Faites glisser la frise, zoomez, cliquez sur un repère. À gauche de la ligne « aujourd'hui » : des faits vérifiés. À droite : nos souvenirs de 2046, marqués ◇.</p>
+      </div>
+      <div class="fr" id="fr">
+        <div class="fr-tools wrap">
+          <div class="fr-filters" role="group" aria-label="Filtrer par salle" id="fr-filters"></div>
+          <div class="fr-zoom" role="group" aria-label="Zoom de la frise">
+            <button class="fr-btn" type="button" id="fr-out" aria-label="Dézoomer">−</button>
+            <span class="fr-scale" id="fr-scale" aria-hidden="true">1×</span>
+            <button class="fr-btn" type="button" id="fr-in" aria-label="Zoomer">+</button>
+            <button class="fr-btn fr-today-btn" type="button" id="fr-today">Aujourd'hui</button>
+          </div>
+        </div>
+        <div class="fr-stage" id="fr-stage" tabindex="0" aria-label="Frise chronologique : flèches gauche et droite pour défiler, plus et moins pour zoomer">
+          <div class="fr-canvas" id="fr-canvas"></div>
+        </div>
+        <div class="fr-mini wrap" aria-hidden="true"><div class="fr-mini-track" id="fr-mini"><div class="fr-mini-win" id="fr-mini-win"></div></div></div>
       </div>
     </section>
+
     <section class="wrap" aria-labelledby="tm-title">
       <h2 id="tm-title" class="visually-hidden">Machine à remonter le temps</h2>
+      <p class="eyebrow fr-detail-label">Détail de l'année</p>
       <div class="time-machine glass">
         <div class="year-display">
           <div>
@@ -136,5 +155,6 @@
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/chronologie.js"></script>
+  <script src="js/frise.js"></script>
 </body>
 </html>
