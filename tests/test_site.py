@@ -86,7 +86,7 @@ def suite_museum(page):
     page.click("[data-test=enter-rooms]")
     page.wait_for_timeout(800)
     check("« Entrer dans les salles » ouvre la salle 01", page.url.endswith("salles.html#tech"))
-    check("carnet : 1/6 après la première salle", page.inner_text(".memory-count") == "1/6")
+    check("carnet : 1/6 après la première salle", page.inner_text(".memory-count") == "1/6", page.inner_text(".memory-count") + " " + str(page.evaluate("localStorage.getItem('m2046-fragments')")))
     for rid in ["sante", "planete", "espace", "societe", "insolite"]:
         page.evaluate(f"location.hash = '{rid}'")
         page.wait_for_timeout(250)
@@ -202,7 +202,7 @@ def suite_escape(page):
     page.click('.esc-step[data-step="2"] .esc-flag button')
     page.wait_for_timeout(400)
     page.fill("#s3-search", "203.0")
-    check("journaux : une seule ligne suspecte", page.inner_text("#s3-count").startswith("1 ligne"))
+    check("journaux : une seule ligne suspecte", page.inner_text("#s3-count").lower().startswith("1 ligne"))
     page.fill("#s3-b64", "RkxBR3t0cmFjZV9mYW50b21lfQ==")
     page.click("#s3-decode")
     check("décodeur Base64", page.inner_text("#s3-b64-out") == "FLAG{trace_fantome}")

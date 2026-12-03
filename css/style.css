@@ -209,11 +209,6 @@ input[type="range"] { width: 100%; accent-color: var(--amber); height: 32px; cur
 /* Pièce maîtresse, présentée comme dans une exposition */
 .exhibit { margin: 0; background: var(--panel); border: 1px solid var(--rule-strong); }
 .exhibit-visual { position: relative; aspect-ratio: 4 / 3; background: #0A0A0B; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--rule); }
-.blackhole { width: 56%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle, #0A0A0B 0 37%, #5A1E08 41%, #C4521C 47%, #F3A05A 52%, #E86F2C 57%, #7A2A0C 64%, rgba(10,10,11,0) 72%);
-  filter: blur(5px); transform: rotate(-20deg); }
-.blackhole-hot { position: absolute; width: 56%; aspect-ratio: 1; border-radius: 50%;
-  background: conic-gradient(from 160deg, rgba(255,210,150,.55), rgba(255,210,150,0) 30%, rgba(255,210,150,0) 70%, rgba(255,210,150,.4)); mask: radial-gradient(circle, transparent 42%, #000 47%, #000 58%, transparent 64%); filter: blur(6px); }
 .exhibit-scale { position: absolute; left: .8rem; bottom: .6rem; font: 500 .72rem var(--font-mono); color: #8C887E; }
 .exhibit-ref { position: absolute; left: .8rem; top: .6rem; font: 500 .72rem var(--font-mono); letter-spacing: .06em; color: #8C887E; text-transform: uppercase; }
 .cartel { padding: 1.2rem 1.3rem 1.3rem; display: grid; gap: .55rem; }
@@ -229,7 +224,7 @@ input[type="range"] { width: 100%; accent-color: var(--amber); height: 32px; cur
 .room-card:hover, .room-card:focus-visible { border-color: var(--rule-strong); border-top-color: var(--c); color: var(--ink); }
 .room-card:hover .room-title, .room-card:focus-visible .room-title { text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: .2em; }
 .room-media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--rule); background: #0E1013; }
-.room-media img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) sepia(.25) brightness(.8) contrast(1.05); }
+.room-media img { width: 100%; height: 100%; object-fit: cover; }
 .room-media figcaption, .room-media .media-cap { position: absolute; right: .5rem; bottom: .4rem; font: 500 .68rem var(--font-mono); color: #CFCABE; background: rgba(18,20,23,.85); padding: .05rem .35rem; }
 .room-body { display: flex; flex-direction: column; gap: .4rem; padding: 1rem 1.15rem 1.15rem; flex: 1; }
 .room-num { display: flex; align-items: center; gap: .45rem; font: 600 .8rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
@@ -423,3 +418,20 @@ body.simple .redact::after { display: none; }
 .slot-server .slot-box { color: var(--amber-soft); font-family: var(--font-mono); }
 .slot-server.got .slot-box { color: var(--ok); border-color: var(--ok); }
 .slot-server a { color: var(--ink); }
+
+/* Photographies sous licence libre */
+.orb.has-photo { margin: 0; background: #0A0A0B; box-shadow: none; }
+.orb.has-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.orb.has-photo .orb-ref, .orb.has-photo .orb-year, .orb-credit { background: rgba(14,16,19,.86); padding: .1rem .4rem; }
+.orb.has-photo .orb-ref { color: #CFCABE; }
+.orb-credit { position: absolute; left: .7rem; bottom: .5rem; max-width: calc(100% - 6rem); font: 500 .66rem var(--font-mono); color: #CFCABE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+dialog.fiche .orb.has-photo { aspect-ratio: 16 / 8; }
+dialog.fiche .orb.has-photo img { object-fit: contain; }
+.photo-credit { margin: 0; font-size: .85rem; color: var(--dim); border-top: 1px solid var(--rule); padding-top: .7rem; }
+.exhibit-visual img { width: 100%; height: 100%; object-fit: cover; }
+.room-media img { filter: none; }
+.room-plate { display: grid; place-items: center; background: #16191D; box-shadow: inset 0 0 0 10px #16191D, inset 0 0 0 11px var(--rule); }
+.room-plate svg { width: 64px; height: 64px; color: var(--c); stroke-width: 1.1; }
+.room-plate .plate-num { position: absolute; left: 1.1rem; top: .6rem; font: 600 2.6rem var(--font-mono); color: var(--dim); }
+.room-plate.fiction { box-shadow: inset 0 0 0 10px #16191D; outline: 1px dashed rgba(232,111,44,.5); outline-offset: -11px; }
+.media-cap { max-width: calc(100% - 1rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

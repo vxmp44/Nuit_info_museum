@@ -9,3 +9,8 @@ __pycache__/
 
 # Réglages locaux Claude Code
 .claude/settings.local.json
+
+# Outils de développement (skills Claude Code), inutiles au site
+.claude/
+skills-lock.json
+tests/shots/
