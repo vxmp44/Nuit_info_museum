@@ -372,3 +372,49 @@ sup { font-size: .62em; vertical-align: .55em; line-height: 0; }
 .more-info summary { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .more-info[open] summary { border-bottom-color: transparent; }
 .work-img img { max-height: 62vh; }
+
+/* ---------- Visite guidée ---------- */
+.tour { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(3rem, 6vw, 5rem); }
+.tour-top { display: flex; justify-content: space-between; align-items: center; }
+.tour-quit { font-weight: 500; text-underline-offset: .25em; }
+.tour-progress { margin-top: .9rem; }
+.tour-progress span { display: block; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+.tour-progress { position: relative; }
+.tour-progress::before { content: ""; position: absolute; left: var(--gutter); right: var(--gutter); top: 0; height: 2px; background: var(--line); z-index: -1; }
+.tour-stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; min-height: min(68vh, 640px); padding-top: clamp(1.5rem, 3vw, 2.5rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  transition: opacity .22s var(--ease), transform .22s var(--ease); }
+.tour-stage.out { opacity: 0; transform: translateX(-10px); }
+.tour-img { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface); }
+.tour-img img { width: 100%; height: 100%; object-fit: cover; }
+.tour-text h1 { font-size: clamp(2.2rem, 4.4vw, 3.8rem); line-height: 1; letter-spacing: -.04em; margin: .8rem 0 1.2rem; }
+.tour-text h1:focus { outline: none; }
+.tour-say { font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.55; max-width: 40ch; margin-bottom: 1.6rem; }
+.tour-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--field); }
+.btn-ghost:hover { background: transparent; border-color: var(--ink); }
+.btn:disabled { opacity: .35; cursor: default; }
+.tour-dots { display: flex; gap: .5rem; }
+.tour-dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.tour-dots button::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1px solid var(--ink); transition: background-color .2s var(--ease), transform .2s var(--ease); }
+.tour-dots button[aria-current="step"]::before { background: var(--ink); transform: scale(1.25); }
+.tour-dots button:hover::before { background: var(--line); }
+@media (max-width: 800px) {
+  .tour-stage { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 1.4rem; }
+  .tour-dots { display: none; }
+  .tour-nav .btn { flex: 1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .tour-stage.out { opacity: 1; transform: none; } }
+
+/* ---------- Expositions temporaires (accueil) ---------- */
+.expos { padding: clamp(4rem, 8vw, 7rem) 0; background: var(--surface); }
+.expo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.4vw, 2rem); }
+.expo a { display: grid; height: 100%; text-decoration: none; background: var(--ivory); transition: transform .4s var(--ease); }
+.expo a:hover { transform: translateY(-4px); }
+.expo-img { margin: 0; aspect-ratio: 3 / 2; overflow: hidden; }
+.expo-img img { width: 100%; height: 100%; object-fit: cover; }
+.expo-text { padding: 1.2rem 1.3rem 1.5rem; }
+.expo .label { color: var(--accent-text); margin-bottom: .5rem; }
+.expo h3 { font-size: 1.4rem; line-height: 1.15; letter-spacing: -.02em; margin-bottom: .5rem; }
+.expo p:last-child { color: var(--dim); }
+@media (max-width: 900px) { .expo-grid { grid-template-columns: minmax(0, 1fr); } .expo a { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .expo-img { aspect-ratio: auto; height: 100%; } }
+@media (max-width: 520px) { .expo a { grid-template-columns: minmax(0, 1fr); } .expo-img { aspect-ratio: 3 / 2; } }

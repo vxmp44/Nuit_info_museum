@@ -160,10 +160,17 @@ def suite_museum(page):
     check("œuvre inconnue : message clair", "réserves" in page.inner_text("#work"))
 
     page.goto(URL + "visite.html", wait_until="networkidle")
-    page.wait_for_timeout(500)
-    page.locator("#choices button").first.click()
-    page.wait_for_timeout(600)
-    check("visite : LUMEN répond", page.locator("#chat-log .bubble.guide").count() >= 2)
+    page.evaluate("sessionStorage.removeItem('m46-tour')"); page.reload(wait_until="networkidle")
+    check("visite : étape 1 sur 7", page.text_content("#tour-step").startswith("Étape 1 sur 7"))
+    page.click("#tour-next"); page.wait_for_timeout(400)
+    check("visite : Suivant passe à l'étape 2", page.text_content("#tour-step").startswith("Étape 2 sur 7"))
+    page.keyboard.press("ArrowRight"); page.wait_for_timeout(400)
+    check("visite : flèche droite → étape 3", page.text_content("#tour-step").startswith("Étape 3 sur 7"))
+    page.click("#tour-prev"); page.wait_for_timeout(400)
+    check("visite : Précédent revient à l'étape 2", page.text_content("#tour-step").startswith("Étape 2 sur 7"))
+    page.reload(wait_until="networkidle")
+    check("visite : l'étape est gardée au rechargement", page.text_content("#tour-step").startswith("Étape 2 sur 7"))
+    check("visite : bouton Quitter la visite", page.locator(".tour-quit").count() == 1)
 
     page.goto(URL + "quiz.html", wait_until="networkidle")
     for _ in range(10):
