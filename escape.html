@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="css/escape.css">
   <link rel="stylesheet" href="css/escape-carnet.css">
   <link rel="stylesheet" href="css/escape-game.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("m2046-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
   <noscript><p class="noscript">Ce musée utilise JavaScript pour ses salles, sa chronologie et son quiz. Activez-le pour profiter de la visite.</p></noscript>
@@ -44,6 +46,7 @@
             </ul>
           </li>
           <li class="nav-simple"><button class="simple-toggle btn btn-ghost btn-small" type="button" aria-pressed="false">Mode accessibilité</button></li>
+          <li class="nav-theme"><button class="theme-toggle btn btn-ghost btn-small" type="button" aria-pressed="false">Thème sombre</button></li>
         </ul>
       </nav>
       <a class="memory" href="salles.html#fragments">
@@ -103,13 +106,13 @@
           <defs>
             <radialGradient id="g-alarm" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#e5484d" stop-opacity=".42"/><stop offset="1" stop-color="#e5484d" stop-opacity="0"/></radialGradient>
             <radialGradient id="g-warm" cx=".5" cy=".05" r=".95"><stop offset="0" stop-color="#ffd58a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
-            <linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16222e"/><stop offset="1" stop-color="#0c131a"/></linearGradient>
+            <linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1"><stop class="sc-floor1" offset="0"/><stop class="sc-floor2" offset="1"/></linearGradient>
           </defs>
-          <rect width="1120" height="400" fill="#111b25"/>
+          <rect class="f-wall" width="1120" height="400"/>
           <rect y="330" width="1120" height="70" fill="url(#g-floor)"/>
-          <g stroke="#1e2c3a"><path d="M0 330H1120M0 356H1120M0 380H1120M80 330 50 400M240 330 225 400M400 330 396 400M560 330V400M720 330 724 400M880 330 895 400M1040 330 1070 400"/></g>
-          <rect y="16" width="1120" height="10" fill="#1d2a36"/>
-          <path d="M60 26q40 30 80 0M300 26q60 40 120 0M640 26q50 34 100 0M900 26q60 36 120 0" stroke="#2b3b4b" stroke-width="3" fill="none"/>
+          <g class="s-grid"><path d="M0 330H1120M0 356H1120M0 380H1120M80 330 50 400M240 330 225 400M400 330 396 400M560 330V400M720 330 724 400M880 330 895 400M1040 330 1070 400"/></g>
+          <rect class="f-rail" y="16" width="1120" height="10"/>
+          <path class="s-desk" d="M60 26q40 30 80 0M300 26q60 40 120 0M640 26q50 34 100 0M900 26q60 36 120 0" stroke-width="3" fill="none"/>
           <!-- lumière générale : rouge pendant l'alerte, chaude à la victoire -->
           <ellipse class="scn-alarm" cx="560" cy="34" rx="440" ry="240" fill="url(#g-alarm)"/>
           <ellipse class="scn-allwarm" cx="560" cy="20" rx="620" ry="380" fill="url(#g-warm)"/>
@@ -119,11 +122,11 @@
           <g class="scn-station" data-n="1" data-goto="1">
             <ellipse class="scn-glow" cx="150" cy="70" rx="150" ry="250" fill="url(#g-warm)"/>
             <g transform="translate(80 110)">
-              <rect class="scn-frame" width="140" height="190" rx="6" fill="#22313f"/>
-              <rect x="16" y="18" width="108" height="56" rx="3" fill="#0d151d"/>
+              <rect class="f-machine scn-frame" width="140" height="190" rx="6"/>
+              <rect class="f-screen" x="16" y="18" width="108" height="56" rx="3"/>
               <text class="scn-screen" x="70" y="44" font-size="11" text-anchor="middle">ACCÈS</text>
               <text class="scn-screen" x="70" y="60" font-size="11" text-anchor="middle"><tspan class="scn-off-txt">REFUSÉ</tspan><tspan class="scn-on-txt">AUTORISÉ</tspan></text>
-              <g fill="#34485b"><rect x="22" y="92" width="26" height="18" rx="3"/><rect x="57" y="92" width="26" height="18" rx="3"/><rect x="92" y="92" width="26" height="18" rx="3"/><rect x="22" y="118" width="26" height="18" rx="3"/><rect x="57" y="118" width="26" height="18" rx="3"/><rect x="92" y="118" width="26" height="18" rx="3"/></g>
+              <g class="f-key"><rect x="22" y="92" width="26" height="18" rx="3"/><rect x="57" y="92" width="26" height="18" rx="3"/><rect x="92" y="92" width="26" height="18" rx="3"/><rect x="22" y="118" width="26" height="18" rx="3"/><rect x="57" y="118" width="26" height="18" rx="3"/><rect x="92" y="118" width="26" height="18" rx="3"/></g>
               <g transform="translate(96 140) rotate(8)"><rect width="54" height="44" fill="#f7e58c"/><text x="6" y="18" class="scn-hand" font-size="14">mdp ?</text><text x="6" y="35" class="scn-hand" font-size="13">voir code</text></g>
               <circle class="scn-led" cx="124" cy="10" r="4"/>
             </g>
@@ -133,10 +136,10 @@
           <g class="scn-station" data-n="2" data-goto="2">
             <ellipse class="scn-glow" cx="390" cy="120" rx="150" ry="230" fill="url(#g-warm)"/>
             <g transform="translate(300 190)">
-              <rect class="scn-frame" x="20" y="0" width="140" height="92" rx="5" fill="#1a2632"/>
-              <g class="scn-wheel" transform="translate(90 46)"><circle r="32" fill="none" stroke="#5a7084" stroke-width="2"/><circle r="20" fill="none" stroke="#5a7084" stroke-width="2"/><path d="M0-32V-20M32 0H20M0 32V20M-32 0H-20" stroke="#5a7084" stroke-width="2"/></g>
-              <rect x="80" y="92" width="20" height="18" fill="#2b3b4b"/>
-              <rect x="0" y="110" width="180" height="14" rx="3" fill="#2b3b4b"/>
+              <rect class="f-machine scn-frame" x="20" y="0" width="140" height="92" rx="5"/>
+              <g class="scn-wheel" transform="translate(90 46)"><circle class="s-line" r="32" fill="none" stroke-width="2"/><circle class="s-line" r="20" fill="none" stroke-width="2"/><path class="s-line" d="M0-32V-20M32 0H20M0 32V20M-32 0H-20" stroke-width="2"/></g>
+              <rect class="f-desk" x="80" y="92" width="20" height="18"/>
+              <rect class="f-desk" x="0" y="110" width="180" height="14" rx="3"/>
               <g transform="translate(30 92)"><rect width="16" height="18" rx="2" fill="#cfc9bb"/><path d="M16 4a6 6 0 0 1 0 10" fill="none" stroke="#cfc9bb" stroke-width="2"/></g>
               <circle class="scn-led" cx="152" cy="10" r="4"/>
             </g>
@@ -144,7 +147,7 @@
 
           <!-- Cœur : ARCHIVES-CORE -->
           <g class="scn-core">
-            <rect class="scn-core-frame" x="500" y="50" width="120" height="280" rx="6" fill="#18242f"/>
+            <rect class="f-machine scn-core-frame" x="500" y="50" width="120" height="280" rx="6"/>
             <g class="scn-core-bars"><rect x="514" y="70" width="92" height="6" rx="2"/><rect x="514" y="90" width="92" height="6" rx="2"/><rect x="514" y="110" width="92" height="6" rx="2"/><rect x="514" y="130" width="92" height="6" rx="2"/><rect x="514" y="150" width="92" height="6" rx="2"/></g>
             <g transform="translate(560 220)"><path class="scn-shackle" d="M-14-4v-12a14 14 0 0 1 28 0v12" fill="none" stroke-width="5"/><rect class="scn-lock" x="-22" y="-4" width="44" height="34" rx="4"/></g>
             <text class="scn-core-label" x="560" y="314" font-size="11" text-anchor="middle"><tspan class="scn-off-txt">VERROUILLÉ</tspan><tspan class="scn-on-txt">RESTAURÉ</tspan></text>
@@ -154,7 +157,7 @@
           <g class="scn-station" data-n="3" data-goto="3">
             <ellipse class="scn-glow" cx="745" cy="80" rx="140" ry="250" fill="url(#g-warm)"/>
             <g transform="translate(690 80)">
-              <rect class="scn-frame" width="110" height="250" rx="5" fill="#16212b"/>
+              <rect class="f-machine scn-frame" width="110" height="250" rx="5"/>
               <g class="scn-logs"><rect x="12" y="16" width="86" height="8"/><rect x="12" y="32" width="60" height="8"/><rect x="12" y="48" width="86" height="8"/><rect x="12" y="64" width="72" height="8"/><rect x="12" y="80" width="86" height="8"/><rect class="scn-sus" x="12" y="96" width="50" height="8"/><rect x="12" y="112" width="86" height="8"/><rect x="12" y="128" width="66" height="8"/><rect x="12" y="144" width="86" height="8"/></g>
               <circle class="scn-led" cx="98" cy="236" r="4"/>
             </g>
@@ -164,12 +167,12 @@
           <g class="scn-station" data-n="4" data-goto="4">
             <ellipse class="scn-glow" cx="955" cy="110" rx="160" ry="240" fill="url(#g-warm)"/>
             <g transform="translate(860 170)">
-              <rect x="-40" y="40" width="34" height="120" rx="4" fill="#16212b" stroke="#2b3b4b"/>
+              <rect class="f-machine s-desk" x="-40" y="40" width="34" height="120" rx="4"/>
               <g class="scn-ports"><circle cx="-23" cy="62" r="3"/><circle cx="-23" cy="78" r="3"/><circle cx="-23" cy="94" r="3"/><circle cx="-23" cy="110" r="3"/></g>
-              <rect class="scn-frame" x="10" y="0" width="150" height="100" rx="5" fill="#16212b"/>
+              <rect class="f-machine scn-frame" x="10" y="0" width="150" height="100" rx="5"/>
               <text class="scn-screen" x="24" y="28" font-size="12">$ <tspan class="scn-off-txt">_</tspan><tspan class="scn-on-txt">restore ✓</tspan></text>
-              <rect x="70" y="100" width="30" height="20" fill="#2b3b4b"/>
-              <rect x="0" y="120" width="190" height="14" rx="3" fill="#2b3b4b"/>
+              <rect class="f-desk" x="70" y="100" width="30" height="20"/>
+              <rect class="f-desk" x="0" y="120" width="190" height="14" rx="3"/>
               <circle class="scn-led" cx="152" cy="10" r="4"/>
             </g>
           </g>

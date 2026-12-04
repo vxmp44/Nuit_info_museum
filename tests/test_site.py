@@ -73,6 +73,39 @@ def suite_audit(page):
         check(f"{width}px", not bad, ", ".join(bad))
 
 
+def suite_theme(page):
+    print("\n[Thème sombre et thème clair]")
+    import json, time
+    mid = json.dumps({"start": int(time.time() * 1000) - 90000, "solved": 2, "logged": True, "introSeen": True, "view": 3,
+                      "hints": {"1": 0, "2": 0, "3": 0, "4": 0}, "history": []})
+    won = json.dumps({"start": 1, "solved": 4, "logged": True, "unlocked": True, "restored": True, "scanned": True, "introSeen": True,
+                      "finished": int(time.time() * 1000), "remaining": 900, "hints": {"1": 0, "2": 0, "3": 0, "4": 0}, "history": []})
+    for theme in ("dark", "light"):
+        for width in (1440, 390):
+            page.set_viewport_size({"width": width, "height": 900})
+            seed(page, {"m2046-theme": theme})
+            bad = []
+            for p in PAGES:
+                page.goto(URL + p, wait_until="networkidle")
+                v = axe(page)
+                if v: bad.append(f"{p}: {v}")
+            for label, st in (("mission en cours", mid), ("mission gagnée", won)):
+                seed(page, {"m2046-theme": theme, "m2046-escape": st})
+                page.goto(URL + "escape.html", wait_until="networkidle")
+                page.wait_for_timeout(1800)
+                v = axe(page)
+                if v: bad.append(f"escape {label}: {v}")
+            check(f"axe · thème {theme} · {width}px", not bad, "; ".join(bad))
+    page.set_viewport_size({"width": 1440, "height": 900})
+    seed(page, {"m2046-theme": "light"})
+    page.goto(URL + "index.html", wait_until="networkidle")
+    page.click(".theme-toggle")
+    check("le bouton passe en sombre", page.evaluate("document.documentElement.dataset.theme") == "dark"
+          and page.get_attribute(".theme-toggle", "aria-pressed") == "true")
+    page.goto(URL + "escape.html", wait_until="networkidle")
+    check("le thème est gardé d'une page à l'autre", page.evaluate("document.documentElement.dataset.theme") == "dark")
+
+
 def suite_museum(page):
     print("\n[Parcours du musée]")
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -247,7 +280,7 @@ def main():
         page.set_default_timeout(4000)
         page.set_default_navigation_timeout(30000)
         page.on("pageerror", lambda e: errors.append(str(e)))
-        for suite in (suite_museum, suite_a11y_mode, suite_escape, suite_audit):
+        for suite in (suite_museum, suite_a11y_mode, suite_escape, suite_theme, suite_audit):
             try:
                 suite(page)
             except Exception as e:  # une étape introuvable : on note l'échec et on passe à la suite
