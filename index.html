@@ -6,7 +6,8 @@
   <meta name="description" content="Musée 2046 — Découvrez 8 inventions qui façonnent notre quotidien entre 2026 et 2046.">
   <title>Musée 2046 — Les inventions du futur</title>
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -27,29 +28,48 @@
       <a href="#accueil" class="nav-logo" aria-label="Musée 2046 — Accueil">
         <img src="images/logo.jpg" alt="" class="nav-logo-img" onerror="this.remove()">
         <span>Musée 2046</span>
+        <span class="nav-est" aria-hidden="true">EST. 2046</span>
       </a>
       <nav class="nav-links" aria-label="Navigation principale">
         <a href="#accueil">Accueil</a>
         <a href="#inventions">Les inventions</a>
         <a href="#salles">Les 4 salles</a>
       </nav>
-      <a href="#inventions" class="nav-cta">Explorer</a>
+      <a href="#inventions" class="nav-cta">Explorer <span class="btn-arrow" aria-hidden="true">→</span></a>
     </div>
   </header>
 
   <main id="contenu">
     <!-- Section Hero -->
     <section class="hero" id="accueil">
+      <!-- Plan du musée en filigrane (décor) -->
+      <svg class="hero-plan" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M60 60h1080v480H60z"/>
+        <path d="M420 60v170M420 290v250M780 60v250M780 370v170M60 300h300M480 300h240M840 300h300"/>
+        <path d="M360 300a60 60 0 0 1 60-60M720 300a60 60 0 0 0 60 70M420 230a60 60 0 0 1 0 60"/>
+        <rect x="140" y="120" width="180" height="90"/><rect x="520" y="380" width="160" height="80"/><rect x="900" y="400" width="160" height="80"/>
+        <g fill="currentColor" stroke="none" font-family="monospace" font-size="40"><text x="200" y="420">01</text><text x="560" y="180">02</text><text x="940" y="180">03</text><text x="940" y="360">04</text><text x="560" y="540">00</text></g>
+      </svg>
       <div class="container hero-inner reveal-on-scroll is-visible">
-        <span class="hero-kicker">Collection 2026 — 2046</span>
+        <div class="hero-text">
+        <span class="hero-kicker">Exposition permanente · Salle 00 · Entrée libre</span>
         <h1>Et si vous visitiez<br>les inventions de 2046 ?</h1>
+        <div class="hero-ruler" id="hero-ruler" aria-hidden="true"></div>
         <p class="hero-subtitle">
           Suite à un bug temporel en 2026, un étudiant a fait un saut de vingt ans dans le futur.
           Voici les 8 inventions concrètes qu'il a ramenées avant que ses souvenirs ne s'effacent.
         </p>
         <div class="hero-actions">
-          <a href="#inventions" class="btn-primary">Commencer la visite</a>
+          <a href="#inventions" class="btn-primary">Commencer la visite <span class="btn-arrow" aria-hidden="true">→</span></a>
           <a href="#salles" class="btn-secondary">Découvrir les 4 salles ›</a>
+        </div>
+        </div>
+        <!-- Ticket d'entrée (décor) -->
+        <div class="ticket" aria-hidden="true">
+          <span class="ticket-top">MUSÉE 2046 · BILLET</span>
+          <span class="ticket-main">ADMIT ONE</span>
+          <span class="ticket-years">2026 → 2046</span>
+          <span class="ticket-serial">N° 2046-0001-NDI</span>
         </div>
       </div>
     </section>
@@ -72,11 +92,13 @@
           <button class="filter-pill" data-filter="salle4" type="button" aria-pressed="false">Santé &amp; Espace</button>
         </div>
 
+        <div class="timeline-panel">
         <!-- Barre de mémoire sauvegardée -->
         <div class="memory-strip" aria-live="polite">
           <span>Souvenirs sauvegardés : <strong id="memory-count">0 / 8</strong></span>
           <div class="memory-track">
             <div class="memory-fill" id="memory-fill"></div>
+            <ol class="memory-boxes" id="memory-boxes" aria-hidden="true"></ol>
           </div>
         </div>
 
@@ -84,6 +106,8 @@
         <div class="arrow-timeline" id="arrow-timeline">
           <div class="arrow-stem-bg" aria-hidden="true"></div>
           <div class="arrow-stem-progress" id="arrow-progress" aria-hidden="true"></div>
+          <div class="ruler-ticks" id="ruler-ticks" aria-hidden="true"></div>
+          <div class="you-are-here" aria-hidden="true"><span>VOUS ÊTES ICI · 2026</span></div>
 
           <div class="timeline-items" id="timeline-items"></div>
 
@@ -94,6 +118,7 @@
             </svg>
             <span>Horizon 2046</span>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -109,30 +134,38 @@
 
         <div class="rooms-grid">
           <button class="room-card reveal-on-scroll" type="button" data-room="salle1">
+            <span class="room-num" aria-hidden="true">01</span>
             <span class="room-badge salle1">Salle 01 · Climat</span>
             <h3>Climat &amp; Habitat</h3>
             <p>Des matériaux vivants et des structures végétales pour rafraîchir et réparer nos villes.</p>
+            <span class="room-period" aria-hidden="true">Période 2029 — 2041</span>
             <span class="room-link">Voir les inventions (2029 – 2041) ›</span>
           </button>
 
           <button class="room-card reveal-on-scroll" type="button" data-room="salle2">
+            <span class="room-num" aria-hidden="true">02</span>
             <span class="room-badge salle2">Salle 02 · Quotidien</span>
             <h3>Concours Lépine &amp; Objets Utiles</h3>
             <p>Des inventions ingénieuses qui simplifient les déplacements et les gestes de tous les jours.</p>
+            <span class="room-period" aria-hidden="true">Période 2030 — 2036</span>
             <span class="room-link">Voir les inventions (2030 – 2036) ›</span>
           </button>
 
           <button class="room-card reveal-on-scroll" type="button" data-room="salle3">
+            <span class="room-num" aria-hidden="true">03</span>
             <span class="room-badge salle3">Salle 03 · Numérique</span>
             <h3>Numérique Sobre &amp; Accessibilité</h3>
             <p>Des technologies légères conçues pour inclure chacun et réduire l'empreinte numérique.</p>
+            <span class="room-period" aria-hidden="true">Période 2026 — 2034</span>
             <span class="room-link">Voir les inventions (2026 – 2034) ›</span>
           </button>
 
           <button class="room-card reveal-on-scroll" type="button" data-room="salle4">
+            <span class="room-num" aria-hidden="true">04</span>
             <span class="room-badge salle4">Salle 04 · Horizons</span>
             <h3>Santé &amp; Espace</h3>
             <p>Des avancées médicales et spatiales au service de la vie et de l'énergie propre.</p>
+            <span class="room-period" aria-hidden="true">Période 2028 — 2046</span>
             <span class="room-link">Voir les inventions (2028 – 2046) ›</span>
           </button>
         </div>
@@ -142,19 +175,21 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>Musée 2046 — Les inventions du futur</span>
-      <span>Nuit de l'Info 2026 · 20ᵉ édition · <a href="escape.html">Cyber Escape</a> · <a href="quiz.html">Quiz</a></span>
+      <span><span class="footer-thanks">Merci de votre visite</span><br>Musée 2046 — Les inventions du futur</span>
+      <span class="mono">Nuit de l'Info 2026 · 20ᵉ édition · <a href="escape.html">Cyber Escape</a> · <a href="quiz.html">Quiz</a></span>
     </div>
   </footer>
 
   <!-- Modale Quick Look avec affichage adaptatif -->
   <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
     <div class="modal-card" id="modal-card">
-      <button class="modal-close" id="modal-close" type="button" aria-label="Fermer">✕</button>
+      <p class="modal-inv" id="modal-inv"></p>
+      <button class="modal-close" id="modal-close" type="button" aria-label="Fermer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 
       <div class="modal-media" id="modal-media"></div>
 
       <div class="modal-body">
+        <span class="anchor-stamp" aria-hidden="true">Souvenir ancré</span>
         <div class="modal-top">
           <span class="modal-year" id="modal-year"></span>
           <span class="room-badge" id="modal-room"></span>
@@ -172,7 +207,7 @@
 
         <div class="modal-actions">
           <button class="btn-primary" id="modal-save" type="button">Ancrer ce souvenir</button>
-          <button class="btn-secondary-pill" id="modal-audio" type="button">🔊 Écouter la fiche</button>
+          <button class="btn-secondary-pill" id="modal-audio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Écouter la fiche</button>
         </div>
       </div>
     </div>
@@ -224,9 +259,9 @@
           badge: "Fiche Produit · Lecture Simple",
           intro: "Pensées pour se déplacer naturellement sans regarder son téléphone :",
           points: [
-            { icon: "👣", title: "Guidage par vibrations douces", text: "Une légère pulsation à gauche ou à droite sous la plante du pied indique quand tourner, et deux pulsations signalent l'arrivée." },
-            { icon: "🧲", title: "Pastilles magnétiques amovibles", text: "Les 6 micro-vibreurs se clipsent sur la chaussette en 2 secondes et se retirent avant le passage en machine à laver (30 °C)." },
-            { icon: "🔋", title: "7 jours d'autonomie", text: "Rechargées en 30 minutes sur un petit galet sans fil, elles fonctionnent en Bluetooth basse consommation avec n'importe quel GPS." }
+            { icon: "1", title: "Guidage par vibrations douces", text: "Une légère pulsation à gauche ou à droite sous la plante du pied indique quand tourner, et deux pulsations signalent l'arrivée." },
+            { icon: "2", title: "Pastilles magnétiques amovibles", text: "Les 6 micro-vibreurs se clipsent sur la chaussette en 2 secondes et se retirent avant le passage en machine à laver (30 °C)." },
+            { icon: "3", title: "7 jours d'autonomie", text: "Rechargées en 30 minutes sur un petit galet sans fil, elles fonctionnent en Bluetooth basse consommation avec n'importe quel GPS." }
           ]
         }
       },
@@ -300,11 +335,17 @@
     const modal = document.getElementById("modal");
     const modalCard = document.getElementById("modal-card");
 
+    const ROOM_COLOR = { salle1: "var(--salle1)", salle2: "var(--salle2)", salle3: "var(--salle3)", salle4: "var(--salle4)" };
+    const ROOM_NUM = { salle1: "01", salle2: "02", salle3: "03", salle4: "04" };
+    /* numéro d'inventaire : année + rang dans la collection (ex. INV. 2029-03) */
+    const invNumber = item => `INV. ${item.year}-${String(inventions.indexOf(item) + 1).padStart(2, "0")}`;
+
     function updateMemoryBar() {
       const count = savedIds.size;
       const total = inventions.length;
       document.getElementById("memory-count").textContent = `${count} / ${total}`;
       document.getElementById("memory-fill").style.width = `${(count / total) * 100}%`;
+      document.getElementById("memory-boxes").innerHTML = inventions.map((it, i) => `<li class="${i < count ? "on" : ""}"></li>`).join("");
     }
 
     function placeholderMarkup(year) {
@@ -382,7 +423,7 @@
         row.className = `timeline-row ${side}`;
         row.innerHTML = `
           <div class="timeline-node" aria-hidden="true"><span class="node-dot"></span></div>
-          <div class="timeline-card" tabindex="0" role="button" aria-label="Découvrir ${item.title} (${item.year})">
+          <div class="timeline-card" style="--c: ${ROOM_COLOR[item.room]}" tabindex="0" role="button" aria-label="Découvrir ${item.title} (${item.year})">
             <div class="card-glow" aria-hidden="true"></div>
             <div class="card-media">
               ${createMediaMarkup(item)}
@@ -396,6 +437,7 @@
                   ${isSaved ? '<span class="saved-badge">✓ Ancré</span>' : ''}
                 </div>
               </div>
+              <span class="inv-label" aria-hidden="true">${invNumber(item)}</span>
               <h3>${item.title}</h3>
               <p>${item.summary}</p>
               <span class="card-cta">Voir la fiche ›</span>
@@ -446,6 +488,15 @@
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const pageRatio = docHeight > 0 ? Math.min(Math.max(window.scrollY / docHeight, 0), 1) : 0;
       scrollProgress.style.transform = `scaleX(${pageRatio})`;
+      document.querySelector(".navbar").classList.toggle("is-scrolled", window.scrollY > 8);
+      let current = "accueil";
+      ["accueil", "inventions", "salles"].forEach(id => {
+        if (document.getElementById(id).getBoundingClientRect().top < window.innerHeight * 0.4) current = id;
+      });
+      document.querySelectorAll(".nav-links a").forEach(a => {
+        if (a.getAttribute("href") === `#${current}`) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
 
       const rect = arrowTimeline.getBoundingClientRect();
       const windowHeight = window.innerHeight;
@@ -465,6 +516,7 @@
     function openModal(item) {
       lastFocused = document.activeElement;
       activeItem = item;
+      document.getElementById("modal-inv").textContent = `Fiche n° ${invNumber(item)} · Salle ${ROOM_NUM[item.room]}`;
       document.getElementById("modal-year").textContent = `Année ${item.year}`;
       const roomEl = document.getElementById("modal-room");
       roomEl.textContent = item.roomLabel;
@@ -492,8 +544,9 @@
       if (!activeItem) return;
       const btn = document.getElementById("modal-save");
       const isSaved = savedIds.has(activeItem.id);
-      btn.textContent = isSaved ? "✓ Souvenir ancré" : "Ancrer ce souvenir";
+      btn.innerHTML = isSaved ? "Souvenir ancré ✓" : 'Ancrer ce souvenir <span class="btn-arrow" aria-hidden="true">→</span>';
       btn.classList.toggle("is-saved", isSaved);
+      modalCard.classList.toggle("is-anchored", isSaved);
     }
 
     document.getElementById("modal-save").addEventListener("click", () => {
@@ -554,6 +607,29 @@
     });
     window.addEventListener("scroll", updateScrollEffects, { passive: true });
     window.addEventListener("resize", updateScrollEffects);
+
+    /* Décor : règles graduées, pastilles et compteurs des onglets */
+    (function decor() {
+      const hero = document.getElementById("hero-ruler");
+      const ticks = document.getElementById("ruler-ticks");
+      let h = "", t = "";
+      for (let y = 2026; y <= 2046; y++) {
+        const pos = ((y - 2026) / 20) * 100;
+        const big = (y - 2026) % 5 === 0;
+        h += `<span class="${big ? "big" : ""}" style="left:${pos}%"></span>${big ? `<b style="left:${pos}%">${y}</b>` : ""}`;
+        t += `<i class="${big ? "big" : ""}" style="top:${pos}%">${big ? `<b>${y}</b>` : ""}</i>`;
+      }
+      hero.innerHTML = h;
+      ticks.innerHTML = t;
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        const room = btn.dataset.filter;
+        if (room === "all") return;
+        const n = inventions.filter(it => it.room === room).length;
+        btn.style.setProperty("--c", ROOM_COLOR[room]);
+        btn.insertAdjacentHTML("afterbegin", '<span class="tab-dot" aria-hidden="true"></span>');
+        btn.insertAdjacentHTML("beforeend", ` <span class="tab-count">${n}</span>`);
+      });
+    })();
 
     initSectionReveals();
     updateMemoryBar();
