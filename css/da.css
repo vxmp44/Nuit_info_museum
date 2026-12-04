@@ -1,0 +1,122 @@
+/* MUSEUM 2046 · direction artistique « Terminal d'archives ambre »
+   Un vieux terminal à phosphore ambre retrouvé dans les réserves du musée : chaud, sobre, documentaire.
+   Chargée après les autres feuilles : elle remplace la palette, les polices, les rayons et retire
+   tout ce qui décore sans informer (dégradés, lueurs, flou, verre dépoli). */
+
+:root {
+  --bg:          #14120f;
+  --surface:     #1c1915;
+  --surface-2:   #25211b;
+  --border:      #3a342b;
+  --text:        #ece6da;
+  --text-muted:  #a39a8a;
+  --accent:      #f2a93b;
+  --accent-hover:#f7bd63;
+  --on-accent:   #14120f;
+  --success:     #8fbf7f;
+  --danger:      #e5684f;
+
+  /* anciens noms, redirigés vers la palette pour que tout le site suive */
+  --panel: var(--surface); --panel-2: var(--surface-2);
+  --ink: var(--text); --dim: var(--text-muted);
+  --amber: var(--accent); --amber-soft: var(--accent-hover);
+  --ok: var(--success); --bad: var(--danger);
+  --rule: var(--border); --rule-strong: var(--border);
+  --line: var(--border); --line-2: var(--border);
+  --radius: 2px; --r: 4px;
+  --font-title: "IBM Plex Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+html { color-scheme: dark; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-text); line-height: 1.55; }
+h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 600; font-stretch: 100%; letter-spacing: -.01em; line-height: 1.15; color: var(--text); }
+h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+h2 { font-size: 1.5rem; }
+h3, h4 { font-size: 1.125rem; }
+p, li { max-width: 70ch; }
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+.eyebrow, .serial { font: 600 .8125rem var(--font-mono); letter-spacing: .06em; color: var(--accent); }
+
+/* ---------- en-tête : aplat, filet ---------- */
+.site-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--border); }
+.logo-mark { border-radius: 0; }
+.main-nav a { border-radius: 2px; }
+.main-nav a[aria-current="page"] { background: transparent; color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.memory, .hud, .btn, .fr-btn, .fr-chip, .badge, kbd, .kbd-hint, input, select, textarea, .slot, .tag, .room-tabs a, .answer { border-radius: 2px; }
+.memory-marks i { border-radius: 0; }
+
+/* ---------- boutons ---------- */
+.btn { font-family: var(--font-mono); font-weight: 600; transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out, transform .12s ease-out; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: none; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+.btn-ghost:hover { border-color: var(--text-muted); background: var(--surface-2); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-primary .kbd-hint { border-color: var(--on-accent); }
+
+/* ---------- surfaces : filets 1px, rayons 4px, pas d'ombre sur les cartes ---------- */
+.window, .fiche, .step, .story-rail, .glass, .card, .event, .expo-day, .carnet, .alert-card, .next-list li, .room-header,
+.time-machine, .empty-year, .quiz-card, .wall-card, .bubble, .orb, .room-media, .fr-mini-track, .fr-ev, .portal-kicker, .keys-help, dialog.fiche, dialog.intro {
+  border-radius: 4px; box-shadow: none; background-color: var(--surface); border-color: var(--border);
+}
+.fiche::after, .window::after, .alert-card::after { display: none; }
+.fiche:hover, .fiche:focus-visible { border-color: var(--text-muted); transform: translateY(-2px); }
+.alert-card { border-left: 2px solid var(--accent); }
+.toast { border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); backdrop-filter: none; box-shadow: 0 12px 32px -16px rgba(20, 18, 15, .9); }
+dialog::backdrop, .keys-help::backdrop { background: rgba(20, 18, 15, .8); backdrop-filter: none; }
+dialog.fiche, dialog.intro, .keys-help { box-shadow: 0 16px 40px -20px rgba(20, 18, 15, .95); }
+
+/* ---------- accueil : portail ---------- */
+.portal::before, .portal-glow { display: none; }
+.portal { text-align: left; }
+.portal-inner { align-items: flex-start; }
+.portal-actions { justify-content: flex-start; }
+.portal-kicker { background: transparent; border-color: var(--border); color: var(--text-muted); }
+.pulse { border-radius: 0; background: var(--accent); }
+.portal-years { justify-content: flex-start; color: var(--text-muted); font-family: var(--font-mono); }
+.py-to { text-align: left; font-family: var(--font-mono); font-weight: 600; font-stretch: 100%; letter-spacing: -.03em; color: var(--text); }
+.py-arrow { color: var(--accent); }
+.portal h1 { max-width: 22ch; }
+.portal-lead { margin-left: 0; color: var(--text-muted); }
+.ruler { align-self: stretch; width: 100%; }
+.ruler-head span { border-radius: 2px; color: var(--on-accent); }
+.window-bar { background: var(--surface-2); }
+.window-bar .dots i { border-radius: 0; background: var(--border); }
+.window-state { color: var(--success); }
+
+/* salles de l'accueil : couleurs de salle gardées seulement comme repère, en petit */
+.fiche-top { color: var(--text-muted); }
+.fiche-top > span:first-child { color: var(--c); }
+.room-plate { background: var(--surface-2); }
+.room-plate .plate-num { color: var(--text-muted); }
+
+/* ---------- frise ---------- */
+.fr-stage { background: var(--surface); }
+.fr-period { background: var(--surface); }
+.fr-period.fut { background: var(--surface-2); color: var(--accent); }
+.fr-future { background: var(--surface-2); border-left: 1px dashed var(--accent); }
+.fr-future span { color: var(--accent); }
+.fr-now { background: var(--accent); }
+.fr-now span { border-radius: 2px; color: var(--on-accent); }
+.fr-ev { border-radius: 2px; background: var(--surface-2); }
+.fr-ev .fr-dot { border-radius: 0; }
+.fr-chip i, .fr-lane-name i, .fr-mini-dot { border-radius: 0; }
+.fr-lane-name { background: var(--surface); box-shadow: 12px 0 12px -4px var(--surface); }
+.fr-mini-win { border-radius: 2px; background: transparent; }
+
+/* ---------- salles : récit ---------- */
+.rail-year { font-family: var(--font-mono); font-weight: 600; font-stretch: 100%; }
+.rail-track i { border-radius: 0; }
+.step.current { border-color: var(--text-muted); }
+
+/* ---------- mouvement : entrées sans flou, courtes ---------- */
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+.page-hero .wrap > *, .fr-head > *, .portal-inner > * { animation-duration: .2s; animation-timing-function: ease-out; }
+.rv [data-rv] { transition-duration: .2s; transform: translateY(8px); }
+.rv [data-rv].in { transform: none; }
