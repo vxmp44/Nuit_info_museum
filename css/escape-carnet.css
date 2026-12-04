@@ -1,0 +1,33 @@
+/* Cyber Escape dans le style « carnet » :
+   la page reprend l'en-tête, le pied de page et les polices du site ;
+   le jeu reste un écran de console sombre posé sur la page, sans quadrillage. */
+
+/* Dans la console, on rétablit la palette sombre pour tout ce qui utilise les variables du site */
+.escape {
+  --bg: #121417; --panel: #1B1E23; --panel-2: #23272E; --ink: #E6E2D8; --dim: #A9A497;
+  --amber: #E86F2C; --amber-soft: #F39A5E; --ok: #4ADE80; --bad: #FF8F7A;
+  --rule: rgba(230, 226, 216, .13); --rule-strong: rgba(230, 226, 216, .3);
+  background-image: none;
+  border-top: 0;
+  max-width: 1180px;
+  margin: clamp(1rem, 3vw, 2rem) auto clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  border-radius: 6px;
+  box-shadow: 0 30px 60px -30px rgba(18, 20, 23, .55), inset 0 0 0 1px rgba(230, 226, 216, .06);
+}
+@media (max-width: 1240px) { .escape { margin-left: clamp(.75rem, 3vw, 2rem); margin-right: clamp(.75rem, 3vw, 2rem); } }
+
+/* Titres de la console : la typo du site, en clair */
+.escape h1 { font: 600 clamp(2rem, 4.6vw, 3.4rem)/1.05 var(--font-title); letter-spacing: -.03em; }
+.escape h2 { font-family: var(--font-title); }
+.escape .eyebrow, .escape .serial { font-family: var(--mono, monospace); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--amber-soft); }
+
+/* Boutons dans la console */
+.escape .btn-primary { background: var(--amber); border-color: var(--amber); color: #121417; }
+.escape .btn-primary:hover { background: var(--amber-soft); border-color: var(--amber-soft); color: #121417; }
+.escape .btn-ghost { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
+.escape .btn-ghost:hover { border-color: var(--ink); }
+.escape a { color: var(--amber-soft); }
+.escape input, .escape select, .escape textarea { background: #0D0F12; color: var(--ink); border-color: var(--rule-strong); }
+.escape :focus-visible { outline-color: var(--amber-soft); }
+.escape .reveal { opacity: 1; transform: none; }
