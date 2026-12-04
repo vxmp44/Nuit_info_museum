@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = ROOT.as_uri() + "/"
 AXE = (Path(__file__).parent / "vendor" / "axe.min.js").read_text()
 SHOTS = Path(__file__).parent / "shots"
-PAGES = ["index.html", "salles.html#tech", "chronologie.html", "galerie.html", "oeuvre.html?id=webb", "oeuvre.html?id=velo", "visite.html",
+PAGES = ["cyber-escape/index.html", "index.html", "salles.html#tech", "chronologie.html", "galerie.html", "oeuvre.html?id=webb", "oeuvre.html?id=velo", "visite.html",
          "quiz.html", "mur-du-futur.html", "escape.html", "404.html"]
 WIDTHS = [1440, 1024, 768, 390, 320]
 STATES = {
@@ -180,6 +180,32 @@ def suite_museum(page):
     page.click("#idea-form button[type=submit]")
     check("mur : code HTML affiché comme texte (pas exécuté)", page.locator("#ideas img").count() == 0
           and "<img" in page.inner_text("#ideas"))
+
+    page.goto(URL + "cyber-escape/index.html", wait_until="networkidle")
+    page.evaluate("localStorage.removeItem('m46-cyber')"); page.reload(wait_until="networkidle")
+    page.click("#ce-start"); page.wait_for_timeout(500)
+    check("cyber escape : énigme 1 affichée, intro masquée", page.is_visible("#ce-title") and not page.is_visible("#ce-intro"))
+    page.click("text=Clickjacking"); page.click("#ce-form button[type=submit]"); page.wait_for_timeout(300)
+    check("cyber escape : mauvaise réponse refusée et annoncée", "refusé" in page.text_content("#ce-feedback")
+          and page.get_attribute("#ce-feedback", "role") == "alert")
+    page.click("text=Injection SQL"); page.click("#ce-form button[type=submit]"); page.wait_for_timeout(1000)
+    check("cyber escape : fragment ARCH", "ARCH" in page.text_content(".ce-ok"))
+    page.click("#ce-next"); page.wait_for_timeout(500)
+    page.fill("#ce-form input", "x"); page.click("#ce-form button[type=submit]"); page.wait_for_timeout(200)
+    page.fill("#ce-form input", "x"); page.click("#ce-form button[type=submit]"); page.wait_for_timeout(200)
+    check("cyber escape : indice du décalage après 2 essais", page.locator(".ce-autohint").count() == 1)
+    page.fill("#ce-form input", "The Password is future"); page.click("#ce-form button[type=submit]"); page.wait_for_timeout(1000)
+    page.click("#ce-next"); page.wait_for_timeout(500)
+    page.click("text=La date de dernière modification"); page.click("#ce-form button[type=submit]"); page.wait_for_timeout(300)
+    page.fill("#ce-form input", "0408"); page.click("#ce-form button[type=submit]"); page.wait_for_timeout(1000)
+    page.reload(wait_until="networkidle")
+    check("cyber escape : progression gardée au rechargement", "2046" in page.text_content(".ce-ok"))
+    page.click("#ce-next"); page.wait_for_timeout(600)
+    check("cyber escape : code ARCHIVES2046 et exposition secrète", page.text_content("#ce-code") == "ARCHIVES2046"
+          and page.locator(".ce-secret-card").count() == 3)
+    check("cyber escape : réponses absentes du code source", "THE PASSWORD IS FUTURE" not in open("js/cyber-data.js").read())
+    page.click("#ce-replay")
+    check("cyber escape : rejouer ramène à l'introduction", page.is_visible("#ce-intro"))
 
     page.goto(URL + "index.html", wait_until="networkidle")
     page.set_viewport_size({"width": 390, "height": 844})
