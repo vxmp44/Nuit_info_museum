@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = ROOT.as_uri() + "/"
 AXE = (Path(__file__).parent / "vendor" / "axe.min.js").read_text()
 SHOTS = Path(__file__).parent / "shots"
-PAGES = ["index.html", "salles.html#tech", "chronologie.html", "galerie.html", "visite.html",
+PAGES = ["index.html", "salles.html#tech", "chronologie.html", "galerie.html", "oeuvre.html?id=webb", "oeuvre.html?id=velo", "visite.html",
          "quiz.html", "mur-du-futur.html", "escape.html", "404.html"]
 WIDTHS = [1440, 1024, 768, 390, 320]
 STATES = {
@@ -130,17 +130,34 @@ def suite_museum(page):
     page.keyboard.press("Escape")
     check("fiche fermée par Échap", not page.eval_on_selector("#fiche", "d => d.open"))
 
-    page.goto(URL + "chronologie.html#2015", wait_until="networkidle")
-    page.click("#next-year")
-    check("chronologie : année suivante", page.inner_text("#year-big") == "2016")
-    check("chronologie : mention Réel/Projection", "réel" in page.inner_text("#events").lower())
+    page.goto(URL + "chronologie.html", wait_until="networkidle")
+    check("chronologie : de 2006 à 2046", page.locator(".t-year").first.get_attribute("data-year") == "2006"
+          and page.locator(".t-year").last.get_attribute("data-year") == "2046")
+    check("chronologie : le départ de 2026 est marqué", page.locator("#y2026 .t-now").count() == 1)
+    page.click("[data-filter=espace]")
+    check("chronologie : filtre Espace", page.text_content("#t-count").startswith("7 étapes"), page.text_content("#t-count"))
+    page.click("[data-filter=all]")
+    page.click(".t-tick[data-year='2036']")
+    page.wait_for_timeout(1800)
+    check("chronologie : la règle emmène à l'année choisie", page.evaluate(
+        "(() => { const s = document.getElementById('strip'), y = document.getElementById('y2036') || [...s.children].find(e => +e.dataset.year >= 2036); return Math.abs(y.offsetLeft - s.offsetLeft - s.scrollLeft) < 40; })()"))
 
     page.goto(URL + "galerie.html", wait_until="networkidle")
-    page.fill("#search", "mars")
-    check("galerie : recherche « mars »", page.inner_text("#result-count").startswith("1 objet"))
+    check("collections : 24 œuvres", page.text_content("#result-count").startswith("24 œuvres"))
+    page.fill("#search", "martienne")
+    check("collections : recherche « martienne »", page.text_content("#result-count").startswith("1 œuvre"))
     page.fill("#search", "")
-    page.select_option("#filter-room", "espace")
-    check("galerie : filtre salle", page.inner_text("#result-count").startswith("4 objets"))
+    page.click("[data-filter=espace]")
+    check("collections : filtre Espace", page.text_content("#result-count").startswith("4 œuvres")
+          and page.get_attribute("[data-filter=espace]", "aria-pressed") == "true")
+    page.locator(".card:not([hidden]) a").first.click()
+    page.wait_for_url("**/oeuvre.html?id=*")
+    check("œuvre : fiche complète (problème, fonctionnement, personnes, sources)",
+          page.locator(".work-key section").count() == 3 and page.locator(".work-body section").count() == 3 and page.locator(".sources a").count() >= 1)
+    page.click(".work-nav a[rel=next]")
+    check("œuvre : navigation vers l'œuvre suivante", "oeuvre.html?id=" in page.url and page.locator(".work-head h1").count() == 1)
+    page.goto(URL + "oeuvre.html?id=inconnu", wait_until="networkidle")
+    check("œuvre inconnue : message clair", "réserves" in page.inner_text("#work"))
 
     page.goto(URL + "visite.html", wait_until="networkidle")
     page.wait_for_timeout(500)
