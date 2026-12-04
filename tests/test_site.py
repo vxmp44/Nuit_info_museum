@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = ROOT.as_uri() + "/"
 AXE = (Path(__file__).parent / "vendor" / "axe.min.js").read_text()
 SHOTS = Path(__file__).parent / "shots"
-PAGES = ["cyber-escape/index.html", "index.html", "salles.html#tech", "chronologie.html", "galerie.html", "oeuvre.html?id=webb", "oeuvre.html?id=velo", "visite.html",
+PAGES = ["traversee/index.html", "cyber-escape/index.html", "index.html", "salles.html#tech", "chronologie.html", "galerie.html", "oeuvre.html?id=webb", "oeuvre.html?id=velo", "visite.html",
          "quiz.html", "mur-du-futur.html", "escape.html", "404.html"]
 WIDTHS = [1440, 1024, 768, 390, 320]
 STATES = {
@@ -206,6 +206,26 @@ def suite_museum(page):
     check("cyber escape : réponses absentes du code source", "THE PASSWORD IS FUTURE" not in open("js/cyber-data.js").read())
     page.click("#ce-replay")
     check("cyber escape : rejouer ramène à l'introduction", page.is_visible("#ce-intro"))
+
+    page.goto(URL + "traversee/index.html", wait_until="networkidle")
+    page.evaluate("localStorage.removeItem('m46-crossing'); localStorage.removeItem('m46-hunt')"); page.reload(wait_until="networkidle")
+    page.wait_for_timeout(300)
+    check("traversée : le mode s'active sur sa page", page.evaluate("document.documentElement.classList.contains('crossing')") and page.is_visible(".crossing-bar"))
+    page.click("[data-ev=offline]")
+    check("traversée : connexion coupée → mode hors ligne", "hors ligne" in page.text_content(".crossing-status strong"))
+    page.click("[data-ev=tunnel]")
+    check("traversée : tunnel → mode sombre", page.evaluate("document.documentElement.classList.contains('tunnel')"))
+    page.click("[data-ev=uk]")
+    check("traversée : contrôle britannique → anglais", page.evaluate("document.documentElement.lang") == "en" and page.text_content("h1") == "Channel Tunnel crossing")
+    page.click(".crossing-fr")
+    check("traversée : retour en français", page.text_content("h1") == "Traversée sous la Manche")
+    page.click("[data-ev=reconnect]"); page.wait_for_timeout(2700)
+    check("traversée : reconnexion → connexion stable", page.text_content(".crossing-status strong") == "Connexion stable")
+    for i, j in enumerate([0, 1, 1, 2, 2]):
+        page.locator(f'.hunt-q[data-i="{i}"] input[value="{j}"]').check(); page.locator(f'.hunt-q[data-i="{i}"] button').click(); page.wait_for_timeout(100)
+    check("traversée : chasse au trésor → MUSÉE", "mot secret" in page.text_content(".hunt-win-msg"))
+    page.click("[data-ev=reset]"); page.click("[data-crossing-toggle]")
+    check("traversée : quitter le mode", not page.evaluate("document.documentElement.classList.contains('crossing')"))
 
     page.goto(URL + "index.html", wait_until="networkidle")
     page.set_viewport_size({"width": 390, "height": 844})
