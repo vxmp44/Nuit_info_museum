@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/carnet.css">
   <link rel="stylesheet" href="css/escape.css">
   <link rel="stylesheet" href="css/escape-carnet.css">
+  <link rel="stylesheet" href="css/escape-game.css">
 </head>
 <body>
   <noscript><p class="noscript">Ce musée utilise JavaScript pour ses salles, sa chronologie et son quiz. Activez-le pour profiter de la visite.</p></noscript>
@@ -64,32 +65,122 @@
           <span class="esc-label" id="esc-time-label">Temps restant</span>
           <strong id="esc-time" aria-labelledby="esc-time-label">30:00</strong>
         </div>
-        <ol class="esc-progress" id="esc-progress" aria-label="Progression de la mission">
-          <li data-p="1"><span>01</span> Web</li>
-          <li data-p="2"><span>02</span> Crypto</li>
-          <li data-p="3"><span>03</span> Forensic</li>
-          <li data-p="4"><span>04</span> Réseau</li>
+        <ol class="esc-progress" id="esc-progress" aria-label="Les quatre sceaux de la mission">
+          <li data-p="1"><span class="esc-seal" aria-hidden="true">1</span><span class="esc-seal-txt">Web</span></li>
+          <li data-p="2"><span class="esc-seal" aria-hidden="true">2</span><span class="esc-seal-txt">Crypto</span></li>
+          <li data-p="3"><span class="esc-seal" aria-hidden="true">3</span><span class="esc-seal-txt">Forensic</span></li>
+          <li data-p="4"><span class="esc-seal" aria-hidden="true">4</span><span class="esc-seal-txt">Réseau</span></li>
         </ol>
         <div class="esc-tools">
           <button class="esc-btn esc-btn-ghost" type="button" id="esc-a11y" aria-pressed="false">Mode accessibilité</button>
+          <button class="esc-link" type="button" id="esc-sound" aria-pressed="false">Son : coupé</button>
           <button class="esc-link" type="button" id="esc-reset">Réinitialiser la mission</button>
         </div>
       </div>
       <p class="visually-hidden" id="esc-live" aria-live="polite"></p>
       <p class="esc-timeup" id="esc-timeup" hidden>Temps écoulé. Le pirate a pris de l'avance, mais rien n'est perdu : vous pouvez terminer la mission, le chrono ne bloque rien.</p>
 
-      <!-- Briefing -->
-      <article class="esc-panel esc-brief" id="esc-brief" aria-labelledby="brief-title">
-        <p class="esc-serial">Main courante · 03 h 12 · poste de sécurité</p>
-        <h2 id="brief-title">Votre mission, technicien de nuit</h2>
-        <div class="esc-brief-text" id="esc-brief-text">
-          <p>Il est 3 h du matin. Le café est froid. Et un <strong>pirate temporel</strong> vient de verrouiller ARCHIVES-CORE, le serveur qui garde toutes les découvertes du musée, de 2006 à 2046.</p>
-          <p>S'il garde la main, les souvenirs du futur seront effacés pour de bon. Vous avez <strong>30 minutes</strong> pour reprendre le contrôle, en quatre étapes : chacune donne un flag au format <code>FLAG{...}</code> qui débloque la suivante.</p>
-          <p>Les indices existent, mais chaque indice coûte une minute. Et non, éteindre et rallumer le serveur ne marchera pas. On a essayé.</p>
-        </div>
-        <button class="esc-btn" type="button" id="esc-start">Prendre le poste et lancer le chrono</button>
-        <p class="esc-note">Le chrono fait partie du jeu mais ne bloque jamais l'accès. Le mode accessibilité permet de le désactiver.</p>
-      </article>
+      <!-- Scène 2D : la salle des machines (décorative, les boutons en dessous font la même chose) -->
+      <div class="esc-scene" id="esc-scene">
+      <!-- Intro : alerte de 3 h du matin et message du pirate -->
+        <article class="esc-intro" id="esc-brief" aria-labelledby="brief-title">
+          <p class="esc-intro-clock" aria-hidden="true">03:14:15</p>
+          <h2 id="brief-title">Alerte : ARCHIVES-CORE est verrouillé</h2>
+          <div class="esc-pirate" id="esc-brief-text">
+            <p class="esc-pirate-from">Message reçu sur la console du serveur</p>
+            <p>Bonsoir, technicien. J'ai verrouillé vos archives : tout ce que votre musée sait de 2006 à 2046 est à moi.</p>
+            <p>Je vous laisse quatre sceaux et trente minutes. Gérard, lui, vous a laissé beaucoup d'indices sans le savoir.</p>
+            <p class="esc-pirate-sign">Le pirate temporel</p>
+          </div>
+          <p class="esc-intro-rules">Quatre postes à reprendre, un flag <code>FLAG{...}</code> par poste. Chaque indice coûte une minute, et le chrono ne bloque jamais le jeu.</p>
+          <div class="esc-intro-actions">
+            <button class="esc-btn" type="button" id="esc-start">Prendre la mission</button>
+            <button class="esc-link" type="button" id="esc-skip">Passer l'intro</button>
+          </div>
+        </article>
+
+        <svg class="esc-room" viewBox="0 0 1120 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="g-alarm" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#e5484d" stop-opacity=".42"/><stop offset="1" stop-color="#e5484d" stop-opacity="0"/></radialGradient>
+            <radialGradient id="g-warm" cx=".5" cy=".05" r=".95"><stop offset="0" stop-color="#ffd58a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+            <linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16222e"/><stop offset="1" stop-color="#0c131a"/></linearGradient>
+          </defs>
+          <rect width="1120" height="400" fill="#111b25"/>
+          <rect y="330" width="1120" height="70" fill="url(#g-floor)"/>
+          <g stroke="#1e2c3a"><path d="M0 330H1120M0 356H1120M0 380H1120M80 330 50 400M240 330 225 400M400 330 396 400M560 330V400M720 330 724 400M880 330 895 400M1040 330 1070 400"/></g>
+          <rect y="16" width="1120" height="10" fill="#1d2a36"/>
+          <path d="M60 26q40 30 80 0M300 26q60 40 120 0M640 26q50 34 100 0M900 26q60 36 120 0" stroke="#2b3b4b" stroke-width="3" fill="none"/>
+          <!-- lumière générale : rouge pendant l'alerte, chaude à la victoire -->
+          <ellipse class="scn-alarm" cx="560" cy="34" rx="440" ry="240" fill="url(#g-alarm)"/>
+          <ellipse class="scn-allwarm" cx="560" cy="20" rx="620" ry="380" fill="url(#g-warm)"/>
+          <rect class="scn-beacon" x="546" y="26" width="28" height="11" rx="3" fill="#e5484d"/>
+
+          <!-- Poste 1 : panneau de maintenance -->
+          <g class="scn-station" data-n="1" data-goto="1">
+            <ellipse class="scn-glow" cx="150" cy="70" rx="150" ry="250" fill="url(#g-warm)"/>
+            <g transform="translate(80 110)">
+              <rect class="scn-frame" width="140" height="190" rx="6" fill="#22313f"/>
+              <rect x="16" y="18" width="108" height="56" rx="3" fill="#0d151d"/>
+              <text class="scn-screen" x="70" y="44" font-size="11" text-anchor="middle">ACCÈS</text>
+              <text class="scn-screen" x="70" y="60" font-size="11" text-anchor="middle"><tspan class="scn-off-txt">REFUSÉ</tspan><tspan class="scn-on-txt">AUTORISÉ</tspan></text>
+              <g fill="#34485b"><rect x="22" y="92" width="26" height="18" rx="3"/><rect x="57" y="92" width="26" height="18" rx="3"/><rect x="92" y="92" width="26" height="18" rx="3"/><rect x="22" y="118" width="26" height="18" rx="3"/><rect x="57" y="118" width="26" height="18" rx="3"/><rect x="92" y="118" width="26" height="18" rx="3"/></g>
+              <g transform="translate(96 140) rotate(8)"><rect width="54" height="44" fill="#f7e58c"/><text x="6" y="18" class="scn-hand" font-size="14">mdp ?</text><text x="6" y="35" class="scn-hand" font-size="13">voir code</text></g>
+              <circle class="scn-led" cx="124" cy="10" r="4"/>
+            </g>
+          </g>
+
+          <!-- Poste 2 : poste de déchiffrement -->
+          <g class="scn-station" data-n="2" data-goto="2">
+            <ellipse class="scn-glow" cx="390" cy="120" rx="150" ry="230" fill="url(#g-warm)"/>
+            <g transform="translate(300 190)">
+              <rect class="scn-frame" x="20" y="0" width="140" height="92" rx="5" fill="#1a2632"/>
+              <g class="scn-wheel" transform="translate(90 46)"><circle r="32" fill="none" stroke="#5a7084" stroke-width="2"/><circle r="20" fill="none" stroke="#5a7084" stroke-width="2"/><path d="M0-32V-20M32 0H20M0 32V20M-32 0H-20" stroke="#5a7084" stroke-width="2"/></g>
+              <rect x="80" y="92" width="20" height="18" fill="#2b3b4b"/>
+              <rect x="0" y="110" width="180" height="14" rx="3" fill="#2b3b4b"/>
+              <g transform="translate(30 92)"><rect width="16" height="18" rx="2" fill="#cfc9bb"/><path d="M16 4a6 6 0 0 1 0 10" fill="none" stroke="#cfc9bb" stroke-width="2"/></g>
+              <circle class="scn-led" cx="152" cy="10" r="4"/>
+            </g>
+          </g>
+
+          <!-- Cœur : ARCHIVES-CORE -->
+          <g class="scn-core">
+            <rect class="scn-core-frame" x="500" y="50" width="120" height="280" rx="6" fill="#18242f"/>
+            <g class="scn-core-bars"><rect x="514" y="70" width="92" height="6" rx="2"/><rect x="514" y="90" width="92" height="6" rx="2"/><rect x="514" y="110" width="92" height="6" rx="2"/><rect x="514" y="130" width="92" height="6" rx="2"/><rect x="514" y="150" width="92" height="6" rx="2"/></g>
+            <g transform="translate(560 220)"><path class="scn-shackle" d="M-14-4v-12a14 14 0 0 1 28 0v12" fill="none" stroke-width="5"/><rect class="scn-lock" x="-22" y="-4" width="44" height="34" rx="4"/></g>
+            <text class="scn-core-label" x="560" y="314" font-size="11" text-anchor="middle"><tspan class="scn-off-txt">VERROUILLÉ</tspan><tspan class="scn-on-txt">RESTAURÉ</tspan></text>
+          </g>
+
+          <!-- Poste 3 : baie de journaux -->
+          <g class="scn-station" data-n="3" data-goto="3">
+            <ellipse class="scn-glow" cx="745" cy="80" rx="140" ry="250" fill="url(#g-warm)"/>
+            <g transform="translate(690 80)">
+              <rect class="scn-frame" width="110" height="250" rx="5" fill="#16212b"/>
+              <g class="scn-logs"><rect x="12" y="16" width="86" height="8"/><rect x="12" y="32" width="60" height="8"/><rect x="12" y="48" width="86" height="8"/><rect x="12" y="64" width="72" height="8"/><rect x="12" y="80" width="86" height="8"/><rect class="scn-sus" x="12" y="96" width="50" height="8"/><rect x="12" y="112" width="86" height="8"/><rect x="12" y="128" width="66" height="8"/><rect x="12" y="144" width="86" height="8"/></g>
+              <circle class="scn-led" cx="98" cy="236" r="4"/>
+            </g>
+          </g>
+
+          <!-- Poste 4 : console réseau -->
+          <g class="scn-station" data-n="4" data-goto="4">
+            <ellipse class="scn-glow" cx="955" cy="110" rx="160" ry="240" fill="url(#g-warm)"/>
+            <g transform="translate(860 170)">
+              <rect x="-40" y="40" width="34" height="120" rx="4" fill="#16212b" stroke="#2b3b4b"/>
+              <g class="scn-ports"><circle cx="-23" cy="62" r="3"/><circle cx="-23" cy="78" r="3"/><circle cx="-23" cy="94" r="3"/><circle cx="-23" cy="110" r="3"/></g>
+              <rect class="scn-frame" x="10" y="0" width="150" height="100" rx="5" fill="#16212b"/>
+              <text class="scn-screen" x="24" y="28" font-size="12">$ <tspan class="scn-off-txt">_</tspan><tspan class="scn-on-txt">restore ✓</tspan></text>
+              <rect x="70" y="100" width="30" height="20" fill="#2b3b4b"/>
+              <rect x="0" y="120" width="190" height="14" rx="3" fill="#2b3b4b"/>
+              <circle class="scn-led" cx="152" cy="10" r="4"/>
+            </g>
+          </g>
+        </svg>
+        <ol class="esc-stations" id="esc-stations" aria-label="Les quatre postes de la salle des machines">
+          <li><button type="button" class="esc-station" data-goto="1"><span class="esc-station-name">Panneau de maintenance</span><span class="esc-station-cat">Web</span><span class="esc-station-state" data-state></span></button></li>
+          <li><button type="button" class="esc-station" data-goto="2"><span class="esc-station-name">Poste de déchiffrement</span><span class="esc-station-cat">Cryptographie</span><span class="esc-station-state" data-state></span></button></li>
+          <li><button type="button" class="esc-station" data-goto="3"><span class="esc-station-name">Baie des journaux</span><span class="esc-station-cat">Forensic</span><span class="esc-station-state" data-state></span></button></li>
+          <li><button type="button" class="esc-station" data-goto="4"><span class="esc-station-name">Console réseau</span><span class="esc-station-cat">Réseau</span><span class="esc-station-state" data-state></span></button></li>
+        </ol>
+      </div>
 
       <div class="esc-steps" id="esc-steps">
 
@@ -102,12 +193,14 @@
           </header>
           <div class="esc-body" data-body>
             <p>Le pirate a laissé le panneau de maintenance du serveur ouvert… mais protégé par un mot de passe. Heureusement, les techniciens du musée ne sont pas les plus rigoureux du monde. Quelqu'un a forcément laissé une trace <em>quelque part dans cette page</em>.</p>
+            <div class="esc-device" id="s1-device">
+              <div class="esc-device-top" aria-hidden="true"><span class="esc-led" id="s1-led"></span><span>ARCHIVES-CORE · MAINTENANCE v3.1</span><span class="esc-screws"></span></div>
             <!-- NOTE DE GÉRARD (technicien de nuit, 2046) : en attendant le nouveau badge,
                  identifiant : conservateur
                  mot de passe : vitrine-2046
                  PENSER À SUPPRIMER CE COMMENTAIRE AVANT L'OUVERTURE AU PUBLIC !!! -->
-            <form class="esc-console" id="s1-login" data-secret="Gérard, on a dit : pas de mots de passe dans le code. Le commentaire est juste au-dessus du formulaire.">
-              <p class="esc-console-title">ARCHIVES-CORE · panneau de maintenance v3.1</p>
+            <form class="esc-console esc-login" id="s1-login" data-secret="Gérard, on a dit : pas de mots de passe dans le code. Le commentaire est juste au-dessus du formulaire.">
+              <p class="esc-lcd" aria-hidden="true"><span id="s1-lcd">IDENTIFICATION REQUISE_</span></p>
               <div class="esc-row">
                 <div>
                   <label for="s1-user">Identifiant</label>
@@ -118,9 +211,10 @@
                   <input type="password" id="s1-pass" autocomplete="off">
                 </div>
               </div>
-              <button class="esc-btn" type="submit">Se connecter</button>
+              <button class="esc-btn esc-key" type="submit">Se connecter</button>
               <p class="esc-out" id="s1-out" role="status"></p>
             </form>
+            </div>
             <details class="esc-console esc-inspect">
               <summary data-test="inspect">Outil · Inspecter le code du panneau <span class="esc-note-inline">(pratique sur téléphone, où le code source est difficile à afficher)</span></summary>
               <p class="esc-note">Voici ce que montrerait l'inspecteur du navigateur (F12) sur le formulaire ci-dessus.</p>
@@ -137,6 +231,10 @@
 &lt;/article&gt;</pre>
             </details>
           </div>
+          <aside class="esc-notion" data-notion hidden aria-label="Notion de sécurité de l'étape 1">
+            <p class="esc-notion-title">Ce qu'il faut retenir</p>
+            <p>Ne jamais laisser d'identifiants dans le code envoyé au navigateur : le code source d'une page, commentaires compris, est lisible par n'importe qui (Ctrl+U ou F12).</p>
+          </aside>
         </article>
 
         <!-- ÉTAPE 2 : CRYPTO -->
@@ -149,14 +247,32 @@
           <div class="esc-body" data-body>
             <p>En vous connectant, vous avez intercepté un message du pirate. Il est chiffré, mais ce n'est pas un génie : il a utilisé une méthode vieille de deux mille ans. Il signe d'ailleurs toujours ses messages <em>« de ses cinq doigts »</em>.</p>
             <pre class="esc-cipher" id="s2-cipher" tabindex="0" aria-label="Message chiffré intercepté">Gnjs otzj, yjhmsnhnjs. Qj xjhtsi xhjfz jxy KQFL{fwhmnaj_ijhmnkkwjj}. Utzw qf xznyj, ktznqqj qjx otzwsfzc iz xjwajzw : zsj fiwjxxj vzn sj itwy ofrfnx f qfnxxj zsj ywfhj.</pre>
-            <div class="esc-console">
-              <p class="esc-console-title">Outil · Décrypteur d'archives</p>
-              <label for="s2-shift">Décalage de l'alphabet : <output id="s2-shift-val" for="s2-shift">0</output></label>
-              <input type="range" id="s2-shift" min="0" max="25" value="0">
-              <p class="esc-label">Résultat</p>
-              <pre class="esc-out-block" id="s2-out" aria-live="polite"></pre>
+            <div class="esc-console esc-caesar">
+              <div class="esc-wheel" aria-hidden="true">
+                <div class="esc-wheel-ring esc-wheel-outer" id="s2-outer"></div>
+                <div class="esc-wheel-ring esc-wheel-inner" id="s2-ring"></div>
+                <div class="esc-wheel-hub"><span>César</span></div>
+                <div class="esc-wheel-pointer"></div>
+              </div>
+              <div class="esc-caesar-ctrl">
+                <p class="esc-console-title">Roue de César</p>
+                <p class="esc-caesar-legend">Anneau extérieur : lettres du message. Anneau intérieur : lettres déchiffrées.</p>
+                <label for="s2-shift">Décalage de l'alphabet : <output id="s2-shift-val" for="s2-shift">0</output></label>
+                <div class="esc-dial">
+                  <button class="esc-btn esc-btn-ghost esc-btn-small" type="button" id="s2-minus" aria-label="Décalage moins un">−</button>
+                  <input type="range" id="s2-shift" min="0" max="25" value="0">
+                  <button class="esc-btn esc-btn-ghost esc-btn-small" type="button" id="s2-plus" aria-label="Décalage plus un">+</button>
+                </div>
+                <p class="esc-caesar-map" id="s2-map" aria-hidden="true"></p>
+                <p class="esc-label">Message déchiffré</p>
+                <pre class="esc-out-block esc-tape" id="s2-out" aria-live="polite"></pre>
+              </div>
             </div>
           </div>
+          <aside class="esc-notion" data-notion hidden aria-label="Notion de sécurité de l'étape 2">
+            <p class="esc-notion-title">Ce qu'il faut retenir</p>
+            <p>Le chiffre de César n'a que 25 décalages possibles : on le casse en quelques secondes en les essayant tous. Un vrai chiffrement repose sur une clé longue et un algorithme public éprouvé (AES, par exemple).</p>
+          </aside>
         </article>
 
         <!-- ÉTAPE 3 : FORENSICS -->
@@ -168,8 +284,8 @@
           </header>
           <div class="esc-body" data-body>
             <p>Voici les journaux de la nuit. 30 lignes d'entretien parfaitement banales : la climatisation, les vitrines, Gérard qui oublie son badge… Sauf une. Trouvez l'adresse qui ne dort jamais et ce qu'elle a emporté.</p>
-            <div class="esc-console">
-              <p class="esc-console-title">Visionneuse · /var/log/archives-core.log</p>
+            <div class="esc-console esc-logview">
+              <p class="esc-window-bar" aria-hidden="true"><span></span><span></span><span></span>/var/log/archives-core.log</p>
               <div class="esc-row">
                 <div><label for="s3-search">Rechercher</label><input type="search" id="s3-search" placeholder="IP, mot-clé, heure…" autocomplete="off"></div>
                 <div><label for="s3-level">Niveau</label>
@@ -177,16 +293,23 @@
                 </div>
               </div>
               <p class="esc-label" id="s3-count" aria-live="polite"></p>
-              <ol class="esc-logs" id="s3-logs" tabindex="0" aria-label="Lignes du journal"></ol>
+              <div class="esc-loghead" aria-hidden="true"><span>Heure</span><span>Niveau</span><span>Adresse</span><span>Événement</span></div>
+              <ol class="esc-logs" id="s3-logs" aria-label="Lignes du journal : choisissez une ligne pour l'examiner"></ol>
+              <div class="esc-logdetail" id="s3-detail" aria-live="polite"><p class="esc-note">Choisissez une ligne pour l'examiner en détail.</p></div>
             </div>
-            <div class="esc-console">
-              <p class="esc-console-title">Outil · Décodeur Base64</p>
+            <div class="esc-console esc-decoder">
+              <p class="esc-console-title">Décodeur Base64</p>
               <label for="s3-b64">Texte à décoder</label>
               <input type="text" id="s3-b64" autocomplete="off" spellcheck="false" placeholder="Collez une chaîne encodée">
+              <div class="esc-pipe" aria-hidden="true"><span>Base64</span><i></i><span>texte</span></div>
               <button class="esc-btn esc-btn-ghost" type="button" id="s3-decode">Décoder</button>
-              <pre class="esc-out-block" id="s3-b64-out" aria-live="polite"></pre>
+              <pre class="esc-out-block esc-tape" id="s3-b64-out" aria-live="polite"></pre>
             </div>
           </div>
+          <aside class="esc-notion" data-notion hidden aria-label="Notion de sécurité de l'étape 3">
+            <p class="esc-notion-title">Ce qu'il faut retenir</p>
+            <p>En investigation, on cherche l'anomalie : une adresse externe, une heure inhabituelle, un agent suspect. Et le Base64 n'est qu'un encodage, pas un chiffrement : n'importe qui peut le décoder.</p>
+          </aside>
         </article>
 
         <!-- ÉTAPE 4 : RÉSEAU -->
@@ -198,7 +321,15 @@
           </header>
           <div class="esc-body" data-body>
             <p>Dernière ligne droite. La console de secours du serveur répond encore. Trouvez le port où le pirate a caché le cœur des archives, déverrouillez-le, puis lancez la restauration. Tapez <code>help</code> si vous êtes perdu, personne ne vous jugera.</p>
+            <div class="esc-netmap" aria-hidden="true">
+              <p class="esc-console-title">Ports d'ARCHIVES-CORE</p>
+              <ul id="s4-ports">
+                <li data-port="22"><b>22</b><span>?</span></li><li data-port="80"><b>80</b><span>?</span></li><li data-port="443"><b>443</b><span>?</span></li>
+                <li data-port="2046"><b>2046</b><span>?</span></li><li data-port="8080"><b>8080</b><span>?</span></li>
+              </ul>
+            </div>
             <div class="esc-term" id="s4-term">
+              <p class="esc-window-bar" aria-hidden="true"><span></span><span></span><span></span>ssh technicien@archives-core</p>
               <div class="esc-term-out" id="s4-out" role="log" aria-label="Sortie du terminal" aria-live="polite"></div>
               <form class="esc-term-line" id="s4-form">
                 <label for="s4-cmd"><span aria-hidden="true">technicien@archives-core:~$</span><span class="visually-hidden">Commande</span></label>
@@ -206,18 +337,25 @@
               </form>
             </div>
           </div>
+          <aside class="esc-notion" data-notion hidden aria-label="Notion de sécurité de l'étape 4">
+            <p class="esc-notion-title">Ce qu'il faut retenir</p>
+            <p>Un scan de ports montre les services qu'une machine expose sur le réseau. Il faut fermer ce qui ne sert pas, se méfier des leurres et ne jamais réutiliser une donnée volée comme clé.</p>
+          </aside>
         </article>
       </div>
 
       <!-- Victoire -->
       <article class="esc-panel esc-win" id="esc-win" aria-labelledby="win-title" hidden>
-        <p class="esc-serial">Incident n° 2046-0347 · statut : RÉSOLU</p>
+        <p class="esc-serial">Incident n° 2046-0347 · statut : résolu</p>
         <h2 id="win-title" tabindex="-1">Archives restaurées. Le musée est sauvé.</h2>
         <p id="win-text"></p>
+        <dl class="esc-win-stats" id="win-stats"></dl>
+        <h3 class="esc-win-sub">Les quatre notions de sécurité de la nuit</h3>
+        <ol class="esc-win-notions" id="win-notions"></ol>
         <ul class="esc-flags" id="win-flags" aria-label="Flags récupérés"></ul>
-        <p>Les souvenirs de 2006 à 2046 sont de nouveau en sécurité. Gérard a promis de ne plus écrire de mots de passe dans le code. On verra.</p>
+        <p class="esc-win-gerard">Les souvenirs de 2006 à 2046 sont de nouveau en sécurité. Gérard a promis de ne plus écrire de mots de passe dans le code. On verra.</p>
         <div class="esc-row-btns">
-          <a class="esc-btn" href="salles.html">Retourner dans les salles du musée</a>
+          <a class="esc-btn" href="index.html">Retourner au musée</a>
           <button class="esc-btn esc-btn-ghost" type="button" id="esc-replay">Rejouer la mission</button>
         </div>
       </article>
