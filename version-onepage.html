@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="description" content="Musée des Réussites de l'Humanité, 2006 — 2046. De retour de 2046, nous archivons ce que nous avons vu avant que nos souvenirs ne s'effacent. 20e Nuit de l'Info.">
+  <meta property="og:title" content="Musée 2046 · Les réussites de l'Humanité, 2006 — 2046">
+  <meta property="og:description" content="De retour de 2046, avant que nos souvenirs ne s'effacent. 20e Nuit de l'Info, 2026.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <title>[Ancienne version] Musée 2046 · Les réussites de l'Humanité, 2006 — 2046</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts-musee.css?v=2">
+  <link rel="stylesheet" href="css/inventions.css?v=2">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <!-- 1 · En-tête -->
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#recit" aria-label="Musée 2046, retour en haut">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 23V9l5.5 8L14 9v14"/>
+          <path d="M23 16c-1.4-2-2.6-3-4-3a3 3 0 0 0 0 6c1.4 0 2.6-1 4-3zm0 0c1.4 2 2.6 3 4 3a3 3 0 0 0 0-6c-1.4 0-2.6 1-4 3z"/>
+        </svg>
+        <span>Musée 2046</span>
+      </a>
+      <nav class="top-nav" aria-label="Navigation principale">
+        <a href="#recit">Le récit</a>
+        <a href="#archives">Archives 2006–2046</a>
+        <a href="#salles">Les salles</a>
+        <a href="#souvenir">Ajouter un souvenir</a>
+        <button class="audio-btn" type="button" id="audio-tour" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Visite audio</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <!-- 2 · Hero -->
+    <section class="section hero" id="recit" aria-labelledby="hero-title">
+      <div class="wrap">
+        <p class="kicker" data-reveal>20ème Nuit de l'Info · Archives 2006 — 2046</p>
+        <h1 id="hero-title" data-reveal>De retour de 2046, avant que nos souvenirs ne s'effacent.</h1>
+        <p class="lead" data-reveal>Une nuit de 2026, on a tapé n'importe quoi dans le prompt d'une obscure IA. Elle nous a envoyés vingt ans plus loin, dans un monde qui s'en est plutôt bien sorti. De retour, les souvenirs filent déjà. Voici ce qu'on a pu sauver, de 2006 à 2046 : à vous, Nuitudiants, de le garder.</p>
+        <p class="margin-note" data-reveal aria-hidden="true">— noté vite, au dos d'un ticket, 4 h 12</p>
+        <a class="btn" href="#archives" data-reveal>Explorer les archives ↓</a>
+      </div>
+    </section>
+
+    <!-- 3 · Frise chronologique -->
+    <section class="section" id="archives" aria-labelledby="archives-title">
+      <div class="wrap">
+        <p class="kicker">Exposition permanente</p>
+        <h2 id="archives-title">Quarante ans de réussites, une seule ligne.</h2>
+        <p class="lead">Avant 2026, des faits vérifiés. Après, nos souvenirs de voyage, marqués « Projection fictive ».</p>
+        <ul class="filters" aria-label="Filtrer la frise" id="filters"></ul>
+        <p class="visually-hidden" id="timeline-status" aria-live="polite"></p>
+        <ol class="timeline" id="timeline"></ol>
+        <p class="timeline-end"><span class="hand">2046</span> · fin de ce dont on se souvient</p>
+      </div>
+    </section>
+
+    <!-- 4 · Les salles -->
+    <section class="section" id="salles" aria-labelledby="salles-title">
+      <div class="wrap">
+        <p class="kicker">Les salles</p>
+        <h2 id="salles-title">Trois salles permanentes, une éphémère.</h2>
+        <p class="lead">Choisissez une salle : la frise ne montre plus que ses œuvres.</p>
+        <div class="rooms" id="rooms"></div>
+      </div>
+    </section>
+
+    <!-- 5 · Sas de sauvegarde -->
+    <section class="section" id="souvenir" aria-labelledby="souvenir-title">
+      <div class="wrap">
+        <p class="kicker">Le sas de sauvegarde</p>
+        <h2 id="souvenir-title">Archivez une invention avant la fin de la nuit.</h2>
+        <p class="lead">Votre souvenir rejoint la frise tout de suite. Il reste dans votre navigateur : rien n'est envoyé.</p>
+        <form class="vault" id="vault" novalidate>
+          <div class="fields">
+            <div class="field field-wide">
+              <label for="v-title">Titre de l'invention</label>
+              <input id="v-title" name="title" type="text" maxlength="80" required autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="v-year">Année</label>
+              <input id="v-year" name="year" type="number" min="2006" max="2046" inputmode="numeric" required aria-describedby="v-year-hint">
+              <span class="hint" id="v-year-hint">Entre 2006 et 2046</span>
+            </div>
+            <div class="field">
+              <label for="v-origin">Origine</label>
+              <select id="v-origin" name="origin" required>
+                <option value="lepine">Concours Lépine</option>
+                <option value="hasard">Hasard heureux</option>
+                <option value="collectif">Collectif</option>
+                <option value="savant">Savant fou</option>
+              </select>
+            </div>
+            <div class="field field-wide">
+              <label for="v-desc">Courte description</label>
+              <textarea id="v-desc" name="desc" maxlength="280" required></textarea>
+            </div>
+          </div>
+          <div class="form-foot">
+            <button class="btn" type="submit">Archiver dans la frise</button>
+            <p class="form-msg" id="vault-msg" role="status"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Musée 2046 — 20ème Nuit de l'Info · Ouvert et accessible à toutes et tous · <a href="escape.html">Cyber Escape</a> · <a href="quiz.html">Quiz</a></p>
+    </div>
+  </footer>
+
+  <!-- Fiche -->
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-inner">
+      <button class="sheet-close" type="button" id="sheet-close" aria-label="Fermer la fiche">×</button>
+      <div class="card-meta" id="sheet-meta"></div>
+      <h2 id="sheet-title"></h2>
+      <p id="sheet-desc"></p>
+      <p class="anecdote" id="sheet-anecdote"></p>
+      <div class="sheet-foot">
+        <button class="ghost" type="button" id="sheet-listen" aria-pressed="false">Écouter la fiche</button>
+        <div class="sheet-nav">
+          <button class="ghost" type="button" id="sheet-prev">← Précédente</button>
+          <button class="ghost" type="button" id="sheet-next">Suivante →</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/inventions.js?v=2"></script>
+</body>
+</html>
