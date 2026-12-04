@@ -1,0 +1,140 @@
+/* MUSEUM 2046 · style « carnet de voyage »
+   Les notes rapportées de 2046 : papier quadrillé très discret, encre bleue de stylo,
+   photos tenues par un morceau de scotch, projections fictives sur post-it.
+   Épuré : un seul accent, peu de décor, beaucoup d'air. Chargée après les autres feuilles. */
+
+:root {
+  --bg: #f7f4ec;            /* papier */
+  --panel: #fffdf8;         /* feuille posée sur le carnet */
+  --panel-2: #efeadf;
+  --ink: #23262c;           /* crayon */
+  --dim: #5c5850;
+  --amber: #1f4e9c;         /* encre bleue de stylo : liens, actions */
+  --amber-soft: #1f4e9c;
+  --ok: #2f6b3a;
+  --bad: #a83a2c;
+  --rule: rgba(35, 38, 44, .14);
+  --rule-strong: rgba(35, 38, 44, .32);
+  --postit: #f7e58c;
+  --tape: rgba(222, 208, 170, .75);
+  --font-title: "Source Serif 4", Georgia, serif;
+  --font-text: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", cursive;
+  --radius: 2px;
+}
+
+html { color-scheme: light; }
+body {
+  background-color: var(--bg);
+  /* quadrillage de cahier, très pâle */
+  background-image:
+    linear-gradient(rgba(31, 78, 156, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 78, 156, .06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+}
+h1, h2, h3 { font-family: var(--font-title); font-weight: 600; font-stretch: 100%; letter-spacing: -.01em; }
+a { color: var(--amber); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+::selection { background: var(--amber); color: var(--panel); }
+
+/* Écriture manuscrite : seulement pour les petites mentions (sur-titres, années) */
+.eyebrow, .serial, .kicker {
+  font: 600 1.35rem/1.1 var(--font-hand); letter-spacing: 0; text-transform: none; color: var(--amber);
+}
+
+/* ---------- En-tête et pied de page : à plat ---------- */
+.site-header { background: var(--bg); border-bottom: 1px solid var(--rule); backdrop-filter: none; }
+.logo { color: var(--ink); }
+.logo span:last-child { color: var(--amber); }
+.logo-mark { border-color: var(--ink); }
+.main-nav a, .sub-toggle { color: var(--dim); }
+.main-nav a:hover, .sub-toggle:hover, .main-nav a[aria-current="page"] { color: var(--ink); }
+.sub-menu { background: var(--panel); border-color: var(--rule); box-shadow: 0 8px 24px rgba(35, 38, 44, .12); }
+.memory { background: transparent; border-color: var(--rule-strong); color: var(--ink); }
+.memory-marks i.on { background: var(--amber); border-color: var(--amber); }
+.site-footer { background: transparent; border-top: 1px solid var(--rule); color: var(--dim); }
+.site-footer a { color: var(--ink); }
+
+/* ---------- Boutons ---------- */
+.btn { border-radius: var(--radius); transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out; }
+.btn-primary { background: var(--amber); border-color: var(--amber); color: var(--panel); }
+.btn-primary:hover { background: #173d7c; border-color: #173d7c; color: var(--panel); }
+.btn-ghost { background: var(--panel); border-color: var(--rule-strong); color: var(--ink); }
+.btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+.btn-ghost[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.text-link { color: var(--ink); text-decoration-color: var(--amber); }
+.text-link:hover { color: var(--amber); }
+.link-btn { color: var(--amber); }
+
+/* ---------- Feuilles (cartes, panneaux) : papier blanc, filet fin, sans ombre ---------- */
+.card, .event, .room-card, .room-header, .expo-day, .carnet, .alert-card, .next-list li, .time-machine, .empty-year,
+.quiz-card, .quiz-box, .wall-card, .idea, .guide-card, .bubble, .answer, .slot, .glass, .exhibit, .fiche, .toast, input, select, textarea {
+  background-color: var(--panel); border-color: var(--rule); border-radius: var(--radius); box-shadow: none;
+}
+.room-card:hover, .room-card:focus-visible, .alert-card:hover, .alert-card:focus-visible { border-color: var(--ink); }
+dialog.fiche, dialog.intro { background: var(--panel); color: var(--ink); box-shadow: 0 16px 48px rgba(35, 38, 44, .2); }
+dialog::backdrop { background: rgba(35, 38, 44, .45); }
+.toast { color: var(--ink); border: 1px solid var(--rule-strong); }
+
+/* ---------- Photos : posées sur la page, tenues par du scotch ---------- */
+.exhibit-visual, .room-media, .orb, .room-plate { background: var(--panel-2); }
+.orb { box-shadow: inset 0 0 0 8px var(--panel-2), inset 0 0 0 9px var(--rule); }
+.room-plate { box-shadow: inset 0 0 0 10px var(--panel-2), inset 0 0 0 11px var(--rule); }
+.orb svg, .room-plate svg { color: var(--ink); }
+.orb .orb-room { color: var(--ink); }
+.exhibit { position: relative; overflow: visible; }
+.exhibit::before, .room-card::before {
+  content: ""; position: absolute; z-index: 3; top: -10px; left: 50%; width: 88px; height: 22px;
+  background: var(--tape); transform: translateX(-50%) rotate(-3deg); pointer-events: none;
+}
+.room-card { position: relative; overflow: visible; }
+.room-card .room-media { overflow: hidden; }
+.exhibit-ref, .exhibit-scale { display: none; }
+
+/* ---------- Étiquettes : réel au stylo, fictif sur post-it ---------- */
+.badge { border-radius: var(--radius); }
+.badge-real { color: var(--ok); border-color: var(--ok); background: transparent; }
+.badge-fiction { color: var(--ink); background: var(--postit); border: 0; transform: rotate(-1.5deg); }
+.badge-fade, .badge-info, .badge-temp { color: var(--dim); border-color: var(--rule-strong); background: transparent; }
+
+/* ---------- Couleurs de salle : gardées en repère, jamais pour du texte ---------- */
+.room-num, .slot-box, .room-tabs a[aria-current="true"] { color: var(--ink); }
+.room-card:hover, .room-card:focus-visible { border-top-color: var(--c); }
+
+/* ---------- Divers ---------- */
+.carnet-count, .score-big, .memory-count { color: var(--amber); }
+.frise button.fiction { color: var(--dim); }
+.alert-tag { color: var(--bad); }
+.live-dot { background: var(--bad); }
+.intro-line .p, .bubble.guide .who, .slot-server .slot-box { color: var(--amber); }
+.redact::after { background: var(--ink); }
+input, select, textarea { color: var(--ink); border-color: var(--rule-strong); }
+
+/* ---------- Mode accessibilité : contrastes renforcés ---------- */
+body.simple { --dim: #3d3a35; --rule: rgba(35, 38, 44, .3); --rule-strong: rgba(35, 38, 44, .55); --amber-soft: var(--amber); }
+body.simple { background-image: none; }
+body.simple .orb, body.simple .room-plate { background: var(--panel-2); }
+body.simple .exhibit::before, body.simple .room-card::before { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-fiction { transform: none; }
+}
+
+/* ---------- Épuré : moins d'informations à l'écran ---------- */
+/* les notes des salles se lisent dans les salles, pas sur l'accueil */
+.room-card .room-note { display: none; }
+/* plus de texte caviardé : on lit tout, simplement */
+.redact::after { display: none; }
+.redact { color: inherit; }
+/* boutons et liens en écriture normale, plus en machine à écrire */
+.btn, .text-link, .link-btn { font-family: var(--font-text); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.story-sign { font-family: var(--font-text); }
+.footer-quote { display: none; }
+.room-plate.fiction { box-shadow: inset 0 0 0 10px var(--panel-2); outline: 1px dashed var(--rule-strong); outline-offset: -11px; }
+.orb.fiction { border-style: dashed; border-color: var(--rule-strong); }
+.fiche-fiction { border: 0; background: var(--postit); }
+.alert-cta { font-family: var(--font-text); letter-spacing: 0; text-transform: none; }
+.alert-cta, .frise button[aria-pressed="true"] { color: var(--panel); }
+#memory-text a { color: var(--amber); }
+body.simple .carnet p { color: var(--ink); }

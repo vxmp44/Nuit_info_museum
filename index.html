@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MUSEUM 2046 · Ce qu'on a rapporté de 2046</title>
   <meta name="description" content="Une petite exposition sur les réussites de l'humanité de 2006 à 2046 : des faits réels jusqu'en 2026, des projections fictives ensuite. Nuit de l'Info 2026.">
-  <meta name="theme-color" content="#121417">
+  <meta name="theme-color" content="#f7f4ec">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="MUSEUM 2046 · Le musée des réussites de l'humanité">
   <meta property="og:description" content="Revenus de 2046 avec des notes incomplètes, nous exposons les objets dont nous nous souvenons le mieux. Nuit de l'Info 2026.">
@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/carnet-fonts.css">
+  <link rel="stylesheet" href="css/carnet.css">
 </head>
 <body>
   <noscript><p class="noscript">Ce musée utilise JavaScript pour ses salles, sa chronologie et son quiz. Activez-le pour profiter de la visite.</p></noscript>
@@ -69,8 +71,7 @@
         <div class="story">
           <p class="eyebrow">Carnet de retour · décembre 2026</p>
           <h1 id="hero-title" tabindex="-1">On est rentrés de 2046 avec des notes incomplètes.</h1>
-          <p class="story-lead">On a commencé par mettre de côté les objets dont on se souvenait le mieux. Ils sont exposés ici, dans six salles.</p>
-          <p class="note">Ce qui date de 2006 à 2026 est réel, vérifié et daté. Ce qui vient après, on l'a seulement vu là-bas : c'est marqué « Projection fictive », partout.</p>
+          <p class="story-lead">Six salles, dix-huit objets. Avant 2026 : des faits vérifiés. Après : nos souvenirs, marqués « Projection fictive ».</p>
           <div class="story-actions">
             <a class="btn btn-primary" data-test="enter-rooms" href="salles.html#tech">Entrer dans les salles</a>
             <a class="text-link" href="chronologie.html">ou comparer les dates sur la chronologie</a>
@@ -87,7 +88,6 @@
             <div class="cartel-meta"><span>Salle 04 · Espace</span><span>10 avril 2019</span><span class="badge badge-real">Réel</span></div>
             <h2 id="exhibit-title">La première image d'un trou noir</h2>
             <p>Pour l'obtenir, la collaboration Event Horizon Telescope a relié des radiotélescopes du monde entier, comme une seule antenne grande comme la Terre.</p>
-            <p>Pourquoi on l'a choisie : une prédiction de la physique est devenue une image que tout le monde peut regarder.</p>
             <p class="provenance">Image : Event Horizon Telescope Collaboration, <a href="https://creativecommons.org/licenses/by/4.0" rel="license noopener" target="_blank">CC BY 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg" rel="noopener" target="_blank">Wikimedia Commons</a>.</p>
             <button class="btn btn-ghost btn-small" type="button" data-object="trounoir">Lire la fiche de l'objet</button>
           </figcaption>
@@ -99,7 +99,6 @@
       <div class="wrap">
         <div class="section-rule">
           <h2 id="rooms-title">Les six salles</h2>
-          <p class="serial" style="margin:0">18 objets · 2006 → 2046</p>
         </div>
         <div class="room-grid" id="room-grid"></div>
       </div>
@@ -109,7 +108,6 @@
       <div class="wrap">
         <div class="section-rule">
           <h2 id="day-title">Sorti des réserves aujourd'hui</h2>
-          <p class="serial" style="margin:0">Une pièce par jour, en plus des salles</p>
         </div>
         <div class="day-grid">
           <article class="expo-day" id="expo-day" aria-labelledby="expo-day-title"></article>
@@ -142,9 +140,9 @@
       <div class="wrap">
         <h2 id="after-title" class="visually-hidden">Après les salles</h2>
         <ul class="next-list">
-          <li><h3>Visite avec LUMEN</h3><p>Notre guide vous montre un détail par objet. Vous posez les questions.</p><a class="text-link" href="visite.html">Commencer la visite guidée</a></li>
-          <li><h3>Dix questions</h3><p>Pour vérifier ce qui vous reste après la visite. Chaque réponse est expliquée.</p><a class="text-link" href="quiz.html">Faire le quiz</a></li>
-          <li><h3>Le mur du futur</h3><p>Il nous manque des objets de 2046. Proposez le vôtre, il reste sur votre navigateur.</p><a class="text-link" href="mur-du-futur.html">Ajouter une invention</a></li>
+          <li><h3>Visite avec LUMEN</h3><a class="text-link" href="visite.html">Commencer la visite guidée</a></li>
+          <li><h3>Dix questions</h3><a class="text-link" href="quiz.html">Faire le quiz</a></li>
+          <li><h3>Le mur du futur</h3><a class="text-link" href="mur-du-futur.html">Ajouter une invention</a></li>
         </ul>
       </div>
     </section>
@@ -155,7 +153,6 @@
         <div class="footer-brand">
           <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span>MUSEUM <span>2046</span></a>
           <p class="footer-quote">On n'a pas tout retenu de 2046. On expose ce dont on est sûrs, et on dit clairement ce qui est imaginé.</p>
-          <p class="muted">Une exposition montée par une équipe d'étudiants en BUT Informatique.</p>
         </div>
         <button class="btn btn-ghost btn-small to-top" type="button" data-top>↑ Retour en haut</button>
       </div>
