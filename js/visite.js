@@ -1,117 +1,60 @@
-/* MUSEUM 2046 : visite guidée avec LUMEN.
-   LUMEN est un guide SCÉNARISÉ : toutes ses réponses sont écrites à l'avance ci-dessous.
-   Ce n'est pas une intelligence artificielle connectée. */
+/* MUSÉE 2046 · visite guidée en sept étapes
+   Précédent / Suivant, flèches du clavier, points cliquables ; l'étape est gardée pendant la visite. */
 (() => {
-  const DIALOGUE = {
-    start: {
-      text: "Bonsoir. Je suis LUMEN. Je fais visiter le musée quand l'équipe dort. On commence où ?",
-      choices: [["Qui t'a écrit ?", "who"], ["Pourquoi ce musée ?", "musee"], ["Montre-moi les salles", "salles"]]
-    },
-    who: {
-      text: "L'équipe, une nuit de décembre 2026. Toutes mes phrases sont écrites à l'avance. Je ne suis pas une IA connectée. Je connais juste bien les vitrines.",
-      choices: [["Pourquoi ce musée ?", "musee"], ["Les salles", "salles"]]
-    },
-    musee: {
-      text: "Ils sont allés en 2046, brièvement. Au retour, leurs notes avaient des trous. Ils ont exposé ce dont ils étaient sûrs, avant d'oublier le reste.",
-      choices: [["Tout est vrai, alors ?", "badges"], ["Montre-moi un objet", "story"], ["Les salles", "salles"]]
-    },
-    badges: {
-      text: "Non. Regardez les étiquettes. « ✓ Réel » : de 2006 à 2026, daté et vérifié. « ◇ Projection fictive », avec un cadre en pointillés : ce qu'ils ont vu là-bas. Les deux sont souvent dans la même salle.",
-      choices: [["Montre-moi un objet", "story"], ["Et le carnet, en haut ?", "fragments"]]
-    },
-    story: {
-      text: "Un objet vrai, ou un objet de 2046 ?",
-      choices: [["Un objet vrai", "storyReal"], ["Un objet de 2046", "storyFiction"]]
-    },
-    storyReal: {
-      text: "Salle 03, Climat : Solar Impulse 2. Regardez la date : juillet 2016, fin du tour du monde. Aucun carburant. Il volait aussi la nuit, sur ses batteries. Une question ?",
-      choices: [["Qui le pilotait ?", "storyRealMore"], ["Un objet de 2046, maintenant", "storyFiction"], ["Les salles", "salles"]]
-    },
-    storyRealMore: {
-      text: "Bertrand Piccard et André Borschberg. Ils se relayaient : un seul siège dans le cockpit.",
-      choices: [["Un objet de 2046", "storyFiction"], ["Et le carnet ?", "fragments"]]
-    },
-    storyFiction: {
-      text: "Salle 06, Concours Lépine : le traducteur de poche. Projection fictive, datée de 2029. Le détail que l'équipe préfère : il refuse poliment de traduire les insultes.",
-      choices: [["À quoi ça servirait ?", "storyFictionMore"], ["Un objet vrai", "storyReal"], ["Les salles", "salles"]]
-    },
-    storyFictionMore: {
-      text: "Dans leur 2046, travailler avec quelqu'un à l'autre bout du monde devient aussi simple que parler à son voisin. Ça reste une projection.",
-      choices: [["Un objet vrai", "storyReal"], ["Et le carnet ?", "fragments"]]
-    },
-    fragments: {
-      text: "Le carnet en haut de la page a six cases, une par salle. Entrez dans une salle, une case se remplit. Avec les six, l'exposition « Le monde de 2046 » s'ouvre. Pas de chrono.",
-      choices: [["Les salles", "salles"], ["Je veux tester ce que j'ai retenu", "fin"]]
-    },
-    salles: {
-      text: "Six salles : 01 Technologie, 02 Santé, 03 Climat, 04 Espace, 05 Société, 06 Concours Lépine. Je commencerais par la 01 : la partie de go de mars 2016.",
-      choices: [["Entrer dans la salle 01", "link:salles.html#tech"], ["Et le carnet ?", "fragments"], ["On s'arrête là", "fin"]]
-    },
-    fin: {
-      text: "Merci d'être passé. Deux choses avant de partir : dix questions pour voir ce qui vous reste, et le mur, s'il vous manque un objet de 2046.",
-      choices: [["Faire le quiz", "link:quiz.html"], ["Aller au mur", "link:mur-du-futur.html"], ["Reprendre la visite", "restart"]]
-    }
-  };
+  "use strict";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STEPS = [
+    { id: "cdph", title: "Un texte pour tout le monde", say: "Notre visite commence par un texte, pas par une machine. En 2006, l'ONU écrit noir sur blanc que l'école, le travail et les sites web doivent être ouverts à toutes et à tous. Ce musée en est un héritier." },
+    { id: "alphago", title: "Une machine apprend seule", say: "Mars 2016, Séoul. Un programme bat l'un des meilleurs joueurs de go du monde. Personne ne lui a dicté ses coups : il a appris en jouant contre lui-même." },
+    { id: "trounoir", title: "Voir l'invisible", say: "Pour photographier un trou noir, il fallait un télescope de la taille de la Terre. Alors huit observatoires ont regardé ensemble, au même instant. Plus de deux cents personnes, un seul anneau de lumière." },
+    { id: "arnm", title: "Un vaccin en moins d'un an", say: "Trente ans de recherche patiente sur l'ARN messager, longtemps ignorée, puis une course contre la montre en 2020. Des centaines de millions de personnes protégées en quelques mois." },
+    { id: "beton", title: "Bâtir avec des champignons", say: "Ici, nous passons 2026. Ce que vous voyez maintenant vient de nos souvenirs. En 2029, des chantiers montaient des murs en mycélium, légers et sans ciment." },
+    { id: "ares", title: "Habiter Mars", say: "En 2044, une petite équipe vit sous le sol rouge de Mars. L'eau vient de la glace, l'oxygène de l'air martien. Nous en avons rapporté cette maquette." },
+    { id: "villes", title: "Ce que nous avons appris", say: "Aucune invention seule n'a tout changé. Ce que nous avons vu partout en 2046, ce sont des gens qui partagent leurs découvertes. C'est pour cela que nous avons construit ce musée.", last: true }
+  ];
+  const byId = Object.fromEntries(OBJECTS.map((o) => [o.id, o]));
+  const $ = (id) => document.getElementById(id);
+  const stage = $("tour-stage"), img = $("tour-img"), bar = $("tour-bar");
+  let i = 0;
+  try { i = Math.min(STEPS.length - 1, Math.max(0, +sessionStorage.getItem("m46-tour") || 0)); } catch { /* sans stockage */ }
 
-  // Étapes de la visite (pour la barre de progression)
-  const STEPS = [["musee", "Pourquoi ce musée"], ["badges", "Réel ou projection"], ["storyReal", "Un objet vrai"],
-                 ["storyFiction", "Un objet de 2046"], ["fragments", "Le carnet"], ["salles", "Les salles"]];
+  $("tour-dots").innerHTML = STEPS.map((s, n) =>
+    `<li><button type="button" data-n="${n}" aria-label="Étape ${n + 1} : ${s.title}"></button></li>`).join("");
+  const dots = [...document.querySelectorAll("#tour-dots button")];
 
-  const log = document.getElementById("chat-log");
-  const choicesBox = document.getElementById("choices");
-  const stepList = document.getElementById("guide-steps");
-  const bar = document.getElementById("guide-bar");
-  const barText = document.getElementById("guide-bar-text");
-  let seen = new Set(M.load("m2046-guide", []));
-
-  function bubble(who, text) {
-    const div = document.createElement("div");
-    div.className = `bubble ${who}`;
-    div.innerHTML = `<span class="who">${who === "guide" ? "LUMEN" : "Vous"}</span>${M.escape(text)}`;
-    log.append(div);
-    div.scrollIntoView({ block: "nearest", behavior: M.reducedMotion() ? "auto" : "smooth" });
+  function show(n, focus) {
+    i = Math.min(STEPS.length - 1, Math.max(0, n));
+    const s = STEPS[i], o = byId[s.id];
+    const paint = () => {
+      img.src = o.photo.src; img.alt = o.photo.alt; img.width = o.photo.w; img.height = o.photo.h;
+      $("tour-step").textContent = `Étape ${i + 1} sur ${STEPS.length} · ${o.year}${o.real ? "" : " · projection"}`;
+      $("tour-title").textContent = s.title;
+      $("tour-say").textContent = s.say;
+      const link = $("tour-link");
+      link.href = `oeuvre.html?id=${o.id}`; link.textContent = `Voir l'œuvre : ${o.name}`;
+      stage.classList.remove("out");
+      if (focus) $("tour-title").focus({ preventScroll: true });
+    };
+    if (reduced || !stage.dataset.ready) { paint(); stage.dataset.ready = "1"; }
+    else { stage.classList.add("out"); setTimeout(paint, 220); }
+    bar.style.transform = `scaleX(${(i + 1) / STEPS.length})`;
+    dots.forEach((d, n) => d.setAttribute("aria-current", n === i ? "step" : "false"));
+    $("tour-prev").disabled = i === 0;
+    const next = $("tour-next");
+    next.textContent = s.last ? "Terminer la visite" : "Suivant";
+    try { sessionStorage.setItem("m46-tour", i); } catch { /* sans stockage */ }
   }
 
-  function progress() {
-    const done = STEPS.filter(([id]) => seen.has(id)).length;
-    const pct = Math.round((done / STEPS.length) * 100);
-    bar.style.width = pct + "%";
-    bar.parentElement.setAttribute("aria-valuenow", pct);
-    barText.textContent = `${done} / ${STEPS.length} étapes vues`;
-    stepList.innerHTML = STEPS.map(([id, label]) =>
-      `<li class="${seen.has(id) ? "got" : ""}">${label}<span class="visually-hidden">${seen.has(id) ? " : découverte" : " : à découvrir"}</span></li>`).join("");
-  }
-
-  function go(id) {
-    const node = DIALOGUE[id];
-    seen.add(id);
-    M.save("m2046-guide", [...seen]);
-    progress();
-    choicesBox.innerHTML = "";
-    // petit délai : le guide « répond » (immédiat si animations réduites)
-    setTimeout(() => {
-      bubble("guide", node.text);
-      node.choices.forEach(([label, target]) => {
-        const isLink = target.startsWith("link:");
-        const el = document.createElement(isLink ? "a" : "button");
-        el.className = "btn btn-ghost btn-small";
-        el.textContent = label;
-        if (isLink) el.href = target.slice(5);
-        else {
-          el.type = "button";
-          el.addEventListener("click", () => {
-            bubble("user", label);
-            if (target === "restart") { log.innerHTML = ""; go("start"); } else go(target);
-          });
-        }
-        choicesBox.append(el);
-      });
-      choicesBox.querySelector("button, a")?.focus({ preventScroll: true });
-    }, M.reducedMotion() ? 0 : 350);
-  }
-
-  document.getElementById("guide-reset").addEventListener("click", () => {
-    seen = new Set(); M.save("m2046-guide", []); log.innerHTML = ""; go("start");
+  $("tour-prev").addEventListener("click", () => show(i - 1, true));
+  $("tour-next").addEventListener("click", () => {
+    if (STEPS[i].last) { try { sessionStorage.removeItem("m46-tour"); } catch { /* */ } location.href = "galerie.html"; return; }
+    show(i + 1, true);
   });
-  go("start");
+  dots.forEach((d) => d.addEventListener("click", () => show(+d.dataset.n, true)));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea") || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === "ArrowRight") show(i + 1, true);
+    if (e.key === "ArrowLeft") show(i - 1, true);
+  });
+  show(i, false);
 })();
