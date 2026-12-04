@@ -73,7 +73,7 @@
 
   /* ---------- État de la partie (sauvegardé) ---------- */
   const fresh = () => ({ start: null, penalty: 0, solved: 0, hints: { 1: 0, 2: 0, 3: 0, 4: 0 }, finished: null, remaining: null,
-                         logged: false, unlocked: false, restored: false, a11y: false, history: [] });
+                         logged: false, unlocked: false, restored: false, a11y: false, history: [], view: null, introSeen: false, scanned: false, sound: false });
   let st = Object.assign(fresh(), M.load(KEY, {}));
   // Un seul mode accessibilité pour tout le site (clé m2046-simple, partagée avec le musée)
   st.a11y = M.load("m2046-simple", false);
@@ -109,6 +109,10 @@
   function render() {
     $("esc-brief").hidden = !!st.start;
     $("esc-steps").hidden = !st.start;
+    // poste affiché : celui choisi, sinon le poste en cours (jamais un poste scellé)
+    if (st.view && st.view > st.solved + 1) st.view = null;
+    const view = st.view || (st.finished ? null : Math.min(st.solved + 1, 4));
+    renderScene(view);
     document.body.classList.toggle("esc-a11y", st.a11y);
     $("esc-a11y").setAttribute("aria-pressed", st.a11y);
 
@@ -121,6 +125,15 @@
     document.querySelectorAll(".esc-step").forEach((step) => {
       const n = Number(step.dataset.step);
       const locked = n > st.solved + 1, done = n <= st.solved;
+      step.hidden = n !== view;
+      step.querySelector("[data-notion]").hidden = !done;
+      // en ouvrant le poste suivant, on rappelle la notion du poste qu'on vient de rallumer
+      let learned = step.querySelector(".esc-learned");
+      const prev = document.querySelector(`.esc-step[data-step="${n - 1}"] [data-notion] p:last-child`);
+      if (prev && n - 1 <= st.solved && !done) {
+        if (!learned) { learned = document.createElement("aside"); learned.className = "esc-notion esc-learned"; step.querySelector(".esc-step-head").after(learned); }
+        learned.innerHTML = `<p class="esc-notion-title">Poste ${n - 1} rallumé. Ce qu'il faut retenir :</p><p>${prev.innerHTML}</p>`;
+      } else if (learned) learned.remove();
       step.classList.toggle("locked", locked);
       step.classList.toggle("done", done);
       step.querySelector("[data-body]").hidden = locked;
@@ -147,6 +160,81 @@
     if (st.finished) renderWin();
     tick();
   }
+
+  /* ---------- Son (optionnel, coupé par défaut) : quelques bips synthétisés, aucun fichier ---------- */
+  let audio = null;
+  const beep = (notes) => {
+    if (!st.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      notes.forEach(([f, t, d = .12, type = "square"]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(.06, audio.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + t + d);
+        o.connect(g).connect(audio.destination);
+        o.start(audio.currentTime + t); o.stop(audio.currentTime + t + d + .02);
+      });
+    } catch { /* pas de son disponible : on continue sans */ }
+  };
+  const SOUND = {
+    ok: [[660, 0], [880, .1, .18]],
+    bad: [[180, 0, .22, "sawtooth"]],
+    win: [[523, 0], [659, .12], [784, .24], [1047, .36, .4, "triangle"]]
+  };
+  const renderSound = () => { $("esc-sound").setAttribute("aria-pressed", st.sound); $("esc-sound").textContent = st.sound ? "Son : activé" : "Son : coupé"; };
+  $("esc-sound").addEventListener("click", () => { st.sound = !st.sound; save(); renderSound(); beep(SOUND.ok); });
+  renderSound();
+
+  /* ---------- Scène 2D et boutons des postes ---------- */
+  const calm = () => st.a11y || M.reducedMotion();
+  function renderScene(view) {
+    const scene = $("esc-scene");
+    scene.classList.toggle("is-started", !!st.start);
+    scene.classList.toggle("is-won", !!st.finished);
+    scene.style.setProperty("--lit", st.solved / 4);
+    scene.querySelectorAll(".scn-station").forEach((g) => {
+      const n = Number(g.dataset.n);
+      g.classList.toggle("is-done", n <= st.solved);
+      g.classList.toggle("is-current", !!st.start && n === st.solved + 1 && !st.finished);
+      g.classList.toggle("is-open", n === view && !!st.start);
+    });
+    document.querySelectorAll(".esc-station").forEach((b) => {
+      const n = Number(b.dataset.goto);
+      const done = n <= st.solved, locked = !st.start || n > st.solved + 1;
+      b.classList.toggle("is-done", done);
+      b.classList.toggle("is-locked", locked);
+      b.setAttribute("aria-disabled", locked);
+      b.setAttribute("aria-current", n === view && !!st.start ? "step" : "false");
+      b.querySelector("[data-state]").textContent = done ? "Rallumé" : locked ? "Scellé" : "En cours";
+    });
+  }
+  // un poste vient d'être résolu : sa baie redémarre, son sceau saute
+  function celebrate(n) {
+    if (calm()) return;
+    const els = [document.querySelector(`.scn-station[data-n="${n}"]`), document.querySelector(`.esc-station[data-goto="${n}"]`),
+                 document.querySelector(`#esc-progress li[data-p="${n}"]`)];
+    els.forEach((el) => { if (!el) return; el.classList.remove("just-on"); void el.getBoundingClientRect(); el.classList.add("just-on"); });
+    setTimeout(() => els.forEach((el) => el && el.classList.remove("just-on")), 1400);
+  }
+  function denied(el) {
+    if (calm() || !el) return;
+    el.classList.remove("shake"); void el.getBoundingClientRect(); el.classList.add("shake");
+    setTimeout(() => el.classList.remove("shake"), 450);
+  }
+  function openStation(n, from) {
+    if (!st.start) { live("Prenez d'abord la mission."); $("esc-start").focus(); return; }
+    if (n > st.solved + 1) {
+      live(`Poste scellé. Validez d'abord le poste ${st.solved + 1}.`);
+      denied(from);
+      return;
+    }
+    st.view = n; save(); render();
+    const step = document.querySelector(`.esc-step[data-step="${n}"]`);
+    step.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+    const h = step.querySelector("h2"); h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true });
+  }
+  document.querySelectorAll("[data-goto]").forEach((el) => el.addEventListener("click", () => openStation(Number(el.dataset.goto), el.closest(".esc-station") || el)));
 
   // Indices + formulaire du flag, ajoutés sous chaque étape débloquée
   function buildExtras(step, n) {
@@ -179,18 +267,28 @@
       if (!input.value.trim()) { msg.className = "esc-feedback bad"; msg.textContent = "Le champ est vide. Même le pirate fait mieux."; input.focus(); return; }
       if (hash(norm(input.value)) === FLAG_HASH[n]) {
         st.solved = Math.max(st.solved, n);
+        st.view = n < 4 ? n + 1 : null;
         step.classList.add("just-done");
         msg.className = "esc-feedback ok";
         msg.textContent = n < 4 ? "Flag accepté. Le dossier suivant est descellé." : "Flag accepté. Restauration terminée.";
         if (n === 4) finish();
         save(); render();
+        celebrate(n);
+        beep(n === 4 ? SOUND.win : SOUND.ok);
         live(msg.textContent);
+        if (n === 4) {
+          // la salle se rallume d'abord, puis le bilan
+          $("esc-scene").scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+          setTimeout(() => $("win-title").focus({ preventScroll: true }), calm() ? 0 : 1600);
+        }
         const next = document.querySelector(`.esc-step[data-step="${n + 1}"]`);
         if (next) { next.scrollIntoView({ block: "start", behavior: M.reducedMotion() || st.a11y ? "auto" : "smooth" }); next.querySelector("h2").setAttribute("tabindex", "-1"); next.querySelector("h2").focus({ preventScroll: true }); }
       } else {
         msg.className = "esc-feedback bad";
         msg.textContent = "Flag refusé. Vérifiez l'orthographe : le format attendu est FLAG{mots_en_minuscules}.";
         input.setAttribute("aria-invalid", "true");
+        denied(box.querySelector(".esc-flag-row"));
+        beep(SOUND.bad);
         input.focus();
       }
     });
@@ -198,7 +296,9 @@
 
   /* ---------- Étape 1 : connexion au panneau de maintenance ---------- */
   function showLoginSuccess() {
-    $("s1-out").className = "esc-out ok";
+    $("s1-device").classList.add("is-open");
+    $("s1-lcd").textContent = "ACCÈS AUTORISÉ";
+    $("s1-out").className = "esc-out ok esc-ticket";
     $("s1-out").textContent = `Connexion réussie. Bienvenue, conservateur. Jeton de session : ${atob("RkxBR3tpbnNwZWN0ZXVyXzIwNDZ9")}`;
   }
   $("s1-login").addEventListener("submit", (e) => {
@@ -207,6 +307,9 @@
     if (hash(user) === USER_HASH && hash(pass) === PASS_HASH) {
       st.logged = true; save(); showLoginSuccess(); live("Connexion réussie. Le flag de l'étape 1 est affiché.");
     } else {
+      $("s1-lcd").textContent = "ACCÈS REFUSÉ";
+      beep(SOUND.bad);
+      denied($("s1-device"));
       $("s1-out").className = "esc-out bad";
       $("s1-out").textContent = "Accès refusé. Tentative enregistrée (mais personne ne lit les journaux, rassurez-vous).";
     }
@@ -218,10 +321,20 @@
     return String.fromCharCode(((c.charCodeAt(0) - b + k) % 26 + 26) % 26 + b);
   });
   const shift = $("s2-shift");
+  // la roue : 26 lettres sur chaque anneau, l'anneau intérieur tourne avec le décalage
+  const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const ring = (el) => { el.innerHTML = [...ABC].map((c, i) => `<span style="--a:${i * 360 / 26}deg">${c}</span>`).join(""); };
+  ring($("s2-outer")); ring($("s2-ring"));
   const updateCipher = () => {
-    $("s2-shift-val").textContent = shift.value;
-    $("s2-out").textContent = caesar($("s2-cipher").textContent, Number(shift.value));
+    const k = Number(shift.value);
+    $("s2-shift-val").textContent = k;
+    $("s2-out").textContent = caesar($("s2-cipher").textContent, k);
+    $("s2-ring").style.transform = `rotate(${-k * 360 / 26}deg)`;
+    $("s2-map").innerHTML = ["K", "Q", "F", "L"].map((c) => `<span>${c}<i>→</i>${caesar(c, k)}</span>`).join("");
   };
+  const nudge = (d) => { shift.value = (Number(shift.value) + d + 26) % 26; updateCipher(); };
+  $("s2-minus").addEventListener("click", () => nudge(-1));
+  $("s2-plus").addEventListener("click", () => nudge(1));
   shift.addEventListener("input", updateCipher);
   updateCipher();
 
@@ -231,9 +344,24 @@
     const rows = LOGS.filter(([t, l, ip, m]) => (!lvl || l === lvl) && (!q || `${t} ${l} ${ip} ${m}`.toLowerCase().includes(q)));
     $("s3-count").textContent = `${rows.length} ligne${rows.length > 1 ? "s" : ""} sur ${LOGS.length}`;
     $("s3-logs").innerHTML = rows.map(([t, l, ip, m]) =>
-      `<li class="lvl-${l.toLowerCase()}"><span class="t">${t}</span><span class="l">${l}</span><span class="ip">${ip}</span><span class="m">${M.escape(m)}</span></li>`).join("")
-      || "<li>Aucune ligne ne correspond.</li>";
+      `<li class="lvl-${l.toLowerCase()}"><button type="button" class="esc-logrow" data-t="${t}"><span class="t">${t}</span><span class="l">${l}</span><span class="ip">${ip}</span><span class="m">${M.escape(m)}</span></button></li>`).join("")
+      || "<li class=\"esc-empty\">Aucune ligne ne correspond.</li>";
   }
+  // examiner une ligne : on la découpe en champs, comme un vrai outil d'analyse
+  $("s3-logs").addEventListener("click", (e) => {
+    const b = e.target.closest(".esc-logrow");
+    if (!b) return;
+    $("s3-logs").querySelectorAll(".esc-logrow").forEach((r) => r.setAttribute("aria-pressed", r === b));
+    const [t, l, ip, m] = LOGS.find((r) => r[0] === b.dataset.t);
+    const internal = ip.startsWith("10.46.");
+    const token = (m.match(/token=([^\s]+)/) || [])[1];
+    $("s3-detail").innerHTML = `<dl>
+        <dt>Heure</dt><dd>${t}</dd><dt>Niveau</dt><dd>${l}</dd>
+        <dt>Adresse</dt><dd>${ip} <em>${internal ? "réseau interne du musée" : "hors du réseau du musée"}</em></dd>
+        <dt>Événement</dt><dd>${M.escape(m)}</dd></dl>
+      ${token ? `<button class="esc-btn esc-btn-small" type="button" id="s3-send">Envoyer le paramètre token au décodeur</button>` : ""}`;
+    $("s3-send")?.addEventListener("click", () => { $("s3-b64").value = token; $("s3-b64").focus(); });
+  });
   $("s3-search").addEventListener("input", renderLogs);
   $("s3-level").addEventListener("input", renderLogs);
   renderLogs();
@@ -278,19 +406,19 @@
       if (!args[0]) return print("cat : quel fichier ? Essayez ls.", "err");
       FILES[args[0]] ? print(FILES[args[0]], args[0] === "ports.conf" ? "err" : "") : print(`cat : ${args[0]} : fichier introuvable`, "err");
     },
-    scan: () => print("Analyse des ports d'ARCHIVES-CORE…\nPORT       ÉTAT      SERVICE\n22/tcp     filtré    ssh\n80/tcp     ouvert    http (leurre : page « Rien à voir ici »)\n443/tcp    ouvert    https (miroir en lecture seule)\n2046/tcp   ouvert    archives-core (VERROUILLÉ)\n8080/tcp   fermé     -"),
+    scan: () => { st.scanned = true; save(); renderPorts(true); print("Analyse des ports d'ARCHIVES-CORE…\nPORT       ÉTAT      SERVICE\n22/tcp     filtré    ssh\n80/tcp     ouvert    http (leurre : page « Rien à voir ici »)\n443/tcp    ouvert    https (miroir en lecture seule)\n2046/tcp   ouvert    archives-core (VERROUILLÉ)\n8080/tcp   fermé     -"); },
     unlock: (args) => {
       if (!args[0]) return print("Usage : unlock <port> <clé>", "err");
       if (args[0] !== "2046") return print(`Port ${args[0]} : ce n'est pas le cœur des archives. Le pirate ricane quelque part.`, "err");
       if (!args[1]) return print("Port 2046 trouvé. Clé requise : unlock 2046 <clé>", "warn");
       const k = args[1].toLowerCase().replace(/^flag\{|\}$/g, "");
       if (hash(k) !== KEY3_HASH) return print("Clé refusée. Indice : la trace laissée dans les journaux.", "err");
-      st.unlocked = true; save();
+      st.unlocked = true; save(); renderPorts();
       print("Clé acceptée. Port 2046 déverrouillé.\nLancez « restore » pour restaurer les archives.", "ok");
     },
     restore: () => {
       if (!st.unlocked) return print("restore : le cœur des archives est toujours verrouillé.", "err");
-      st.restored = true; save();
+      st.restored = true; save(); renderPorts();
       print("Restauration en cours…\n[##########] 40/40 années restaurées\nPirate temporel déconnecté. Café toujours vide.", "ok");
       print(`Code de clôture de l'incident : ${atob("RkxBR3ttdXNlZV9zYXV2ZV8yMDQ2fQ==")}`, "ok");
       print("Entrez ce code dans le champ « Flag de l'étape 4 » pour clore l'incident.");
@@ -299,6 +427,18 @@
     date: () => print("Jeudi 3 décembre 2046, 03:47 (heure du serveur)"),
     clear: () => { out.innerHTML = ""; }
   };
+  // petite carte des ports : inconnue avant « scan », puis l'état de chaque port
+  const PORTS = { 22: "filtré", 80: "leurre", 443: "lecture", 2046: "verrouillé", 8080: "fermé" };
+  function renderPorts(flash) {
+    document.querySelectorAll("#s4-ports li").forEach((li) => {
+      const p = li.dataset.port;
+      let state = st.scanned ? PORTS[p] : "?";
+      if (p === "2046" && st.unlocked) state = st.restored ? "restauré" : "ouvert";
+      li.querySelector("span").textContent = state;
+      li.className = `is-${state.normalize("NFD").replace(/[^a-z?]/g, "") || "x"}` + (flash && !calm() ? " just-on" : "");
+    });
+  }
+  renderPorts();
   let histIndex = -1;
   $("s4-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -332,10 +472,18 @@
   }
   function renderWin() {
     const r = st.remaining;
-    $("win-text").textContent = r === null
-      ? "Mission accomplie en mode accessibilité (sans chrono)."
-      : r > 0 ? `Mission accomplie avec ${fmt(r)} d'avance sur le chrono. Indices utilisés : ${Object.values(st.hints).reduce((a, b) => a + b, 0)}.`
-              : `Mission accomplie, avec ${fmt(-r)} de retard sur le chrono. L'essentiel est que le musée soit sauvé.`;
+    const hints = Object.values(st.hints).reduce((a, b) => a + b, 0);
+    $("win-stats").innerHTML = `
+      <div><dt>Temps restant</dt><dd>${r === null ? "sans chrono" : r > 0 ? fmt(r) : "00:00"}</dd></div>
+      <div><dt>Indices utilisés</dt><dd>${hints}</dd></div>
+      <div><dt>Sceaux brisés</dt><dd>4 / 4</dd></div>`;
+    const names = ["Web Security", "Cryptographie", "Digital Forensics", "Network Security"];
+    $("win-notions").innerHTML = [1, 2, 3, 4].map((n) =>
+      `<li><strong>${names[n - 1]}</strong>${document.querySelector(`.esc-step[data-step="${n}"] [data-notion] p:last-child`).innerHTML}</li>`).join("");
+    // le bilan chiffré est juste en dessous : la phrase ne le répète pas
+    $("win-text").textContent = r === null ? "Mission accomplie en mode accessibilité, sans chrono."
+      : r > 0 ? "Toute la salle est rallumée : le pirate temporel est déconnecté."
+              : `Mission accomplie avec ${fmt(-r)} de retard sur le chrono. L'essentiel est que le musée soit sauvé.`;
     // flags encodés en Base64 pour ne pas les laisser lisibles dans le code
     $("win-flags").innerHTML = ["RkxBR3tpbnNwZWN0ZXVyXzIwNDZ9", "RkxBR3thcmNoaXZlX2RlY2hpZmZyZWV9", "RkxBR3t0cmFjZV9mYW50b21lfQ==", "RkxBR3ttdXNlZV9zYXV2ZV8yMDQ2fQ=="]
       .map((f, i) => `<li><span>Étape ${i + 1}</span> ${atob(f)}</li>`).join("");
@@ -343,7 +491,7 @@
 
   /* ---------- Boutons généraux ---------- */
   $("esc-start").addEventListener("click", () => {
-    st.start = Date.now(); save(); render();
+    st.start = Date.now(); st.introSeen = true; st.view = 1; save(); render();
     live("Chrono lancé. Étape 1 : le panneau de maintenance.");
     const h = document.querySelector('.esc-step[data-step="1"] h2');
     h.setAttribute("tabindex", "-1"); h.focus();
@@ -352,6 +500,7 @@
   $("esc-a11y").addEventListener("click", () => document.querySelector(".simple-toggle").click());
   document.addEventListener("simple-change", () => {
     st.a11y = document.body.classList.contains("simple"); save(); render();
+    if (st.a11y && intro.classList.contains("is-playing")) endIntro();
     live(st.a11y ? "Mode accessibilité activé : contraste renforcé, animations et chrono désactivés." : "Mode accessibilité désactivé.");
   });
   const reset = () => {
@@ -362,22 +511,36 @@
   $("esc-reset").addEventListener("click", reset);
   $("esc-replay").addEventListener("click", reset);
 
-  // Briefing : effet de saisie clavier (sauf animations réduites)
-  if (!st.start && !M.reducedMotion() && !st.a11y) {
-    const paras = [...$("esc-brief-text").querySelectorAll("p")];
-    paras.forEach((p) => { p.dataset.html = p.innerHTML; p.style.visibility = "hidden"; });
+  /* ---------- Intro : alarme, puis message du pirate tapé lettre à lettre ----------
+     Jouée une seule fois (st.introSeen), passable, instantanée si on réduit les animations. */
+  const intro = $("esc-brief");
+  let typing = null;
+  const endIntro = () => {
+    clearInterval(typing);
+    intro.classList.remove("is-playing");
+    intro.querySelectorAll("#esc-brief-text p").forEach((p) => { if (p.dataset.text) p.textContent = p.dataset.text; p.style.visibility = ""; });
+    $("esc-skip").hidden = true;
+    if (!st.introSeen) { st.introSeen = true; save(); }
+  };
+  $("esc-skip").addEventListener("click", () => { endIntro(); $("esc-start").focus(); });
+  if (!st.start && !st.introSeen && !calm()) {
+    intro.classList.add("is-playing");
+    const paras = [...intro.querySelectorAll("#esc-brief-text p")];
+    paras.forEach((p) => { p.dataset.text = p.textContent; p.style.visibility = "hidden"; });
     let i = 0;
     const next = () => {
-      if (i >= paras.length) return;
-      const p = paras[i++], text = p.textContent;
-      p.style.visibility = "visible"; p.textContent = "";
+      if (i >= paras.length) return endIntro();
+      const p = paras[i++], text = p.dataset.text;
+      p.style.visibility = ""; p.textContent = "";
       let c = 0;
-      const step = setInterval(() => {
-        c += 3; p.textContent = text.slice(0, c);
-        if (c >= text.length) { clearInterval(step); p.innerHTML = p.dataset.html; next(); }
-      }, 12);
+      typing = setInterval(() => {
+        c += 2; p.textContent = text.slice(0, c);
+        if (c >= text.length) { clearInterval(typing); setTimeout(next, 260); }
+      }, 22);
     };
-    next();
+    setTimeout(next, 1100); // le temps de l'alarme
+  } else {
+    $("esc-skip").hidden = true;
   }
 
   if (st.finished) $("win-title").setAttribute("tabindex", "-1");

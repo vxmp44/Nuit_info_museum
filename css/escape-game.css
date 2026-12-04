@@ -1,0 +1,309 @@
+/* Cyber Escape · mini-jeu 2D : la salle des machines d'ARCHIVES-CORE, la nuit.
+   Palette : nuit #0f1720, acier #1d2a36, alarme #e5484d (cœur verrouillé, erreurs),
+   ambre des vitrines #f2a33a / #ffd58a (poste rallumé), papier #e8e4da.
+   Animations : transform et opacity uniquement, coupées en mode accessibilité et si on réduit les animations. */
+
+.escape { --night: #0f1720; --steel: #1d2a36; --alarm: #e5484d; --lamp: #f2a33a; --lamp-soft: #ffd58a; --paper-t: #e8e4da;
+  background-color: var(--night); }
+.escape .esc-bar { background: var(--steel); border-top-color: var(--alarm); }
+.escape .esc-panel, .escape .esc-intro { background: var(--steel); }
+
+/* ---------- Sceaux de progression ---------- */
+.escape .esc-progress { gap: .9rem; }
+.escape .esc-progress li { display: flex; align-items: center; gap: .45rem; padding: 0; border: 0; color: var(--dim); }
+.escape .esc-progress li.done::after { content: none; }
+.esc-seal { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px dashed #4a5d70;
+  font: 600 .85rem var(--mono); color: var(--dim); }
+.esc-progress li.current .esc-seal { border-style: solid; border-color: var(--paper-t); color: var(--paper-t); }
+.esc-progress li.done .esc-seal { border: 2px solid var(--lamp); background: var(--lamp); color: var(--night); font-size: 0; }
+.esc-progress li.done .esc-seal::before { content: "✓"; font-size: 1rem; }
+.esc-progress li.done { color: var(--lamp-soft); }
+.esc-seal-txt { font: 500 .82rem var(--mono); }
+@keyframes seal-pop { 0% { transform: scale(1.8) rotate(-12deg); opacity: 0; } 60% { transform: scale(.92) rotate(2deg); opacity: 1; } 100% { transform: none; } }
+.esc-progress li.just-on .esc-seal { animation: seal-pop .5s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* ---------- Intro ---------- */
+.esc-intro { position: relative; max-width: 760px; margin: 0 0 1.4rem; padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid rgba(229, 72, 77, .55); border-left: 4px solid var(--alarm); }
+.esc-intro-clock { margin: 0; font: 600 clamp(2.4rem, 7vw, 4rem)/1 var(--mono); color: var(--alarm); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.esc-intro h2 { margin: .5rem 0 1rem; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.esc-pirate { margin: 0 0 1rem; padding: 1rem 1.1rem; background: #0b1117; border: 1px solid rgba(232, 228, 218, .12); font: .98rem/1.6 var(--mono); color: var(--paper-t); }
+.esc-pirate p { margin: 0 0 .6rem; }
+.esc-pirate-from { font-size: .78rem; color: var(--dim); }
+.esc-pirate-sign { text-align: right; color: var(--alarm); margin-bottom: 0 !important; }
+.esc-intro-rules { color: var(--dim); max-width: 62ch; }
+.esc-intro-actions { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+.esc-intro #esc-start { min-height: 52px; padding: .8rem 1.6rem; font-size: 1.05rem; }
+
+/* séquence d'alarme (une seule fois) */
+@keyframes alarm-flash { 0%, 100% { opacity: 0; } 15%, 45%, 75% { opacity: 1; } 30%, 60% { opacity: .15; } }
+@keyframes clock-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.esc-intro::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--alarm), inset 0 0 60px rgba(229, 72, 77, .35); opacity: 0; }
+.esc-intro.is-playing::after { animation: alarm-flash 1.1s linear both; }
+.esc-intro.is-playing .esc-intro-clock { animation: clock-in .35s ease-out both; }
+
+/* ---------- Scène 2D ---------- */
+.esc-scene { margin: 0 0 1.4rem; border: 1px solid rgba(232, 228, 218, .1); border-radius: 4px; overflow: hidden; background: #111b25; }
+.esc-room { display: block; width: 100%; height: auto; font-family: var(--mono); }
+.esc-room text { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.esc-room .scn-hand { font-family: "Caveat", cursive; fill: #3a3320; }
+
+/* lumière générale */
+.scn-alarm { opacity: .9; transition: opacity 1.2s ease-out; }
+.scn-allwarm { opacity: 0; transition: opacity 1.6s ease-out; }
+@keyframes beacon { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.esc-scene.is-started .scn-alarm { animation: beacon 2.4s ease-in-out infinite; }
+.esc-scene.is-won .scn-alarm { animation: none; opacity: 0; }
+.esc-scene.is-won .scn-allwarm { opacity: 1; }
+.esc-scene.is-won .scn-beacon { fill: var(--lamp); }
+
+/* postes : scellé (éteint), en cours (cadre clair), rallumé (ambre) */
+.scn-station { cursor: pointer; }
+.scn-station > g { opacity: .42; transition: opacity .6s ease-out; }
+.scn-station.is-current > g, .scn-station.is-done > g { opacity: 1; }
+.scn-glow { opacity: 0; transition: opacity .9s ease-out; }
+.scn-station.is-done .scn-glow { opacity: 1; }
+.scn-frame { stroke: #2b3b4b; stroke-width: 2; transition: stroke .4s; }
+.scn-station.is-current .scn-frame { stroke: var(--paper-t); stroke-dasharray: 7 5; }
+.scn-station.is-done .scn-frame { stroke: var(--lamp); stroke-dasharray: none; }
+.scn-station.is-open .scn-frame { stroke-width: 3; }
+.scn-led { fill: #3a4b5c; }
+.scn-station.is-current .scn-led { fill: var(--paper-t); }
+.scn-station.is-done .scn-led { fill: var(--lamp); }
+.scn-screen { fill: #5a7084; }
+.scn-station.is-done .scn-screen { fill: var(--lamp-soft); }
+.scn-on-txt { display: none; }
+.is-done .scn-on-txt, .is-won .scn-core .scn-on-txt { display: inline; }
+.is-done .scn-off-txt, .is-won .scn-core .scn-off-txt { display: none; }
+.scn-wheel { transform-box: fill-box; transform-origin: center; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.scn-wheel * { stroke: #5a7084; transition: stroke .4s; }
+.scn-station.is-done .scn-wheel { transform: rotate(-75deg); }
+.scn-station.is-done .scn-wheel * { stroke: var(--lamp-soft); }
+.scn-logs rect { fill: #2b3b4b; transition: fill .4s; }
+.scn-station.is-current .scn-sus { fill: var(--alarm); }
+.scn-station.is-done .scn-logs rect { fill: rgba(255, 213, 138, .55); }
+.scn-station.is-done .scn-sus { fill: var(--alarm); }
+.scn-ports circle { fill: #2b3b4b; }
+.scn-station.is-done .scn-ports circle { fill: var(--lamp); }
+
+/* cœur ARCHIVES-CORE : rouge et cadenassé, puis ambre et ouvert */
+.scn-core-frame { stroke: var(--alarm); stroke-width: 2; }
+.scn-core-bars rect { fill: var(--alarm); opacity: .8; transition: fill .6s; }
+.scn-lock { fill: var(--alarm); transition: fill .6s; }
+.scn-shackle { stroke: var(--alarm); transition: transform .7s cubic-bezier(.2, .7, .2, 1), stroke .6s; transform-box: fill-box; transform-origin: 100% 100%; }
+.scn-core-label { fill: var(--alarm); }
+.esc-scene.is-won .scn-core-frame { stroke: var(--lamp); }
+.esc-scene.is-won .scn-core-bars rect, .esc-scene.is-won .scn-lock { fill: var(--lamp); }
+.esc-scene.is-won .scn-shackle { stroke: var(--lamp); transform: translateY(-9px) rotate(28deg); }
+.esc-scene.is-won .scn-core-label { fill: var(--lamp-soft); }
+/* chaque poste rallumé fait reculer un peu l'alarme */
+.esc-scene.is-started:not(.is-won) .scn-alarm { opacity: calc(.9 - var(--lit, 0) * .5); }
+
+/* redémarrage d'une baie : quelques clignotements secs, puis la lumière reste */
+@keyframes reboot { 0% { opacity: .2; } 20% { opacity: 1; } 30% { opacity: .3; } 45% { opacity: 1; } 55% { opacity: .5; } 100% { opacity: 1; } }
+.scn-station.just-on > g, .scn-station.just-on .scn-glow { animation: reboot .9s steps(1, end) both; }
+
+/* ---------- Boutons des postes (équivalent accessible de la scène) ---------- */
+.esc-stations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; list-style: none; margin: 0; padding: 0; background: rgba(232, 228, 218, .08); }
+.esc-station { display: grid; gap: .15rem; width: 100%; min-height: 72px; padding: .75rem 1rem; text-align: left; border: 0; border-top: 3px solid transparent;
+  background: #131f2a; color: var(--paper-t); font: inherit; cursor: pointer; transition: background-color .15s ease-out, border-color .2s ease-out; }
+.esc-station:hover { background: #182633; }
+.esc-station-name { font: 600 1rem/1.2 var(--font-title); }
+.esc-station-cat { font: 500 .78rem var(--mono); color: var(--dim); }
+.esc-station-state { justify-self: start; margin-top: .25rem; padding: .1rem .45rem; font: 600 .75rem var(--mono); border: 1px solid #4a5d70; color: var(--dim); }
+.esc-station[aria-current="step"] { border-top-color: var(--paper-t); background: #182633; }
+.esc-station.is-done .esc-station-state { border-color: var(--lamp); background: var(--lamp); color: var(--night); }
+.esc-station.is-done { border-top-color: var(--lamp); }
+.esc-station.is-done[aria-current="step"] { border-top-color: var(--lamp-soft); }
+.esc-station:not(.is-done):not(.is-locked) .esc-station-state { border-color: var(--paper-t); color: var(--paper-t); }
+.esc-station.is-locked { color: #a9b4bf; }
+.esc-station.is-locked .esc-station-name::before { content: "🔒 "; font-size: .85em; }
+
+/* ---------- Retours : secousse quand c'est refusé ---------- */
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+.shake { animation: shake .4s cubic-bezier(.3, .7, .3, 1) both; }
+
+/* ---------- Téléphone : la scène se résume à la colonne des postes ---------- */
+@media (max-width: 640px) {
+  .esc-room { display: none; }
+  .esc-stations { grid-template-columns: minmax(0, 1fr); }
+  .esc-station { grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-top: 0; border-left: 3px solid transparent; }
+  .esc-station[aria-current="step"] { border-left-color: var(--paper-t); }
+  .esc-station.is-done { border-left-color: var(--lamp); }
+  .esc-station-state { grid-row: 1 / span 2; grid-column: 2; margin: 0; }
+  .escape .esc-progress { gap: .5rem; }
+  .esc-seal-txt { display: none; }
+}
+
+/* ---------- Mode accessibilité et animations réduites ---------- */
+body.esc-a11y .esc-scene .scn-alarm, body.esc-a11y .esc-intro::after { animation: none !important; }
+body.esc-a11y .esc-station { color: #fff; }
+body.esc-a11y .esc-station-cat, body.esc-a11y .esc-seal-txt { color: #e6e6e6; }
+@media (prefers-reduced-motion: reduce) {
+  .esc-scene *, .esc-intro, .esc-intro *, .esc-progress * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- L'intro se pose sur la salle plongée dans l'alarme ---------- */
+.escape { --amber: #f2a33a; --amber-soft: #ffd58a; }
+.esc-scene { position: relative; }
+.esc-scene .esc-intro { position: absolute; z-index: 2; left: 50%; top: 50%; width: min(700px, calc(100% - 3rem)); margin: 0;
+  transform: translate(-50%, -50%); background: rgba(15, 23, 32, .9); backdrop-filter: blur(2px); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); }
+.esc-scene:not(.is-started) { min-height: 640px; display: flex; flex-direction: column; justify-content: flex-end; }
+.esc-scene:not(.is-started) .esc-room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.esc-scene:not(.is-started) .esc-stations { position: relative; z-index: 1; }
+.esc-scene:not(.is-started) .esc-room { filter: saturate(.8); }
+.esc-scene .esc-intro .esc-intro-clock { font-size: clamp(2rem, 5vw, 3.2rem); }
+@media (max-width: 640px) {
+  .esc-scene:not(.is-started) { min-height: 0; display: block; }
+  .esc-scene .esc-intro { position: static; transform: none; width: auto; background: var(--steel); backdrop-filter: none; box-shadow: none; border-left-width: 4px; }
+}
+
+/* ---------- Plus compact : tout le premier écran tient sans défiler ---------- */
+.escape { padding-top: clamp(1rem, 2vw, 1.4rem); }
+.escape .esc-bar { padding: .8rem 1.1rem; margin-bottom: 1rem; gap: .5rem 1.5rem; }
+.escape .esc-bar h1 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); line-height: 1.15; }
+.escape .esc-timer strong { font-size: 1.7rem; }
+.esc-scene:not(.is-started) { min-height: 540px; }
+.esc-scene .esc-intro { padding: 1.3rem 1.5rem; }
+.esc-scene .esc-intro h2 { margin: .3rem 0 .8rem; font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.esc-scene .esc-intro .esc-intro-clock { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.esc-scene .esc-pirate { padding: .8rem 1rem; font-size: .92rem; }
+.esc-scene .esc-intro-rules { margin: 0 0 1rem; font-size: .95rem; }
+/* avant la mission, les postes sont tous scellés : on ne montre que la salle et l'alerte */
+.esc-scene:not(.is-started) .esc-stations { display: none; }
+
+/* =========================================================
+   Les postes : chaque outil a sa propre interface
+   ========================================================= */
+
+/* ---------- Poste 1 : boîtier de maintenance ---------- */
+.esc-device { position: relative; max-width: 560px; margin: 1.2rem 0; padding: 0 1.2rem 1.2rem; border-radius: 10px;
+  background: #2a3846; border: 1px solid #3d4f61; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 30px -18px rgba(0, 0, 0, .7); }
+.esc-device-top { display: flex; align-items: center; gap: .6rem; padding: .7rem 0; font: 600 .72rem var(--mono); letter-spacing: .06em; color: #9fb0bf; border-bottom: 1px solid #3d4f61; margin-bottom: 1rem; }
+.esc-led { width: 10px; height: 10px; border-radius: 50%; background: var(--alarm); box-shadow: 0 0 0 3px rgba(229, 72, 77, .18); }
+.esc-device.is-open .esc-led { background: var(--lamp); box-shadow: 0 0 0 3px rgba(242, 163, 58, .22); }
+.esc-screws { margin-left: auto; width: 34px; height: 8px; background: radial-gradient(circle, #5a6d80 2.5px, transparent 3px) 0 0 / 13px 8px repeat-x; }
+.esc-device .esc-login { margin: 0; padding: 0; background: none; border: 0; }
+.esc-lcd { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 4px; background: #1c1407; border: 1px solid #3b2a10; font: 600 1rem var(--mono); color: var(--lamp); letter-spacing: .08em; }
+.esc-device:not(.is-open) .esc-lcd { color: #f0b46a; }
+.esc-device .esc-row { gap: .8rem; }
+.esc-device input[type="text"], .esc-device input[type="password"] { background: #141d26 !important; border-color: #4a5d70 !important; }
+.esc-key { width: 100%; min-height: 48px; border-radius: 6px; box-shadow: 0 3px 0 #a86a14; }
+.esc-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #a86a14; }
+.esc-ticket { margin-top: 1rem !important; padding: .8rem 1rem; background: #f3eee2; color: #23262c !important; border-radius: 2px; font: 600 .9rem/1.5 var(--mono); }
+@keyframes ticket { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.esc-device.is-open .esc-ticket { animation: ticket .35s cubic-bezier(.2, .7, .2, 1) both; }
+.esc-inspect { max-width: 760px; }
+
+/* ---------- Ce qu'il faut retenir ---------- */
+.esc-notion { margin-top: 1.2rem; padding: 1rem 1.2rem; border-left: 4px solid var(--lamp); background: rgba(242, 163, 58, .08); }
+.esc-notion-title { margin: 0 0 .3rem; font: 600 1.05rem var(--font-title); color: var(--lamp-soft); }
+.esc-notion p:last-child { margin: 0; max-width: 70ch; }
+@keyframes notion-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.esc-notion:not([hidden]) { animation: notion-in .4s .2s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* ---------- Poste 2 : roue de César ---------- */
+.esc-caesar { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1.6rem; align-items: center; padding: 1.4rem; }
+.esc-wheel { --size: 270px; position: relative; width: var(--size); height: var(--size); border-radius: 50%; background: #1b2733; border: 2px solid #3d4f61; }
+.esc-wheel-ring { position: absolute; inset: 0; border-radius: 50%; }
+.esc-wheel-ring span { position: absolute; left: 50%; top: 50%; width: 1.4em; margin: -.7em 0 0 -.7em; text-align: center; font: 600 .95rem/1.4em var(--mono); }
+.esc-wheel-outer span { transform: rotate(var(--a)) translateY(-118px); color: var(--paper-t); }
+.esc-wheel-inner { inset: 30px; background: #233242; border: 1px solid #4a5d70; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.esc-wheel-inner span { transform: rotate(var(--a)) translateY(-86px); color: var(--lamp-soft); }
+.esc-wheel-hub { position: absolute; inset: 92px; display: grid; place-items: center; border-radius: 50%; background: #131c25; border: 2px solid #4a5d70;
+  font: 600 1rem var(--font-title); color: var(--paper-t); }
+.esc-wheel-pointer { position: absolute; left: 50%; top: -6px; width: 2px; height: 76px; margin-left: -1px; background: var(--lamp); }
+.esc-wheel-pointer::before { content: ""; position: absolute; left: -6px; top: -2px; border: 7px solid transparent; border-top: 9px solid var(--lamp); }
+.esc-caesar-legend { margin: 0 0 1rem; color: var(--dim); font-size: .92rem; }
+.esc-dial { display: flex; align-items: center; gap: .6rem; margin-bottom: .8rem; }
+.esc-dial input[type="range"] { flex: 1; }
+.esc-dial .esc-btn { width: 44px; padding: 0; font-size: 1.2rem; }
+.esc-caesar-map { display: flex; gap: .5rem; margin: 0 0 1rem; font: 600 1rem var(--mono); }
+.esc-caesar-map span { padding: .25rem .5rem; border: 1px solid #4a5d70; border-radius: 3px; }
+.esc-caesar-map i { font-style: normal; color: var(--dim); margin: 0 .3rem; }
+.esc-tape { border-top: 2px solid var(--lamp) !important; background: #f3eee2 !important; color: #23262c !important; }
+@media (max-width: 760px) {
+  .esc-caesar { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .esc-caesar-ctrl { width: 100%; }
+}
+@media (max-width: 380px) { .esc-wheel { --size: 240px; } .esc-wheel-outer span { transform: rotate(var(--a)) translateY(-104px); } .esc-wheel-inner span { transform: rotate(var(--a)) translateY(-74px); } .esc-wheel-hub { inset: 84px; } }
+.esc-wheel-pointer { width: 28px; height: 66px; margin-left: -14px; top: 2px; background: rgba(242, 163, 58, .16); border: 1px solid rgba(242, 163, 58, .7); border-radius: 14px; }
+.esc-wheel-pointer::before { left: 50%; margin-left: -7px; top: -10px; }
+
+/* ---------- Poste 3 : visionneuse de journaux ---------- */
+.esc-logview { padding: 0; overflow: hidden; }
+.esc-window-bar { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .55rem .9rem; background: #1b2733; border-bottom: 1px solid #2d3d4d; font: 500 .8rem var(--mono); color: var(--dim); }
+.esc-window-bar span { width: 10px; height: 10px; border-radius: 50%; background: #3d4f61; }
+.esc-window-bar span:last-of-type { margin-right: .5rem; }
+.esc-logview > .esc-row, .esc-logview > .esc-label { margin-left: 1rem; margin-right: 1rem; }
+.esc-logview > .esc-row { margin-top: 1rem; }
+.esc-loghead, .esc-logrow { display: grid; grid-template-columns: 5.2rem 4rem 7.8rem minmax(0, 1fr); gap: .6rem; }
+.esc-loghead { padding: .4rem 1rem; font: 600 .72rem var(--mono); color: var(--dim); border-top: 1px solid #2d3d4d; border-bottom: 1px solid #2d3d4d; background: #121b24; }
+.escape .esc-logs { margin: 0; max-height: 320px; border: 0; background: #0b1117; }
+.escape .esc-logs li { display: block; padding: 0; border-bottom: 1px solid rgba(232, 228, 218, .05); }
+.esc-logrow { width: 100%; padding: .35rem 1rem; border: 0; background: transparent; color: var(--paper-t); font: .84rem/1.5 var(--mono); text-align: left; cursor: pointer; }
+.esc-logrow:hover { background: #142030; }
+.esc-logrow[aria-pressed="true"] { background: #1f2e3e; box-shadow: inset 3px 0 0 var(--lamp); }
+.esc-logrow .l { justify-self: start; padding: 0 .35rem; border-radius: 2px; font-size: .74rem; font-weight: 600; }
+.lvl-info .esc-logrow .l { background: #22313f; color: #b9c6d2; }
+.lvl-warn .esc-logrow .l { background: rgba(242, 163, 58, .18); color: var(--lamp-soft); }
+.lvl-error .esc-logrow .l { background: rgba(229, 72, 77, .2); color: #ff9b9e; }
+.esc-logrow .t { color: var(--dim); }
+.esc-logrow .m { overflow-wrap: anywhere; }
+.esc-empty { padding: .8rem 1rem !important; color: var(--dim); }
+.esc-logdetail { padding: .9rem 1rem 1rem; border-top: 1px solid #2d3d4d; background: #121b24; }
+.esc-logdetail dl { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .25rem .8rem; margin: 0 0 .8rem; font: .88rem/1.5 var(--mono); }
+.esc-logdetail dt { color: var(--dim); }
+.esc-logdetail dd { margin: 0; overflow-wrap: anywhere; }
+.esc-logdetail em { font-style: normal; color: var(--lamp-soft); margin-left: .4rem; }
+.esc-decoder { display: grid; gap: .6rem; }
+.esc-decoder .esc-console-title { margin-bottom: 0; }
+.esc-pipe { display: flex; align-items: center; gap: .5rem; font: 600 .8rem var(--mono); color: var(--dim); }
+.esc-pipe span { padding: .15rem .5rem; border: 1px solid #4a5d70; border-radius: 3px; }
+.esc-pipe i { flex: 0 0 40px; height: 2px; background: var(--lamp); position: relative; }
+.esc-pipe i::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--lamp); }
+.esc-decoder .esc-btn { justify-self: start; }
+@media (max-width: 760px) {
+  .esc-loghead { display: none; }
+  .esc-logrow { grid-template-columns: auto auto minmax(0, 1fr); }
+  .esc-logrow .m { grid-column: 1 / -1; }
+}
+
+/* ---------- Poste 4 : terminal et carte des ports ---------- */
+.esc-netmap { margin: 1rem 0; }
+.esc-netmap ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.esc-netmap li { display: grid; gap: .1rem; min-width: 86px; padding: .45rem .7rem; border: 1px solid #3d4f61; border-radius: 4px; background: #131c25; font: .8rem var(--mono); color: var(--dim); }
+.esc-netmap li b { font-size: 1rem; color: var(--paper-t); }
+.esc-netmap li.is-verrouille { border-color: var(--alarm); color: #ff9b9e; }
+.esc-netmap li.is-leurre { border-style: dashed; }
+.esc-netmap li.is-ouvert, .esc-netmap li.is-restaure { border-color: var(--lamp); background: rgba(242, 163, 58, .12); color: var(--lamp-soft); }
+.esc-netmap li.just-on { animation: seal-pop .45s cubic-bezier(.2, .7, .2, 1) both; }
+.escape .esc-term { border-radius: 6px; overflow: hidden; background: #070b0f; border-color: #2d3d4d; box-shadow: 0 18px 30px -20px rgba(0, 0, 0, .8); }
+.esc-term .esc-window-bar { border-bottom-color: #1d2a36; }
+.esc-term-out { background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px); }
+.escape .esc-term-out .cmd { color: var(--lamp-soft); }
+.escape .esc-term-out .ok { color: #9be3a0; }
+.escape .esc-term-line label { color: var(--lamp); }
+
+/* ---------- Victoire ---------- */
+.escape .esc-win { border: 1px solid var(--lamp); border-top: 4px solid var(--lamp); }
+.escape .esc-win h2 { color: var(--lamp-soft); font-size: clamp(1.7rem, 3.4vw, 2.6rem); line-height: 1.1; }
+.esc-win-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 1.2rem 0 1.6rem; background: rgba(232, 228, 218, .1); border: 1px solid rgba(232, 228, 218, .1); }
+.esc-win-stats div { padding: .9rem 1rem; background: #172330; }
+.esc-win-stats dt { font: 500 .78rem var(--mono); color: var(--dim); }
+.esc-win-stats dd { margin: .2rem 0 0; font: 600 clamp(1.6rem, 3vw, 2.2rem)/1 var(--font-title); color: var(--paper-t); font-variant-numeric: tabular-nums; }
+.esc-win-sub { margin: 0 0 .6rem; font: 600 1.2rem var(--font-title); color: var(--paper-t); }
+.esc-win-notions { display: grid; gap: .6rem; margin: 0 0 1.4rem; padding: 0; list-style: none; counter-reset: n; }
+.esc-win-notions li { position: relative; padding: .7rem .9rem .7rem 3.2rem; background: rgba(242, 163, 58, .07); border-left: 3px solid var(--lamp); }
+.esc-win-notions li::before { counter-increment: n; content: counter(n); position: absolute; left: .8rem; top: .7rem; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lamp); color: var(--night); font: 600 .85rem var(--mono); }
+.esc-win-notions strong { display: block; color: var(--lamp-soft); font-size: .9rem; margin-bottom: .15rem; }
+.esc-win-gerard { color: var(--dim); }
+@keyframes win-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.esc-win:not([hidden]) { animation: win-in .6s .9s cubic-bezier(.2, .7, .2, 1) both; }
+.esc-win-notions li { animation: win-in .45s cubic-bezier(.2, .7, .2, 1) both; }
+.esc-win-notions li:nth-child(1) { animation-delay: 1.2s; } .esc-win-notions li:nth-child(2) { animation-delay: 1.32s; }
+.esc-win-notions li:nth-child(3) { animation-delay: 1.44s; } .esc-win-notions li:nth-child(4) { animation-delay: 1.56s; }
+@media (max-width: 640px) { .esc-win-stats { grid-template-columns: minmax(0, 1fr); } }
+/* pas de vert néon : la validation prend l'ambre des vitrines rallumées */
+.escape { --ok: #ffd58a; }
+.escape .esc-flags li { color: var(--lamp-soft); background: #131c25; }
+.escape .esc-win { background: var(--steel); }
