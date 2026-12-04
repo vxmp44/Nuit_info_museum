@@ -39,6 +39,7 @@
           <li><a href="cyber-escape/">Cyber Escape</a></li>
           <li><a href="apropos.html">À propos</a></li>
         </ul>
+        <button type="button" class="sim-btn" data-crossing-toggle aria-pressed="false">Simuler la traversée</button>
         <a class="btn btn-small nav-cta" href="salles.html">Entrer dans le musée</a>
       </nav>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-lines" aria-hidden="true"></span><span class="menu-txt">Menu</span></button>
@@ -169,6 +170,18 @@
       </div>
     </section>
 
+    <!-- Traversée sous la Manche -->
+    <section class="tr-call" aria-labelledby="tr-call-title">
+      <div class="wrap tr-call-inner" data-rv>
+        <div>
+          <p class="label">Mode spécial · FR / EN · hors ligne</p>
+          <h2 id="tr-call-title">Traversée sous la Manche</h2>
+          <p>Vous visitez depuis le Shuttle ? Sous la Manche, la connexion se coupe : le musée reste disponible, passe en anglais au contrôle britannique et propose une chasse au trésor en famille.</p>
+        </div>
+        <a class="btn btn-line" href="traversee/">Activer le mode Traversée</a>
+      </div>
+    </section>
+
     <!-- Expositions temporaires -->
     <section class="expos" aria-labelledby="expos-title">
       <div class="wrap">
@@ -225,7 +238,7 @@
         </nav>
         <nav aria-label="Participer">
           <h2 class="label">Participer</h2>
-          <ul><li><a href="quiz.html">Quiz 2046</a></li><li><a href="mur-du-futur.html">Mur du futur</a></li><li><a href="cyber-escape/">Cyber Escape Challenge</a></li></ul>
+          <ul><li><a href="quiz.html">Quiz 2046</a></li><li><a href="mur-du-futur.html">Mur du futur</a></li><li><a href="cyber-escape/">Cyber Escape Challenge</a></li><li><a href="traversee/">Traversée sous la Manche</a></li></ul>
         </nav>
         <div>
           <h2 class="label">Accessibilité</h2>
@@ -244,5 +257,6 @@
   </footer>
 
   <script src="js/site.js" defer></script>
+  <script src="js/crossing.js" defer></script>
 </body>
 </html>

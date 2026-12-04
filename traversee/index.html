@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traversée sous la Manche · MUSÉE 2046</title>
+  <meta name="description" content="Le mode Traversée sous la Manche du MUSÉE 2046 : visiter hors ligne depuis le Shuttle, en français ou en anglais, avec une chasse au trésor en famille.">
+  <meta property="og:title" content="Traversée sous la Manche · MUSÉE 2046">
+  <meta property="og:description" content="Le mode Traversée sous la Manche du MUSÉE 2046 : visiter hors ligne depuis le Shuttle, en français ou en anglais, avec une chasse au trésor en famille.">
+  <meta name="theme-color" content="#F6F2EA">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/fonts-2046.css">
+  <link rel="stylesheet" href="../css/site.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="inner">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header is-solid" data-header>
+    <div class="bar">
+      <a class="wordmark" href="../index.html" aria-label="MUSÉE 2046, accueil">MUSÉE <span>2046</span></a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../index.html">Accueil</a></li>
+          <li><a href="../salles.html">Salles</a></li>
+          <li><a href="../galerie.html">Collections</a></li>
+          <li><a href="../chronologie.html">Chronologie</a></li>
+          <li><a href="../visite.html">Visite guidée</a></li>
+          <li><a href="../cyber-escape/">Cyber Escape</a></li>
+          <li><a href="../apropos.html">À propos</a></li>
+        </ul>
+        <button type="button" class="sim-btn" data-crossing-toggle aria-pressed="false">Simuler la traversée</button>
+        <a class="btn btn-small nav-cta" href="../salles.html">Entrer dans le musée</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-lines" aria-hidden="true"></span><span class="menu-txt">Menu</span></button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="page-head wrap">
+      <p class="label" data-en="Special mode">Mode spécial</p>
+      <h1 data-en="Channel Tunnel crossing">Traversée sous la Manche</h1>
+      <p class="lead" data-en="You are visiting the museum from the Shuttle between France and the UK. Under the Channel, the connection drops: the museum adapts, and what you have already viewed stays with you.">Vous visitez le musée depuis le Shuttle entre la France et le Royaume-Uni. Sous la Manche, la connexion se coupe : le musée s'adapte, et ce que vous avez déjà consulté reste avec vous.</p>
+    </section>
+
+    <section class="wrap tr-intro" aria-labelledby="tr-how">
+      <div>
+        <h2 id="tr-how" class="label" data-en="How it works">Comment ça marche</h2>
+        <p data-en="A bar at the top of the screen always shows the state of the connection. The museum reacts to the journey: a bumpy ride, the tunnel, UK border control, the return to France, a family break.">Une barre en haut de l'écran montre en permanence l'état de la connexion. Le musée réagit au voyage : remous, tunnel, contrôle britannique, retour en France, pause en famille.</p>
+        <p data-en="No need for a real tunnel: the simulation panel below triggers each event. It also stays at the bottom of every page while the mode is on.">Pas besoin d'un vrai tunnel : le panneau de simulation ci-dessous déclenche chaque événement. Il reste aussi en bas de chaque page tant que le mode est actif.</p>
+      </div>
+      <ul class="tr-legend" aria-label="Les quatre états de la connexion" data-en-label="The four connection states">
+        <li data-conn="stable"><span class="crossing-dot" aria-hidden="true"></span><strong data-en="Connection stable">Connexion stable</strong><span data-en="Everything works normally.">Tout fonctionne normalement.</span></li>
+        <li data-conn="unstable"><span class="crossing-dot" aria-hidden="true"></span><strong data-en="Unstable connection">Connexion instable</strong><span data-en="Some features may be limited.">Certaines fonctionnalités peuvent être limitées.</span></li>
+        <li data-conn="offline"><span class="crossing-dot" aria-hidden="true"></span><strong data-en="Offline mode">Mode hors ligne</strong><span data-en="Content you have already viewed remains available.">Vos contenus déjà consultés restent disponibles.</span></li>
+        <li data-conn="reconnecting"><span class="crossing-dot" aria-hidden="true"></span><strong data-en="Reconnecting…">Reconnexion en cours…</strong><span data-en="The museum syncs again.">Le musée se resynchronise.</span></li>
+      </ul>
+    </section>
+
+    <section class="wrap tr-sim" id="sim-slot" aria-label="Simulation de traversée"></section>
+
+    <section class="wrap tr-off" id="hors-ligne" aria-labelledby="off-title">
+      <h2 id="off-title" data-en="Available offline">Disponible hors ligne</h2>
+      <p class="tr-note" data-en="Some content requires a connection. Content you have already viewed remains available.">Certains contenus nécessitent une connexion. Ceux déjà consultés restent disponibles.</p>
+      <ul class="off-list" id="offline-list"></ul>
+    </section>
+
+    <section class="wrap tr-hunt" id="chasse" aria-labelledby="hunt-title">
+      <div class="hunt-head">
+        <div>
+          <p class="label" data-en="Family break · works offline">Pause en famille · sans Internet</p>
+          <h2 id="hunt-title" tabindex="-1" data-en="Archive treasure hunt">Chasse au trésor des Archives</h2>
+          <p data-en="Five questions hidden in the museum's pages. Each right answer gives a letter: together they form the secret word.">Cinq questions cachées dans les pages du musée. Chaque bonne réponse donne une lettre : ensemble, elles forment le mot secret.</p>
+        </div>
+        <p class="hunt-word" id="hunt-word" role="img"></p>
+      </div>
+      <div class="hunt" id="hunt"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-top">
+        <a class="wordmark" href="../index.html" aria-label="MUSÉE 2046, accueil">MUSÉE <span>2046</span></a>
+        <p class="foot-pitch">Les réussites de l'Humanité, de 2006 à 2046. Les faits datés jusqu'en 2026 sont vérifiés et sourcés ; au-delà, ce sont nos souvenirs du futur, signalés comme projections.</p>
+      </div>
+      <div class="foot-cols">
+        <nav aria-label="Visiter">
+          <h2 class="label">Visiter</h2>
+          <ul><li><a href="../salles.html">Salles</a></li><li><a href="../galerie.html">Collections</a></li><li><a href="../chronologie.html">Chronologie</a></li><li><a href="../visite.html">Visite guidée</a></li></ul>
+        </nav>
+        <nav aria-label="Participer">
+          <h2 class="label">Participer</h2>
+          <ul><li><a href="../quiz.html">Quiz 2046</a></li><li><a href="../mur-du-futur.html">Mur du futur</a></li><li><a href="../cyber-escape/">Cyber Escape Challenge</a></li><li><a href="../traversee/">Traversée sous la Manche</a></li></ul>
+        </nav>
+        <div>
+          <h2 class="label">Accessibilité</h2>
+          <p>Navigation au clavier, contrastes élevés, textes alternatifs, animations réduites si votre système le demande.</p>
+        </div>
+        <div>
+          <h2 class="label">Mission bonus</h2>
+          <p><a href="../escape.html" id="alert-title">Le serveur d'archives du musée est verrouillé. Aidez-nous à le reprendre.</a></p>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>Conçu durant la <a href="https://www.nuitdelinfo.com/">Nuit de l'Info 2026</a> · 20<sup>e</sup> édition</p>
+        <p>Photos : Wikimedia Commons (crédits sur chaque fiche) et illustrations de l'équipe · <a href="../mentions-legales.html">Mentions légales</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/fiches.js"></script>
+  <script src="../js/site.js" defer></script>
+  <script src="../js/crossing.js" defer></script>
+  <script src="../js/traversee.js" defer></script>
+</body>
+</html>
