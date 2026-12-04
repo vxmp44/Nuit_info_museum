@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-labelledby="t"><title id="t">Salle Espace : une base martienne sous dôme, une fusée qui décolle et la planète Mars dans le ciel étoilé</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140B33"/><stop offset="1" stop-color="#05060F"/></linearGradient>
+<radialGradient id="mars" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#FF9E7A"/><stop offset=".6" stop-color="#C2452D"/><stop offset="1" stop-color="#4A1510"/></radialGradient>
+<linearGradient id="trail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></linearGradient>
+<filter id="g"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="400" height="250" fill="url(#bg)"/>
+<g fill="#F5F7FF"><circle cx="30" cy="30" r="1.2"/><circle cx="120" cy="60" r="1"/><circle cx="210" cy="25" r="1.4"/><circle cx="260" cy="90" r=".9"/><circle cx="370" cy="40" r="1.1"/><circle cx="60" cy="110" r="1"/><circle cx="330" cy="120" r="1"/></g>
+<circle cx="300" cy="70" r="42" fill="url(#mars)"/><path d="M270 60q30 8 60-4M275 85q25 6 50-2" stroke="#7A2418" stroke-width="3" fill="none" opacity=".5"/>
+<path d="M0 200q100-20 200-8t200-10v68H0z" fill="#3A1E3F"/><path d="M0 222q130-14 260 0t140-6v34H0z" fill="#4E2648"/>
+<path d="M60 205a50 50 0 0 1 100 0z" fill="#A78BFA" fill-opacity=".25" stroke="#C4B5FD" stroke-width="2"/><path d="M110 155v50M75 180q35-8 70 0" stroke="#C4B5FD" stroke-opacity=".6" fill="none"/>
+<rect x="170" y="188" width="40" height="16" rx="3" fill="#2A1B4D" stroke="#C4B5FD"/>
+<g filter="url(#g)"><path d="M235 120l14-34 14 34z" fill="#F5F7FF"/><rect x="237" y="120" width="24" height="44" fill="#E6E9FF"/><path d="M237 150l-10 16h10zM261 150l10 16h-10z" fill="#A78BFA"/><circle cx="249" cy="135" r="5" fill="#36D9FF"/></g>
+<path d="M240 166h18l-4 40h-10z" fill="url(#trail)"/>
+</svg>

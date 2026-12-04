@@ -1,0 +1,34 @@
+/* MUSEUM 2046 : animations
+   Peu d'effets, secs et courts. Tout est coupé si le visiteur préfère réduire les animations
+   ou s'il active la lecture simplifiée. */
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink { 50% { opacity: .3; } }
+@keyframes type-line { from { opacity: 0; } to { opacity: 1; } }
+
+/* Les contenus restent visibles sans attendre : plus d'apparition au défilement */
+[data-reveal] { opacity: 1; }
+
+/* Prologue : les lignes s'affichent l'une après l'autre */
+.intro-line, .intro-year { opacity: 0; animation: type-line .01s linear forwards; }
+.intro-line:nth-child(1) { animation-delay: .2s; }
+.intro-line:nth-child(2) { animation-delay: .9s; }
+.intro-line:nth-child(3) { animation-delay: 1.6s; }
+.intro-line:nth-child(4) { animation-delay: 2.3s; }
+.intro-year { animation-delay: 3s; }
+
+.year-change { animation: fade .2s linear both; }
+.glitch { animation: fade .2s linear both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .intro-line, .intro-year { opacity: 1 !important; }
+}
+body.simple .intro-line, body.simple .intro-year { opacity: 1 !important; }
+
+/* Micro-interactions (principes d'Emil Kowalski : courtes, interruptibles, transform et opacity seulement) */
+@keyframes stamp { from { transform: scale(1.9) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.memory-marks i.just { animation: stamp .24s cubic-bezier(.3, .7, .2, 1) both; }
+.slot.just .slot-box { animation: stamp .26s cubic-bezier(.3, .7, .2, 1) .5s both; }
+.btn, .answer, .frise button, .room-tabs a { transition-property: background-color, color, border-color, transform; transition-duration: .12s; transition-timing-function: ease-out; }
+.btn:active, .answer:active:not([disabled]), .frise button:active { transform: scale(.97); }
+body.simple .btn:active { transform: none; }
