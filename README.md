@@ -1,10 +1,57 @@
-# MUSEUM 2046 : le musée des réussites de l'humanité
+# MUSÉE 2046 — Les réussites de l'Humanité
 
-> « 40 ans d'innovations. Une humanité. Un avenir. »
+Projet de l'équipe **Shipper** (IUT du Littoral Côte d'Opale) pour la **Nuit de l'Info 2026**. En 2026, un voyage imprévu nous projette en 2046 : de retour, nous avons créé un musée en ligne pour transmettre les réussites de l'Humanité de 2006 à 2046.
 
-Prototype pour la **Nuit de l'Info 2026**. Le visiteur voyage dans un musée numérique situé en 2046 et découvre les réussites humaines de 2006 à 2046. Chaque salle visitée lui rend un **fragment de mémoire** ; à 6 fragments, l'**exposition secrète « Le monde de 2046 »** se débloque.
+Les réussites de 2006 à 2026 sont **réelles et sourcées**. Celles de 2027 à 2046 sont des **projections**, toujours signalées par le symbole ◇.
 
-Les réussites de 2006 à 2026 sont **réelles**. Celles de 2027 à 2046 sont des **projections fictives**, toujours signalées par le badge « ◇ Projection fictive ».
+- **Site :** https://vxmp44.github.io/Nuit_info_museum/
+- **Code :** https://github.com/vxmp44/Nuit_info_museum
+
+## Défi Getlink Eurotunnel : Mission sous la Manche
+
+- **Mode Traversée :** https://vxmp44.github.io/Nuit_info_museum/traversee/
+- **Accès :**
+  - bouton **« Simuler la traversée »** dans l'en-tête de chaque page ;
+  - bloc **« Activer le mode Traversée »** sur l'accueil ;
+  - lien « Traversée sous la Manche » dans le pied de page.
+- **Documentation complète :** [TRAVERSEE_MANCHE.md](TRAVERSEE_MANCHE.md). Elle contient les événements, la chasse au trésor et ses solutions, et les instructions de test.
+
+### Gestion du mode dégradé
+- **Service worker (`sw.js`) :**
+  - Dès la première visite, il met en cache les pages, la feuille de style, les scripts, les données (salles, collections, chronologie, Cyber Escape, chasse au trésor) et les polices. Tout est hébergé sur le site, aucun service extérieur.
+  - Pour les pages, il interroge d'abord le réseau, puis le cache. Repli sur la page Traversée : **jamais de page blanche ni d'erreur technique**.
+  - Les images sont mises en cache au fil de la visite. Une image jamais vue, demandée hors ligne, est remplacée par une vignette qui l'explique (« Image disponible au retour de la connexion »).
+- **Quatre états de connexion,** affichés en permanence en haut de l'écran : Connexion stable, Connexion instable, Mode hors ligne, Reconnexion en cours…
+  - La couleur n'est jamais le seul repère : chaque état a un texte.
+  - Les vrais événements `offline` / `online` du navigateur déclenchent aussi le mode hors ligne et la reconnexion.
+- **Hors ligne :**
+  - Les liens vers les pages jamais consultées sont signalés (soulignement en pointillés). Un clic explique qu'elles seront disponibles au retour de la connexion, au lieu d'ouvrir une page vide.
+  - La section **« Disponible hors ligne »** liste ce qui reste consultable : salles et fiches vues, chronologie, étape de la visite guidée, fragments du Cyber Escape, chasse au trésor.
+  - La progression est gardée dans `localStorage` : langue, pages, salles et fiches vues, Cyber Escape, chasse au trésor.
+- **Événements du voyage,** déclenchés depuis le panneau « Simulation de traversée » :
+  - remous (léger tremblement) ;
+  - tunnel (passage au mode sombre) ;
+  - contrôle britannique (interface en anglais, bouton « Switch back to French ») ;
+  - retour côté français ;
+  - pause en famille : **Chasse au trésor des Archives**, bilingue et jouable sans Internet, qui forme le mot MUSÉE.
+
+### Choix d'ergonomie
+- L'état de la connexion est toujours visible au même endroit, avec des messages courts écrits pour le visiteur, sans jargon.
+- Le mode reste dans l'identité du musée (mêmes en-tête, pied de page, couleurs et polices) : ce n'est pas une application à part.
+- Le simulateur est replié par défaut sur les pages du musée, pour ne pas gêner la visite. Il est ouvert sur la page Traversée.
+- Le mode sombre du tunnel garde le cuivre comme accent et arrive par une transition douce.
+- Activité familiale simple : 3 choix par question, et un indice qui renvoie au musée en cas d'erreur.
+
+### Choix d'accessibilité
+- Chaque changement d'état et chaque message est annoncé aux lecteurs d'écran (`role="status"`). L'attribut `lang` de la page suit la langue de l'interface.
+- Tout se fait au clavier, avec un focus visible partout. Chaque bouton a un libellé clair, et les questions sont des boutons radio dans un `fieldset` / `legend`.
+- Animations douces et courtes (remous de 1,5 px au plus). Elles sont coupées par `prefers-reduced-motion`, et les remous peuvent être désactivés dans le panneau.
+- Contrastes vérifiés avec axe-core, sans erreur, en mode clair, en mode tunnel (sombre), en anglais et hors ligne, sur ordinateur et sur mobile.
+
+### Tester en 1 minute
+1. Ouvrir le site, visiter 2 ou 3 pages, puis cliquer **Simuler la traversée**.
+2. Dans le panneau, essayer **Connexion coupée**, **Passage dans le tunnel**, **Contrôle britannique**, **Retour côté français**, **Pause en famille** et **Reconnexion**.
+3. Vrai hors-ligne : après une visite en ligne, couper le réseau et recharger.
 
 ## Lancer le site
 1. Ouvrir le dossier `museum-2046` dans **Visual Studio Code**.
@@ -42,9 +89,8 @@ js/accueil.js, chronologie.js, salles.js, galerie.js, visite.js, quiz.js, mur.js
 
 ## Accessibilité
 - HTML sémantique, lien « Aller au contenu », focus visible et navigation complète au clavier.
-- Fiches dans un élément `<dialog>` : le focus y entre et la touche Échap ferme.
 - Réel ou fiction indiqué par un texte et un symbole (✓ / ◇), pas seulement par la couleur. Pareil pour les réponses du quiz.
-- Le site respecte `prefers-reduced-motion`. Un bouton **« Mode accessibilité »**, le même sur tout le site et dans le Cyber Escape, retire les animations et le caviardage, renforce les contrastes, agrandit le texte et désactive le chrono du jeu.
+- Le site respecte `prefers-reduced-motion` : les animations sont coupées si le système le demande.
 - Responsive : ordinateur, tablette et smartphone.
 - Aucun chronomètre n'empêche la visite.
 
@@ -64,12 +110,16 @@ js/accueil.js, chronologie.js, salles.js, galerie.js, visite.js, quiz.js, mur.js
 | Distinguer réalité et fiction | Mentions « ✓ Réel » / « ◇ Projection fictive » partout (symbole + bordure, jamais la couleur seule) |
 
 ## Bibliothèques externes
-Aucune. Seules les polices **Archivo**, **IBM Plex Sans** et **IBM Plex Mono** viennent de Google Fonts ; hors ligne, le site utilise les polices du système.
+Aucune. Les polices **Inter Tight**, **Inter** et **IBM Plex Mono** sont hébergées dans le dépôt (`assets/fonts/`).
 
 ## Données des visiteurs
 Rien n'est envoyé sur Internet. La progression, le meilleur score du quiz et les idées du mur restent dans le `localStorage` du navigateur. Le lien « Effacer ma progression », en bas de chaque page, remet les fragments à zéro.
 
-## Cyber Escape Challenge (défi AMAN Technologies × SupNum)
+## Cyber Escape Challenge
+
+Salle spéciale en 3 énigmes (Web Security, Cryptography, Digital Forensics) : https://vxmp44.github.io/Nuit_info_museum/cyber-escape/. Documentation et solutions : [CYBER_ESCAPE.md](CYBER_ESCAPE.md).
+
+L'ancienne mission « Serveur d'archives » reste jouable (lien « Mission bonus » dans le pied de page) :
 
 Mini-jeu d'évasion intégré au musée : `escape.html`, `css/escape.css`, `js/escape.js`.
 Documentation et solutions détaillées des énigmes : [CYBER-ESCAPE.md](CYBER-ESCAPE.md).
