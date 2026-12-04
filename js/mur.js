@@ -30,7 +30,7 @@
     return "";
   }
 
-  catInput.innerHTML = ROOMS.map((r) => `<option value="${r.id}">${r.short}</option>`).join("");
+  catInput.innerHTML = ROOMS.map((r) => `<option value="${r.id}">${M.room(r.id).name}</option>`).join("");
 
   const mine = () => M.load(KEY, []);
 

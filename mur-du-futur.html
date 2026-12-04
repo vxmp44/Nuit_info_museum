@@ -1,148 +1,107 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Le Mur du futur · MUSEUM 2046</title>
-  <meta name="description" content="Proposez l'invention que vous aimeriez voir exister en 2046.">
-  <meta name="theme-color" content="#f7f4ec">
-  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="MUSEUM 2046 · Le musée des réussites de l'humanité">
-  <meta property="og:description" content="Revenus de 2046 avec des notes incomplètes, nous exposons les objets dont nous nous souvenons le mieux. Nuit de l'Info 2026.">
-  <meta property="og:type" content="website">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/animations.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/carnet-fonts.css">
-  <link rel="stylesheet" href="css/carnet.css">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem("m2046-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
-  <link rel="stylesheet" href="css/theme.css">
+  <title>Mur du futur · MUSÉE 2046</title>
+  <meta name="description" content="Proposez votre invention pour 2046 : elle s'affiche sur le mur, dans votre navigateur.">
+  <meta property="og:title" content="Mur du futur · MUSÉE 2046">
+  <meta property="og:description" content="Proposez votre invention pour 2046 : elle s'affiche sur le mur, dans votre navigateur.">
+  <meta name="theme-color" content="#F6F2EA">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts-2046.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
-<body>
-  <noscript><p class="noscript">Ce musée utilise JavaScript pour ses salles, sa chronologie et son quiz. Activez-le pour profiter de la visite.</p></noscript>
+<body class="inner">
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="logo" href="index.html" aria-label="MUSEUM 2046, retour à l'accueil"><span class="logo-mark" aria-hidden="true"></span>MUSEUM <span>2046</span></a>
-      <nav class="main-nav" id="menu" aria-label="Navigation principale">
+
+  <header class="site-header is-solid" data-header>
+    <div class="bar">
+      <a class="wordmark" href="index.html" aria-label="MUSÉE 2046, accueil">MUSÉE <span>2046</span></a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
         <ul>
           <li><a href="index.html">Accueil</a></li>
           <li><a href="salles.html">Salles</a></li>
+          <li><a href="galerie.html">Collections</a></li>
           <li><a href="chronologie.html">Chronologie</a></li>
-          <li><a href="galerie.html">Galerie</a></li>
-          <li class="has-sub">
-            <button class="sub-toggle is-current" type="button" aria-expanded="false" aria-controls="sub-explorer">Explorer <span aria-hidden="true">▾</span></button>
-            <ul class="sub-menu" id="sub-explorer">
-              <li><a href="visite.html"><strong>Visite guidée</strong><span>Suivez LUMEN dans le musée</span></a></li>
-              <li><a href="quiz.html"><strong>Quiz 2046</strong><span>Êtes-vous prêt pour 2046 ?</span></a></li>
-              <li><a href="mur-du-futur.html" aria-current="page"><strong>Mur du futur</strong><span>Proposez votre invention</span></a></li>
-              <li><a href="escape.html"><strong>Cyber Escape</strong><span>Sauvez le serveur du musée</span></a></li>
-            </ul>
-          </li>
-          <li class="nav-simple"><button class="simple-toggle btn btn-ghost btn-small" type="button" aria-pressed="false">Mode accessibilité</button></li>
-          <li class="nav-theme"><button class="theme-toggle btn btn-ghost btn-small" type="button" aria-pressed="false">Thème sombre</button></li>
+          <li><a href="visite.html">Visite guidée</a></li>
+          <li><a href="apropos.html">À propos</a></li>
         </ul>
+        <a class="btn btn-small nav-cta" href="salles.html">Entrer dans le musée</a>
       </nav>
-      <a class="memory" href="salles.html#fragments">
-        <span class="memory-label">Carnet</span>
-        <span class="memory-marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="memory-count">0/6</span>
-      </a>
-      <button class="nav-toggle btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-lines" aria-hidden="true"></span><span class="menu-txt">Menu</span></button>
     </div>
   </header>
+
   <main id="contenu">
-    <section class="page-hero">
-      <div class="wrap">
-        <p class="eyebrow">Mur du futur</p>
-        <h1>Il nous manque des objets de 2046</h1>
-        <p>On n'a pas tout vu là-bas. Si vous avez une idée d'invention, écrivez-la : on l'affiche ici, sur votre navigateur.</p>
-      </div>
+    <section class="page-head wrap">
+      <p class="label">Mur du futur</p>
+      <h1>Il nous manque des objets</h1>
+      <p class="lead">Nous n'avons pas tout vu en 2046. Proposez une invention : elle s'affiche ici, sur votre navigateur.</p>
     </section>
-    <section class="wrap wall-layout" aria-label="Mur du futur">
-      <form class="wall-form glass" id="idea-form" novalidate>
-        <h2 style="font-size:1.4rem;margin:0">Votre objet de 2046</h2>
-        <div>
-          <label for="idea-name">Prénom ou pseudonyme <span class="muted">(facultatif)</span></label>
+    <section class="wrap wall" aria-label="Mur du futur">
+      <form class="wall-form" id="idea-form" novalidate>
+        <h2>Votre objet de 2046</h2>
+        <div class="field">
+          <label for="idea-name">Prénom ou pseudonyme <span>(facultatif)</span></label>
           <input type="text" id="idea-name" maxlength="30" autocomplete="off" aria-describedby="name-hint">
-          <p class="field-hint" id="name-hint">Pas de nom de famille : un pseudonyme suffit.</p>
+          <p class="hint" id="name-hint">Pas de nom de famille : un pseudonyme suffit.</p>
         </div>
-        <div>
+        <div class="field">
           <label for="idea-text">Votre invention</label>
           <textarea id="idea-text" maxlength="280" required aria-describedby="idea-count idea-error" placeholder="Ex. : un vélo qui recharge les téléphones en pédalant"></textarea>
-          <p class="field-hint" id="idea-count">0 / 280</p>
+          <p class="hint" id="idea-count">0 / 280</p>
           <p class="field-error" id="idea-error" role="alert"></p>
         </div>
-        <div>
+        <div class="field">
           <label for="idea-cat">Salle</label>
           <select id="idea-cat"></select>
         </div>
-        <button class="btn btn-primary" type="submit">Publier mon idée</button>
-        <p class="field-hint" style="margin:0">Les idées restent sur ce navigateur : rien n'est envoyé sur Internet. Les messages injurieux, les liens et les coordonnées sont refusés.</p>
+        <button class="btn" type="submit">Publier mon idée</button>
+        <p class="hint">Rien n'est envoyé sur Internet. Les messages injurieux, les liens et les coordonnées sont refusés.</p>
       </form>
-      <div>
-        <p class="result-count" id="ideas-total" aria-live="polite"></p>
+      <div class="wall-list">
+        <p class="label" id="ideas-total" aria-live="polite"></p>
         <div class="ideas" id="ideas"></div>
       </div>
     </section>
   </main>
+
   <footer class="site-footer">
     <div class="wrap">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span>MUSEUM <span>2046</span></a>
-          <p class="footer-quote">On n'a pas tout retenu de 2046. On expose ce dont on est sûrs, et on dit clairement ce qui est imaginé.</p>
-          <p class="muted">Une exposition montée par une équipe d'étudiants en BUT Informatique.</p>
-        </div>
-        <button class="btn btn-ghost btn-small to-top" type="button" data-top>↑ Retour en haut</button>
+      <div class="foot-top">
+        <a class="wordmark" href="index.html" aria-label="MUSÉE 2046, accueil">MUSÉE <span>2046</span></a>
+        <p class="foot-pitch">Les réussites de l'Humanité, de 2006 à 2046. Les faits datés jusqu'en 2026 sont vérifiés et sourcés ; au-delà, ce sont nos souvenirs du futur, signalés comme projections.</p>
       </div>
-      <div class="footer-grid">
-        <nav aria-label="Les salles">
-          <h2>Les salles</h2>
-          <ul>
-            <li><a href="salles.html#tech">01 · Technologie</a></li>
-            <li><a href="salles.html#sante">02 · Santé</a></li>
-            <li><a href="salles.html#planete">03 · Climat</a></li>
-            <li><a href="salles.html#espace">04 · Espace</a></li>
-            <li><a href="salles.html#societe">05 · Société</a></li>
-            <li><a href="salles.html#insolite">06 · Concours Lépine</a></li>
-          </ul>
-        </nav>
-        <nav aria-label="Le musée">
-          <h2>Le musée</h2>
-          <ul>
-            <li><a href="chronologie.html">Voyage temporel</a></li>
-            <li><a href="galerie.html">Objets exposés</a></li>
-            <li><a href="salles.html#fragments">Exposition secrète</a></li>
-          </ul>
+      <div class="foot-cols">
+        <nav aria-label="Visiter">
+          <h2 class="label">Visiter</h2>
+          <ul><li><a href="salles.html">Salles</a></li><li><a href="galerie.html">Collections</a></li><li><a href="chronologie.html">Chronologie</a></li><li><a href="visite.html">Visite guidée</a></li></ul>
         </nav>
         <nav aria-label="Participer">
-          <h2>Participer</h2>
-          <ul>
-            <li><a href="visite.html">Visite guidée</a></li>
-            <li><a href="quiz.html">Quiz 2046</a></li>
-            <li><a href="mur-du-futur.html">Mur du futur</a></li>
-            <li><a href="escape.html">Cyber Escape</a></li>
-          </ul>
+          <h2 class="label">Participer</h2>
+          <ul><li><a href="quiz.html">Quiz 2046</a></li><li><a href="mur-du-futur.html">Mur du futur</a></li><li><a href="escape.html">Cyber Escape</a></li></ul>
         </nav>
         <div>
-          <h2>Le projet</h2>
-          <p class="muted">Réalisé en une nuit pour la <strong>Nuit de l'Info 2026</strong>, 20e édition. Faits et dates vérifiés jusqu'en 2026 ; au-delà, tout est projection.</p>
+          <h2 class="label">Accessibilité</h2>
+          <p>Navigation au clavier, contrastes élevés, textes alternatifs, animations réduites si votre système le demande.</p>
+        </div>
+        <div>
+          <h2 class="label">Cyber Escape</h2>
+          <p><a href="escape.html" id="alert-title">Le serveur d'archives du musée est verrouillé. Aidez-nous à le reprendre.</a></p>
         </div>
       </div>
-      <div class="footer-note">
-        <p><strong>Les inventions datées après 2026 sont des projections fictives</strong>, signalées par le badge « ◇ Projection fictive ».</p>
-        <p>Aucune donnée n'est envoyée : votre progression reste dans ce navigateur. <button class="link-btn" type="button" data-reset>Effacer ma progression</button></p>
-        <p><a href="mentions-legales.html">Mentions légales</a></p>
+      <div class="foot-bottom">
+        <p>Conçu durant la <a href="https://www.nuitdelinfo.com/">Nuit de l'Info 2026</a> · 20<sup>e</sup> édition</p>
+        <p>Photos : Wikimedia Commons (crédits sur chaque fiche) et illustrations de l'équipe · <a href="mentions-legales.html">Mentions légales</a></p>
       </div>
     </div>
   </footer>
+
   <script src="js/data.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/mur.js"></script>
-  <script src="js/carnet.js" defer></script>
+  <script src="js/fiches.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/mur.js" defer></script>
 </body>
 </html>

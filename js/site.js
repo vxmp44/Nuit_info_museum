@@ -1,6 +1,24 @@
 /* MUSÉE 2046 · page d'accueil
    Ouverture 2026 → 2046, curseur de la frise, en-tête qui change de fond, menu mobile,
    apparition des sections au défilement. Aucune dépendance. */
+window.M = window.M || {
+  load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  escape: (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+  reducedMotion: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  room(id) {
+    const r = typeof ROOMS !== "undefined" ? ROOMS.find((x) => x.id === id) : null;
+    const c = typeof CATS !== "undefined" ? CATS[id] : null;
+    return r && c ? { ...r, name: c.name, short: c.short } : r;
+  },
+  toast(text) {
+    let t = document.querySelector(".toast");
+    if (!t) { t = document.createElement("p"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+    t.textContent = text; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+};
+
 (() => {
   "use strict";
   const root = document.documentElement;
@@ -84,6 +102,12 @@
     }), { rootMargin: "0px 0px -8% 0px", threshold: .08 });
     items.forEach((el) => io.observe(el));
   }
+
+  /* ---------- effacer ce que le site garde dans ce navigateur ---------- */
+  document.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => {
+    try { Object.keys(localStorage).filter((k) => /^m(2046|46)-/.test(k)).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); } catch { /* */ }
+    b.textContent = "C'est effacé.";
+  }));
 
   /* ---------- Cyber Escape : l'état de la mission ---------- */
   try {
