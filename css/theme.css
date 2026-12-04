@@ -1,0 +1,189 @@
+/* MUSEUM 2046 · thèmes clair et sombre
+   Clair : le carnet de voyage (papier, encre bleue). C'est la version par défaut.
+   Sombre : le même carnet, la nuit (papier ardoise, encre bleu clair).
+   Le Cyber Escape suit le thème choisi : une salle des machines éclairée en clair,
+   plongée dans la nuit en sombre. Les vrais écrans (terminal, LCD) restent sombres dans les deux cas.
+   Chargée en dernier sur toutes les pages. */
+
+/* =========================================================
+   Bouton de thème
+   ========================================================= */
+.theme-toggle { white-space: nowrap; }
+.nav-theme { display: flex; align-items: center; }
+
+/* =========================================================
+   Site en thème sombre
+   ========================================================= */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15181d;
+  --panel: #1c2027;
+  --panel-2: #252a32;
+  --ink: #e8e4da;
+  --dim: #aaa597;
+  --amber: #8fb4f5;          /* encre bleu clair */
+  --amber-soft: #8fb4f5;
+  --ok: #8fd19e;
+  --bad: #ff9a8a;
+  --rule: rgba(232, 228, 218, .14);
+  --rule-strong: rgba(232, 228, 218, .34);
+  --postit: #e9d77a;
+  --tape: rgba(150, 138, 105, .5);
+}
+html[data-theme="dark"] body { background-color: var(--bg); color: var(--ink); }
+html[data-theme="dark"] .logo-mark { background-image: url("../assets/logo-dark.svg"); }
+html[data-theme="dark"] .btn-primary { color: #15181d; }
+html[data-theme="dark"] .btn-primary:hover { background: #b5cdf8; border-color: #b5cdf8; color: #15181d; }
+html[data-theme="dark"] .btn-ghost[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+html[data-theme="dark"] ::selection { background: var(--amber); color: var(--bg); }
+html[data-theme="dark"] .badge-fiction { color: #23262c; }
+html[data-theme="dark"] .orb-credit { background: rgba(28, 32, 39, .92) !important; }
+html[data-theme="dark"] .sub-menu { box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
+html[data-theme="dark"] dialog.fiche, html[data-theme="dark"] dialog.intro { box-shadow: 0 16px 48px rgba(0, 0, 0, .55); }
+html[data-theme="dark"] dialog::backdrop { background: rgba(5, 7, 10, .65); }
+html[data-theme="dark"] .room-card:hover, html[data-theme="dark"] .room-card:focus-visible, html[data-theme="dark"] .exhibit:hover,
+html[data-theme="dark"] .card:hover, html[data-theme="dark"] .next-list li:hover, html[data-theme="dark"] .alert-card:hover { box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .7); }
+html[data-theme="dark"] img { filter: brightness(.94); }
+html[data-theme="dark"] body.simple { --dim: #d4cfc3; --rule: rgba(232, 228, 218, .32); --rule-strong: rgba(232, 228, 218, .6); }
+
+/* Le jeu en sombre : la console prolonge la page au lieu de trancher dessus */
+html[data-theme="dark"] .escape { box-shadow: inset 0 0 0 1px rgba(232, 228, 218, .08); }
+
+/* =========================================================
+   Cyber Escape en thème clair : la salle des machines, lumière allumée
+   ========================================================= */
+html[data-theme="light"] .escape {
+  /* surfaces */
+  --night: #ebe6da; --steel: #fffdf8; --slate: #ebe6da; --carbon: #fffdf8; --carbon-2: #f3efe5;
+  --bg: #ebe6da; --panel: #fffdf8; --panel-2: #f3efe5;
+  /* texte */
+  --paper: #23262c; --paper-t: #23262c; --ink: #23262c; --dim: #5c5850;
+  /* signaux : l'alarme et l'ambre, foncés pour rester lisibles sur papier */
+  --alarm: #c2362f; --lamp: #e08a12; --lamp-soft: #8a5300;
+  --amber: #e08a12; --amber-soft: #8a5300; --ok: #8a5300; --bad: #b3261e;
+  --rule: rgba(35, 38, 44, .14); --rule-strong: rgba(35, 38, 44, .34);
+  /* salle */
+  --r-wall: #dfe3e6; --r-floor1: #cdd3d8; --r-floor2: #b9c1c8; --r-grid: #b4bdc5; --r-rail: #c4ccd3;
+  --r-desk: #94a1ad; --r-machine: #66778a; --r-screen: #26303b; --r-key: #8794a1; --r-line: #4f5f6f;
+  background-color: var(--night);
+  color: var(--ink);
+  box-shadow: 0 24px 48px -32px rgba(35, 38, 44, .35), inset 0 0 0 1px var(--rule);
+}
+.escape {
+  --r-wall: #111b25; --r-floor1: #16222e; --r-floor2: #0c131a; --r-grid: #1e2c3a; --r-rail: #1d2a36;
+  --r-desk: #2b3b4b; --r-machine: #1a2632; --r-screen: #0d151d; --r-key: #34485b; --r-line: #5a7084;
+}
+.f-wall { fill: var(--r-wall); } .f-rail { fill: var(--r-rail); } .f-desk { fill: var(--r-desk); } .s-desk { stroke: var(--r-desk); }
+.f-machine { fill: var(--r-machine); } .f-screen { fill: var(--r-screen); } .f-key { fill: var(--r-key); }
+.s-line { stroke: var(--r-line); } .s-grid { stroke: var(--r-grid); }
+.sc-floor1 { stop-color: var(--r-floor1); } .sc-floor2 { stop-color: var(--r-floor2); }
+
+html[data-theme="light"] .esc-scene { background: var(--r-wall); border-color: var(--rule); }
+html[data-theme="light"] .scn-frame { stroke: var(--r-desk); }
+html[data-theme="light"] .scn-station.is-current .scn-frame { stroke: #23262c; }
+html[data-theme="light"] .scn-led { fill: #8794a1; }
+html[data-theme="light"] .scn-station.is-current .scn-led { fill: #fffdf8; }
+html[data-theme="light"] .scn-screen { fill: #8a9aab; }
+html[data-theme="light"] .scn-station.is-done .scn-screen { fill: #ffd58a; }
+html[data-theme="light"] .scn-wheel * { stroke: #26303b; }
+html[data-theme="light"] .scn-station.is-done .scn-wheel * { stroke: #ffd58a; }
+html[data-theme="light"] .scn-logs rect, html[data-theme="light"] .scn-ports circle { fill: #3d4a57; }
+html[data-theme="light"] .scn-station.is-done .scn-logs rect { fill: #ffd58a; }
+html[data-theme="light"] .scn-station.is-done .scn-ports circle { fill: var(--lamp); }
+html[data-theme="light"] .scn-station > g { opacity: .55; }
+html[data-theme="light"] .scn-station.is-current > g, html[data-theme="light"] .scn-station.is-done > g { opacity: 1; }
+html[data-theme="light"] .scn-core-frame { fill: #3d4a57; }
+html[data-theme="light"] .esc-scene.is-won .scn-core-label { fill: #ffd58a; }
+
+/* intro posée sur la salle */
+html[data-theme="light"] .esc-scene:not(.is-started) .esc-intro { background: rgba(255, 253, 248, .95); box-shadow: 0 30px 60px -24px rgba(35, 38, 44, .45); }
+html[data-theme="light"] .esc-pirate { background: #f3efe5; border-color: var(--rule); color: var(--ink); }
+
+/* barre, boutons, champs */
+html[data-theme="light"] .esc-bar { background: var(--panel); border-color: var(--rule); }
+html[data-theme="light"] .esc-btn-ghost { color: var(--ink); border-color: var(--rule-strong); }
+html[data-theme="light"] .esc-btn-ghost:hover { background: #f3efe5; border-color: var(--ink); }
+html[data-theme="light"] .escape input, html[data-theme="light"] .escape select, html[data-theme="light"] .escape textarea { background: #fff; color: var(--ink); border-color: var(--rule-strong); }
+html[data-theme="light"] .escape input::placeholder { color: #75706a; }
+html[data-theme="light"] .escape code { background: rgba(224, 138, 18, .14); }
+html[data-theme="light"] .esc-seal { border-color: #75706a; }
+html[data-theme="light"] .esc-cipher, html[data-theme="light"] .esc-out-block { background: #f3efe5; color: var(--ink); }
+html[data-theme="light"] .esc-tape { background: #fffdf8 !important; border: 1px solid var(--rule); }
+html[data-theme="light"] .esc-hints-out p { border-color: #b98a1e; background: rgba(224, 138, 18, .08); }
+
+/* boutons des postes */
+html[data-theme="light"] .esc-stations { background: var(--rule); }
+html[data-theme="light"] .esc-station { background: var(--panel); color: var(--ink); }
+html[data-theme="light"] .esc-station:hover, html[data-theme="light"] .esc-station[aria-current="step"] { background: #f3efe5; }
+html[data-theme="light"] .esc-station[aria-current="step"] { border-top-color: var(--ink); }
+html[data-theme="light"] .esc-station-state { border-color: var(--rule-strong); }
+html[data-theme="light"] .esc-station.is-locked { color: var(--dim); }
+
+/* poste 1 : boîtier gris clair, l'écran LCD reste un écran */
+html[data-theme="light"] .esc-device { background: #dde2e6; border-color: #b4bdc5; box-shadow: inset 0 1px 0 #fff, 0 18px 30px -22px rgba(35, 38, 44, .45); }
+html[data-theme="light"] .esc-device-top { color: #3d4a57; border-bottom-color: #b4bdc5; }
+html[data-theme="light"] .esc-device input[type="text"], html[data-theme="light"] .esc-device input[type="password"] { background: #fff !important; border-color: #94a1ad !important; }
+html[data-theme="light"] .esc-ticket { background: #fffdf8; border: 1px solid #b4bdc5; }
+
+/* poste 2 : roue en carton gris */
+html[data-theme="light"] .esc-wheel { background: #dde2e6; border-color: #94a1ad; }
+html[data-theme="light"] .esc-wheel-inner { background: #f3f4f5; border-color: #94a1ad; }
+html[data-theme="light"] .esc-wheel-hub { background: #fffdf8; border-color: #94a1ad; }
+html[data-theme="light"] .esc-caesar-map span, html[data-theme="light"] .esc-pipe span { border-color: var(--rule-strong); }
+
+/* poste 3 : visionneuse claire */
+html[data-theme="light"] .esc-window-bar { background: #e4e7ea; border-bottom-color: var(--rule); color: #3d4a57; }
+html[data-theme="light"] .esc-window-bar span { background: #b4bdc5; }
+html[data-theme="light"] .esc-loghead, html[data-theme="light"] .esc-logdetail { background: #f3efe5; border-color: var(--rule); }
+html[data-theme="light"] .escape .esc-logs { background: #fff; }
+html[data-theme="light"] .escape .esc-logs li { border-bottom-color: rgba(35, 38, 44, .07); }
+html[data-theme="light"] .esc-logrow { color: var(--ink); }
+html[data-theme="light"] .esc-logrow:hover { background: #f6f2e8; }
+html[data-theme="light"] .esc-logrow[aria-pressed="true"] { background: #f1e6cf; }
+html[data-theme="light"] .esc-logs .ip { color: #3d4a57; }
+html[data-theme="light"] .lvl-info .esc-logrow .l { background: #e4e7ea; color: #3d4a57; }
+html[data-theme="light"] .lvl-warn .esc-logrow .l { background: rgba(224, 138, 18, .18); color: #7a4a00; }
+html[data-theme="light"] .lvl-error .esc-logrow .l { background: rgba(194, 54, 47, .14); color: #a3262c; }
+
+/* poste 4 : la carte des ports est claire, le terminal reste un écran noir */
+html[data-theme="light"] .esc-netmap li { background: #fff; border-color: #b4bdc5; }
+html[data-theme="light"] .esc-netmap li b { color: var(--ink); }
+html[data-theme="light"] .esc-netmap li.is-verrouille { color: #a3262c; }
+html[data-theme="light"] .esc-netmap li.is-ouvert, html[data-theme="light"] .esc-netmap li.is-restaure { color: #7a4a00; }
+
+/* les écrans gardent leurs couleurs de nuit */
+html[data-theme="light"] .esc-term, html[data-theme="light"] .esc-lcd {
+  --paper: #e8e4da; --paper-t: #e8e4da; --ink: #e8e4da; --dim: #a9a497;
+  --lamp: #f2a33a; --lamp-soft: #ffd58a; --amber: #f2a33a; --amber-soft: #ffd58a; --ok: #ffd58a; --bad: #ff8f7a;
+  --rule: rgba(232, 228, 218, .13); --rule-strong: rgba(232, 228, 218, .3);
+  color: #e8e4da;
+}
+html[data-theme="light"] .esc-term .esc-window-bar { background: #1b2733; color: #a9a497; border-bottom-color: #1d2a36; }
+html[data-theme="light"] .esc-term .esc-window-bar span { background: #3d4f61; }
+html[data-theme="light"] .esc-term input { background: transparent; color: #e8e4da; border-color: transparent; }
+html[data-theme="light"] .esc-term .esc-term-line label { color: #f2a33a; }
+
+/* victoire */
+html[data-theme="light"] .esc-win-stats { background: var(--rule); border-color: var(--rule); }
+html[data-theme="light"] .esc-win-stats div { background: #fff; }
+html[data-theme="light"] .escape .esc-flags li { background: #f3efe5; color: #7a4a00; }
+html[data-theme="light"] .esc-win-notions li::before { color: #23262c; }
+
+/* mode accessibilité en clair : contraste renforcé, pas de noir imposé */
+html[data-theme="light"] body.esc-a11y .escape, html[data-theme="light"] body.simple .escape {
+  --dim: #3d3a35; --rule: rgba(35, 38, 44, .35); --rule-strong: rgba(35, 38, 44, .6);
+  --paper: #1a1c20; --paper-t: #1a1c20; --ink: #1a1c20;
+}
+html[data-theme="light"] body.esc-a11y .esc-station { color: var(--ink); }
+html[data-theme="light"] body.esc-a11y .esc-station-cat, html[data-theme="light"] body.esc-a11y .esc-seal-txt { color: var(--dim); }
+
+/* retouches après capture */
+html[data-theme="light"] .esc-timer strong, html[data-theme="light"] .esc-intro-clock { color: var(--lamp-soft); }
+html[data-theme="light"] .esc-intro-clock { color: var(--alarm); }
+html[data-theme="light"] .scn-station.is-done .scn-wheel * { stroke: #c47700; }
+html[data-theme="light"] .scn-glow { fill-opacity: .55; }
+html[data-theme="light"] .scn-alarm { fill-opacity: .6; }
+html[data-theme="light"] .esc-station.is-done .esc-station-state,
+html[data-theme="light"] .esc-seal { color: #23262c; }
+html[data-theme="light"] .esc-station.is-done .esc-station-state { background: #f2a33a; border-color: #f2a33a; }
+html[data-theme="light"] .esc-progress li.done .esc-seal { color: #23262c; background: #f2a33a; border-color: #f2a33a; }

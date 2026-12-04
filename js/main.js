@@ -257,6 +257,19 @@ document.addEventListener("DOMContentLoaded", () => {
     document.dispatchEvent(new CustomEvent("simple-change"));
   });
 
+  // Thème clair / sombre (choisi au premier chargement selon le système, puis mémorisé)
+  const themeBtn = document.querySelector(".theme-toggle");
+  const applyTheme = (t) => {
+    document.documentElement.dataset.theme = t;
+    if (themeBtn) themeBtn.setAttribute("aria-pressed", t === "dark");
+  };
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  if (themeBtn) themeBtn.addEventListener("click", () => {
+    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(t);
+    try { localStorage.setItem("m2046-theme", t); } catch { /* stockage indisponible : le thème vaut pour cette page */ }
+  });
+
   // Sous-menu « Explorer » (clic, Échap, clic à l'extérieur)
   document.querySelectorAll(".sub-toggle").forEach((btn) => {
     const menu = document.getElementById(btn.getAttribute("aria-controls"));

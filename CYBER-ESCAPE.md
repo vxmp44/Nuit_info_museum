@@ -7,7 +7,7 @@ Défi **AMAN Technologies × SupNum** · Nuit de l'Info 2026 · intégré au sit
 ![La salle des machines d'ARCHIVES-CORE, une fois la mission réussie](assets/escape/07a-salle-rallumee.png)
 
 - Page du jeu : `escape.html`, accessible depuis le menu **Explorer → Cyber Escape**, depuis l'alerte de la page d'accueil et depuis le pied de page.
-- Technologies : HTML, CSS et JavaScript natifs, sans framework ni serveur. Fichiers : `escape.html`, `css/escape.css`, `css/escape-carnet.css`, `css/escape-game.css`, `js/escape.js`. Aucune bibliothèque externe, aucun fichier son : les bips sont synthétisés par le navigateur.
+- Technologies : HTML, CSS et JavaScript natifs, sans framework ni serveur. Fichiers : `escape.html`, `css/escape.css`, `css/escape-carnet.css`, `css/escape-game.css`, `css/theme.css`, `js/escape.js`. Aucune bibliothèque externe, aucun fichier son : les bips sont synthétisés par le navigateur.
 
 ## 1. Le scénario et son lien avec le musée
 
@@ -40,6 +40,10 @@ Le jeu reprend des éléments du site : les vitrines et les salles du musée app
 - un bouton « Retourner au musée ».
 
 ![Bilan de fin de mission](assets/escape/07b-bilan.png)
+
+**Thème clair et thème sombre.** Le bouton « Thème sombre » de l'en-tête vaut pour tout le musée, et le jeu suit ce choix. Le thème clair montre une salle des machines éclairée, sur le papier du carnet. Le thème sombre plonge la salle et tout le site dans la nuit. Le terminal et l'écran du boîtier restent sombres dans les deux thèmes, comme de vrais écrans. Au premier passage, le thème suit le réglage du système, puis il est mémorisé (clé `m2046-theme`). L'audit axe donne 0 erreur dans les deux thèmes.
+
+![La salle rallumée, thème clair](assets/escape/09-theme-clair.png)
 
 Sur téléphone, la scène est masquée et les postes s'affichent en une seule colonne.
 
