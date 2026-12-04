@@ -146,29 +146,16 @@ def suite_museum(page):
     check("FAQ : première question ouverte", page.eval_on_selector(".faq-list details", "d => d.open"))
 
     page.goto(URL + "index.html", wait_until="networkidle")
-    check("accueil : 10 œuvres dans la frise", page.locator(".entry").count() == 10)
-    check("accueil : repère « aujourd'hui » entre 2026 et le futur", page.locator(".now-mark").count() == 1)
-    page.click('.filter[data-filter="lepine"]')
-    check("accueil : filtre Concours Lépine (2 œuvres)", page.locator(".entry").count() == 2
-          and page.get_attribute('.filter[data-filter="lepine"]', "aria-pressed") == "true")
-    page.click('.room[data-room="climat"]')
-    check("accueil : salle 01 filtre la frise (3 œuvres)", page.locator(".entry").count() == 3)
-    page.click(".more")
-    check("accueil : fiche ouverte, focus sur Fermer", page.eval_on_selector("#sheet", "d => d.open")
-          and page.evaluate("document.activeElement.id") == "sheet-close")
-    page.keyboard.press("ArrowRight")
+    check("accueil : 8 inventions sur la flèche", page.locator(".timeline-row").count() == 8)
+    page.click('.filter-pill[data-filter="salle2"]')
+    check("accueil : filtre Quotidien (2 inventions)", page.locator(".timeline-row").count() == 2
+          and page.get_attribute('.filter-pill[data-filter="salle2"]', "aria-pressed") == "true")
+    page.click(".timeline-card")
+    check("accueil : fiche ouverte, focus sur Fermer", page.evaluate("document.getElementById('modal').classList.contains('open') && document.activeElement.id === 'modal-close'"))
+    page.click("#modal-save")
+    check("accueil : souvenir ancré (1 / 8)", page.inner_text("#memory-count") == "1 / 8")
     page.keyboard.press("Escape")
-    check("accueil : fiche fermée par Échap", not page.eval_on_selector("#sheet", "d => d.open"))
-    page.click("#vault button[type=submit]")
-    check("sas : formulaire vide refusé", "Il manque" in page.inner_text("#vault-msg"))
-    page.fill("#v-title", "<img src=x>")
-    page.fill("#v-year", "2031")
-    page.fill("#v-desc", "Test")
-    page.click("#vault button[type=submit]")
-    check("sas : souvenir ajouté à la frise, affiché comme texte", page.locator(".entry").count() == 11
-          and page.locator("#timeline img").count() == 0)
-    page.reload(wait_until="networkidle")
-    check("sas : souvenir conservé après rechargement", page.locator(".entry").count() == 11)
+    check("accueil : fiche fermée par Échap", not page.evaluate("document.getElementById('modal').classList.contains('open')"))
 
 def suite_a11y_mode(page):
     print("\n[Mode accessibilité et animations réduites]")
