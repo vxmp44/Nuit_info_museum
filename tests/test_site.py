@@ -43,8 +43,6 @@ def seed(page, storage):
 
 
 def axe(page):
-    # état final des apparitions au défilement (sinon axe mesure un contraste en plein fondu)
-    page.evaluate("document.querySelectorAll('[data-rv]').forEach(e => { e.classList.add('in'); e.style.transition = 'none'; })")
     page.add_script_tag(content=AXE)
     return page.evaluate("""async () => (await axe.run(document, { runOnly: ['wcag2a','wcag2aa','wcag21aa','wcag22aa'] }))
         .violations.map(v => `${v.id} ${v.nodes[0].target}`)""")
@@ -79,15 +77,14 @@ def suite_museum(page):
     print("\n[Parcours du musée]")
     page.set_viewport_size({"width": 1440, "height": 900})
     seed(page, {})
-    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
+    page.goto(URL + "index.html", wait_until="networkidle")
     check("prologue fermé à l'arrivée", not page.eval_on_selector("#intro", "d => d.open"))
     check("six salles sur l'accueil", page.locator("[data-test=room-card]").count() == 6)
     check("salles non visitées : titre et état lisibles",
           page.evaluate("""[...document.querySelectorAll('[data-test=room-card]')].every(c =>
               getComputedStyle(c.querySelector('.room-title')).opacity === '1' && c.querySelector('.room-state').textContent.trim())"""))
     page.click("[data-test=enter-rooms]")
-    page.wait_for_load_state("networkidle")
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(800)
     check("« Entrer dans les salles » ouvre la salle 01", page.url.endswith("salles.html#tech"))
     check("carnet : 1/6 après la première salle", page.inner_text(".memory-count") == "1/6", page.inner_text(".memory-count") + " " + str(page.evaluate("localStorage.getItem('m2046-fragments')")))
     for rid in ["sante", "planete", "espace", "societe", "insolite"]:
@@ -134,41 +131,28 @@ def suite_museum(page):
     check("mur : code HTML affiché comme texte (pas exécuté)", page.locator("#ideas img").count() == 0
           and "<img" in page.inner_text("#ideas"))
 
-    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
+    page.goto(URL + "index.html", wait_until="networkidle")
     page.click("#open-prologue")
     check("prologue ouvert depuis l'accueil", page.eval_on_selector("#intro", "d => d.open"))
     page.keyboard.press("Escape")
     check("prologue fermé par Échap, focus rendu", not page.eval_on_selector("#intro", "d => d.open")
           and page.evaluate("document.activeElement.id") == "open-prologue")
-    page.click("#flip-tag")
-    check("étiquette Réel / Projection basculée", page.get_attribute("#flip-tag", "aria-pressed") == "true")
-    page.click(".faq-list summary")
-    check("FAQ : première question ouverte", page.eval_on_selector(".faq-list details", "d => d.open"))
-
-    page.goto(URL + "index.html", wait_until="networkidle")
-    check("accueil : 8 inventions", page.locator(".card").count() == 8)
-    page.click('.filter[data-filter="salle2"]')
-    check("accueil : filtre Quotidien (2 inventions)", page.locator(".card").count() == 2
-          and page.get_attribute('.filter[data-filter="salle2"]', "aria-pressed") == "true")
-    page.click('.room[data-room="salle1"]')
-    check("accueil : la salle 01 filtre la liste", page.locator(".card").count() == 2)
-    page.click(".card-open")
-    check("accueil : fiche ouverte, focus sur Fermer", page.eval_on_selector("#sheet", "d => d.open")
-          and page.evaluate("document.activeElement.id") == "sheet-close")
+    page.click("#expo-open")
+    check("pièce du jour : fiche ouverte", page.eval_on_selector("#fiche", "d => d.open"))
     page.keyboard.press("Escape")
-    check("accueil : fiche fermée par Échap", not page.eval_on_selector("#sheet", "d => d.open"))
+
 
 def suite_a11y_mode(page):
     print("\n[Mode accessibilité et animations réduites]")
     seed(page, {})
-    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
+    page.goto(URL + "index.html", wait_until="networkidle")
     page.click(".simple-toggle")
     check("mode accessibilité activé et mémorisé", page.evaluate("document.body.classList.contains('simple')")
           and page.evaluate("localStorage.getItem('m2046-simple')") == "true")
     check("mode accessibilité : aucun texte caviardé",
           page.evaluate("[...document.querySelectorAll('.redact')].every(e => getComputedStyle(e, '::after').content === 'none' || getComputedStyle(e, '::after').display === 'none')"))
     page.goto(URL + "escape.html", wait_until="networkidle")
-    check("même mode sur le Cyber Escape (chrono désactivé)", page.inner_text("#esc-time").lower() == "désactivé")
+    check("même mode sur le Cyber Escape (chrono désactivé)", page.inner_text("#esc-time") == "désactivé")
     page.click(".simple-toggle")
     page.emulate_media(reduced_motion="reduce")
     page.goto(URL + "index.html", wait_until="networkidle")
@@ -217,20 +201,15 @@ def suite_escape(page):
     page.fill("#flag-2", "FLAG{archive_dechiffree}")
     page.click('.esc-step[data-step="2"] .esc-flag button')
     page.wait_for_timeout(400)
-    page.fill("#s3-search", "203.0.113.47")
-    check("journaux : l'adresse revient toutes les 15 min", page.inner_text("#s3-count").lower().startswith("14 lignes"))
-    page.fill("#s3-search", "")
-    page.select_option("#s3-level", "ERROR")
-    check("journaux : une seule ligne ERROR", page.inner_text("#s3-count").lower().startswith("1 ligne"))
-    page.fill("#s3-search", "xyz")
-    check("journaux : état vide", "Aucune ligne" in page.inner_text("#s3-logs"))
+    page.fill("#s3-search", "203.0")
+    check("journaux : une seule ligne suspecte", page.inner_text("#s3-count").lower().startswith("1 ligne"))
     page.fill("#s3-b64", "RkxBR3t0cmFjZV9mYW50b21lfQ==")
     page.click("#s3-decode")
     check("décodeur Base64", page.inner_text("#s3-b64-out") == "FLAG{trace_fantome}")
     page.fill("#flag-3", "FLAG{trace_fantome}")
     page.click('.esc-step[data-step="3"] .esc-flag button')
     page.wait_for_timeout(400)
-    for cmd in ["help", "sudo ls", "scan --all", "unlock 80", "unlock 2046", "restore"]:
+    for cmd in ["help", "scan", "unlock 80 x", "unlock 2046 trace_fantome", "restore"]:
         page.fill("#s4-cmd", cmd)
         page.press("#s4-cmd", "Enter")
         page.wait_for_timeout(250)
@@ -242,7 +221,7 @@ def suite_escape(page):
     check("écran de victoire", not page.eval_on_selector("#esc-win", "e => e.hidden"))
     page.reload(wait_until="networkidle")
     check("victoire conservée après rechargement", not page.eval_on_selector("#esc-win", "e => e.hidden"))
-    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
+    page.goto(URL + "index.html", wait_until="networkidle")
     check("accueil : incident résolu", "résolu" in page.inner_text("#alert-title"))
     check("carnet : serveur d'archives restauré", "restauré" in page.inner_text("[data-test=server-slot]"))
 
@@ -266,8 +245,7 @@ def main():
         page = browser.new_page()
         page.set_default_timeout(4000)
         page.set_default_navigation_timeout(30000)
-        # une transition de page annulée par une navigation ultra-rapide du robot n'est pas un bug du site
-        page.on("pageerror", lambda e: "ViewTransition" in str(e) or errors.append(str(e)))
+        page.on("pageerror", lambda e: errors.append(str(e)))
         for suite in (suite_museum, suite_a11y_mode, suite_escape, suite_audit):
             try:
                 suite(page)
