@@ -146,16 +146,17 @@ def suite_museum(page):
     check("FAQ : première question ouverte", page.eval_on_selector(".faq-list details", "d => d.open"))
 
     page.goto(URL + "index.html", wait_until="networkidle")
-    check("accueil : 8 inventions sur la flèche", page.locator(".timeline-row").count() == 8)
-    page.click('.filter-pill[data-filter="salle2"]')
-    check("accueil : filtre Quotidien (2 inventions)", page.locator(".timeline-row").count() == 2
-          and page.get_attribute('.filter-pill[data-filter="salle2"]', "aria-pressed") == "true")
-    page.click(".timeline-card")
-    check("accueil : fiche ouverte, focus sur Fermer", page.evaluate("document.getElementById('modal').classList.contains('open') && document.activeElement.id === 'modal-close'"))
-    page.click("#modal-save")
-    check("accueil : souvenir ancré (1 / 8)", page.inner_text("#memory-count") == "1 / 8")
+    check("accueil : 8 inventions", page.locator(".card").count() == 8)
+    page.click('.filter[data-filter="salle2"]')
+    check("accueil : filtre Quotidien (2 inventions)", page.locator(".card").count() == 2
+          and page.get_attribute('.filter[data-filter="salle2"]', "aria-pressed") == "true")
+    page.click('.room[data-room="salle1"]')
+    check("accueil : la salle 01 filtre la liste", page.locator(".card").count() == 2)
+    page.click(".card-open")
+    check("accueil : fiche ouverte, focus sur Fermer", page.eval_on_selector("#sheet", "d => d.open")
+          and page.evaluate("document.activeElement.id") == "sheet-close")
     page.keyboard.press("Escape")
-    check("accueil : fiche fermée par Échap", not page.evaluate("document.getElementById('modal').classList.contains('open')"))
+    check("accueil : fiche fermée par Échap", not page.eval_on_selector("#sheet", "d => d.open"))
 
 def suite_a11y_mode(page):
     print("\n[Mode accessibilité et animations réduites]")
