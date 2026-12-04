@@ -79,7 +79,7 @@ def suite_museum(page):
     print("\n[Parcours du musée]")
     page.set_viewport_size({"width": 1440, "height": 900})
     seed(page, {})
-    page.goto(URL + "index.html", wait_until="networkidle")
+    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
     check("prologue fermé à l'arrivée", not page.eval_on_selector("#intro", "d => d.open"))
     check("six salles sur l'accueil", page.locator("[data-test=room-card]").count() == 6)
     check("salles non visitées : titre et état lisibles",
@@ -134,7 +134,7 @@ def suite_museum(page):
     check("mur : code HTML affiché comme texte (pas exécuté)", page.locator("#ideas img").count() == 0
           and "<img" in page.inner_text("#ideas"))
 
-    page.goto(URL + "index.html", wait_until="networkidle")
+    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
     page.click("#open-prologue")
     check("prologue ouvert depuis l'accueil", page.eval_on_selector("#intro", "d => d.open"))
     page.keyboard.press("Escape")
@@ -145,11 +145,22 @@ def suite_museum(page):
     page.click(".faq-list summary")
     check("FAQ : première question ouverte", page.eval_on_selector(".faq-list details", "d => d.open"))
 
+    page.goto(URL + "index.html", wait_until="networkidle")
+    check("accueil : 8 inventions dans la frise", page.locator(".timeline-item").count() == 8)
+    page.click('.filter-pill[data-filter="climat"]')
+    check("accueil : filtre Climat (2 inventions)", page.locator(".timeline-item").count() == 2
+          and page.get_attribute('.filter-pill[data-filter="climat"]', "aria-pressed") == "true")
+    page.click(".card-btn")
+    check("accueil : fiche ouverte, focus sur Fermer", page.evaluate("document.getElementById('modal').classList.contains('open') && document.activeElement.classList.contains('modal-close')"))
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("Escape")
+    check("accueil : fiche fermée par Échap", not page.evaluate("document.getElementById('modal').classList.contains('open')"))
+
 
 def suite_a11y_mode(page):
     print("\n[Mode accessibilité et animations réduites]")
     seed(page, {})
-    page.goto(URL + "index.html", wait_until="networkidle")
+    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
     page.click(".simple-toggle")
     check("mode accessibilité activé et mémorisé", page.evaluate("document.body.classList.contains('simple')")
           and page.evaluate("localStorage.getItem('m2046-simple')") == "true")
@@ -230,7 +241,7 @@ def suite_escape(page):
     check("écran de victoire", not page.eval_on_selector("#esc-win", "e => e.hidden"))
     page.reload(wait_until="networkidle")
     check("victoire conservée après rechargement", not page.eval_on_selector("#esc-win", "e => e.hidden"))
-    page.goto(URL + "index.html", wait_until="networkidle")
+    page.goto(URL + "index-catalogue.html", wait_until="networkidle")
     check("accueil : incident résolu", "résolu" in page.inner_text("#alert-title"))
     check("carnet : serveur d'archives restauré", "restauré" in page.inner_text("[data-test=server-slot]"))
 
