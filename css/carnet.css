@@ -26,11 +26,6 @@
 html { color-scheme: light; }
 body {
   background-color: var(--bg);
-  /* quadrillage de cahier, très pâle */
-  background-image:
-    linear-gradient(rgba(31, 78, 156, .06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31, 78, 156, .06) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--ink);
 }
 h1, h2, h3 { font-family: var(--font-title); font-weight: 600; font-stretch: 100%; letter-spacing: -.01em; }
@@ -113,7 +108,6 @@ input, select, textarea { color: var(--ink); border-color: var(--rule-strong); }
 
 /* ---------- Mode accessibilité : contrastes renforcés ---------- */
 body.simple { --dim: #3d3a35; --rule: rgba(35, 38, 44, .3); --rule-strong: rgba(35, 38, 44, .55); --amber-soft: var(--amber); }
-body.simple { background-image: none; }
 body.simple .orb, body.simple .room-plate { background: var(--panel-2); }
 body.simple .exhibit::before, body.simple .room-card::before { display: none; }
 
@@ -138,3 +132,104 @@ body.simple .exhibit::before, body.simple .room-card::before { display: none; }
 .alert-cta, .frise button[aria-pressed="true"] { color: var(--panel); }
 #memory-text a { color: var(--amber); }
 body.simple .carnet p { color: var(--ink); }
+
+/* =========================================================
+   Version 3 : sans quadrillage, plus de typographie, plus de mouvement
+   ========================================================= */
+
+/* ---------- Logo (monogramme M + infini) ---------- */
+.logo { display: inline-flex; align-items: center; gap: .55rem; letter-spacing: .04em; }
+.logo-mark { width: 44px; height: 22px; border: 0; background: url("../assets/logo.svg") center / contain no-repeat; box-shadow: none; }
+.logo-mark::before, .logo-mark::after { display: none; }
+
+/* ---------- Typographie : des titres qui portent la page ---------- */
+h1 { font-size: clamp(2.6rem, 6.4vw, 5.4rem); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+h2 { letter-spacing: -.02em; text-wrap: balance; }
+.section-rule h2 { font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.05; }
+.page-hero h1 { max-width: 14ch; }
+.story-lead, .page-hero p { font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.55; max-width: 44ch; }
+.eyebrow { font-size: 1.6rem; }
+.home-hero h1 em, .page-hero h1 em { font-style: italic; color: var(--amber); }
+
+/* ---------- Affiches d'archive (objets sans photo) ---------- */
+.orb.poster {
+  container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  gap: .4rem; padding: clamp(.8rem, 4cqi, 1.4rem); text-align: left;
+  background: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); border: 0;
+}
+.poster-room { font: 600 .75rem var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.poster-year { font: 600 clamp(3rem, 30cqi, 9rem)/.85 var(--font-title); letter-spacing: -.05em; color: var(--ink); font-variant-numeric: lining-nums; }
+.poster-line { font: 600 clamp(1.15rem, 5.5cqi, 1.7rem)/1.15 var(--font-hand); color: var(--amber); max-width: 30ch; }
+.orb.poster.fiction .poster-room::before { content: "◇ projection · "; }
+dialog.fiche .orb.poster { aspect-ratio: 16 / 6; }
+.expo-day .orb.poster { min-height: 240px; }
+
+/* ---------- Chronologie : un seul sélecteur, l'année en très grand ---------- */
+.range-wrap { display: none; }
+.year-big { font: 600 clamp(4.5rem, 12vw, 9rem)/.9 var(--font-title); letter-spacing: -.05em; color: var(--ink); }
+.period-name { font: 500 1rem var(--font-text); color: var(--dim); margin-top: .5rem; }
+.frise { border-top-color: var(--rule); }
+.frise button { font: 600 .9rem var(--font-text); }
+.frise button[aria-pressed="true"] { background: var(--ink); }
+.legend { font-family: var(--font-text); }
+.time-machine { padding: clamp(1.4rem, 3vw, 2.4rem); }
+
+/* ---------- Mouvement : court, physique, jamais en boucle ---------- */
+@keyframes rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes word { from { transform: translateY(.5em); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* le titre d'accueil arrive mot à mot */
+.split-word { display: inline-block; animation: word .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 55ms); }
+
+/* les blocs se dévoilent quand on les atteint */
+.js-motion .reveal { transform: translateY(22px); opacity: 0; }
+.js-motion .reveal.in { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 70ms); }
+
+/* photos scotchées légèrement de travers : elles se redressent au survol */
+.room-card, .exhibit { transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s ease-out, border-color .15s ease-out; }
+.room-card:nth-child(odd) { transform: rotate(-.6deg); }
+.room-card:nth-child(even) { transform: rotate(.5deg); }
+.exhibit { transform: rotate(.8deg); }
+.room-card:hover, .room-card:focus-visible, .exhibit:hover { transform: translateY(-6px) rotate(0); box-shadow: 0 18px 36px -18px rgba(35, 38, 44, .35); }
+.room-media img, .exhibit-visual img, .orb img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.room-card:hover .room-media img, .exhibit:hover .exhibit-visual img { transform: scale(1.04); }
+
+/* cartes et liens */
+.card, .event, .next-list li, .alert-card { transition: transform .2s cubic-bezier(.2, .7, .2, 1), border-color .15s ease-out, box-shadow .2s ease-out; }
+.card:hover, .next-list li:hover, .alert-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px -18px rgba(35, 38, 44, .35); }
+.text-link { background: linear-gradient(var(--amber), var(--amber)) left bottom / 0 2px no-repeat; text-decoration: none; padding-bottom: 2px; transition: background-size .25s ease-out, color .15s ease-out; }
+.text-link:hover { background-size: 100% 2px; }
+.text-link { border-bottom: 1px solid var(--rule-strong); }
+.btn-primary:hover { transform: translateY(-1px); }
+.year-change { animation: word .3s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* compteur d'années dans l'accueil */
+.year-ticker { display: inline-block; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .room-card, .exhibit, .room-card:nth-child(odd), .room-card:nth-child(even) { transform: none !important; }
+  .js-motion .reveal { transform: none; opacity: 1; }
+}
+body.simple .room-card, body.simple .exhibit { transform: none !important; }
+.simple .reveal { transform: none !important; opacity: 1 !important; }
+/* en-têtes des pages intérieures : plus courts, le contenu reste visible au premier écran */
+.page-hero { padding: clamp(1.6rem, 4vw, 2.8rem) 0 clamp(1.4rem, 3vw, 2rem); border-bottom: 0; }
+.page-hero h1 { font-size: clamp(2.4rem, 5vw, 4.2rem); max-width: none; }
+.page-hero p { margin-bottom: 0; }
+
+/* ---------- Détails chronologie et fiches ---------- */
+.frise { flex-wrap: wrap; overflow: visible; row-gap: .4rem; }
+.frise button { border-left: 0; border-bottom: 1px solid var(--rule); }
+.orb.has-photo { border: 1px solid var(--rule); box-shadow: none; background: var(--panel-2); }
+.orb.has-photo .orb-ref, .orb.has-photo .orb-year { display: none; }
+.orb-credit { background: rgba(255, 253, 248, .92) !important; color: var(--ink); font: 500 .68rem var(--font-text); letter-spacing: 0; text-transform: none; }
+.impact { background: transparent; border: 0; border-left: 3px solid var(--ink); padding: .2rem 0 .2rem 1rem; }
+.impact strong { font: 600 .8rem var(--font-text); letter-spacing: .04em; color: var(--dim); }
+/* l'affiche ne répète pas le texte de la carte : l'année seule, en grand */
+.card .orb.poster .poster-line, .event .orb.poster .poster-line { display: none; }
+.card .orb.poster, .event .orb.poster { justify-content: space-between; }
+@media (max-width: 760px) {
+  .room-card, .exhibit, .room-card:nth-child(odd), .room-card:nth-child(even) { transform: none; }
+}
+main { overflow-x: clip; }
+.orb.poster { overflow: hidden; min-width: 0; } .poster-line { overflow-wrap: anywhere; }

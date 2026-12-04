@@ -41,10 +41,12 @@ const OBJECTS = [
 
   // Salle 02 : Santé
   { id: "crispr", room: "sante", year: 2012, real: true, name: "Les ciseaux génétiques CRISPR-Cas9",
+    photo: { src: "assets/photos/crispr.jpg", w: 1000, h: 833, alt: "Modèle 3D coloré de la protéine Cas9 accrochée à un brin d'ADN", caption: "La protéine Cas9 (en couleurs) tenant un brin d'ADN, d'après la structure PDB 4OO8.", credit: "Nishimasu et al., PDB 4OO8", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
     short: "Un outil qui permet de modifier l'ADN de façon précise.",
     desc: "En 2012, Emmanuelle Charpentier et Jennifer Doudna publient une méthode, CRISPR-Cas9, qui permet de couper l'ADN à un endroit choisi. Elles reçoivent le prix Nobel de chimie en 2020.",
     impact: "La recherche sur les maladies génétiques accélère, et les premières thérapies basées sur cette technique arrivent auprès des patients." },
   { id: "arnm", room: "sante", year: 2020, real: true, name: "Les vaccins à ARN messager",
+    photo: { src: "assets/photos/arnm.jpg", w: 1000, h: 666, alt: "Des flacons de vaccin Pfizer-BioNTech contre la COVID-19 posés sur un plateau", caption: "Flacons du vaccin à ARN messager Pfizer-BioNTech, décembre 2020.", credit: "U.S. Secretary of Defense", license: "domaine public", licenseUrl: "https://commons.wikimedia.org/wiki/File:Pfizer-BioNTech_COVID-19_vaccine_(2020)_D.jpg" },
     short: "Des vaccins mis au point en un temps record contre la COVID-19.",
     desc: "Fin 2020, les premiers vaccins à ARN messager sont autorisés. Ils donnent à nos cellules les instructions pour fabriquer une protéine du virus, ce qui entraîne le système immunitaire.",
     impact: "Des centaines de millions de personnes sont vaccinées en quelques mois, et la technique ouvre la voie à d'autres vaccins et traitements." },
@@ -53,8 +55,14 @@ const OBJECTS = [
     desc: "À partir des cellules du patient, des laboratoires fabriquent des organes compatibles. Le risque de rejet diminue fortement.",
     impact: "Dans notre futur imaginé, les listes d'attente de greffe se réduisent de façon spectaculaire." },
 
+  { id: "neocrispr", room: "sante", year: 2028, real: false, name: "Les bio-ciseaux « Neo-CRISPR »",
+    photo: { src: "assets/photos/2046/neo-crispr-2028.jpg", w: 1000, h: 558, alt: "Une pochette et un petit pot de laboratoire contenant un gel translucide", caption: "Le kit de traitement Neo-CRISPR, tel qu'on l'a vu dans une pharmacie de 2028.", credit: "illustration de l'équipe du musée", license: "projection fictive", licenseUrl: "" },
+    short: "Des ciseaux génétiques plus précis, qui réparent des cellules sur mesure.",
+    desc: "Version perfectionnée de CRISPR-Cas9 : l'outil corrige une seule lettre de l'ADN dans les cellules malades, sans toucher au reste.",
+    impact: "Plusieurs maladies héréditaires se soignent durablement, sans traitement lourd." },
   // Salle 03 : Climat
   { id: "paris", room: "planete", year: 2015, real: true, name: "L'Accord de Paris",
+    photo: { src: "assets/photos/paris.jpg", w: 1000, h: 666, alt: "Des délégués assis dans la grande salle plénière de la COP21, au Bourget", caption: "Salle plénière de la COP21, Le Bourget, décembre 2015.", credit: "U.S. Department of State", license: "domaine public", licenseUrl: "https://commons.wikimedia.org/wiki/File:Kerry_Mxakato-Diseko_Zhenhua_in_the_Plenary_Hall_at_the_COP21.jpg" },
     short: "Presque tous les pays s'engagent ensemble pour le climat.",
     desc: "Le 12 décembre 2015, lors de la COP21 à Paris, les pays adoptent un accord pour limiter le réchauffement climatique nettement en dessous de 2 °C, et si possible à 1,5 °C.",
     impact: "Pour la première fois, presque tous les pays du monde partagent un objectif commun et doivent présenter régulièrement leurs efforts." },
@@ -64,10 +72,16 @@ const OBJECTS = [
     desc: "En juillet 2016, Bertrand Piccard et André Borschberg terminent le tour du monde à bord de Solar Impulse 2, un avion qui vole uniquement grâce à l'énergie du soleil, de jour comme de nuit.",
     impact: "L'aventure prouve que les technologies propres peuvent réaliser des exploits et fait connaître l'énergie solaire au monde entier." },
   { id: "villes", room: "planete", year: 2041, real: false, name: "Les villes-centrales",
+    photo: { src: "assets/photos/2046/arbres-centrales-2041.jpg", w: 1000, h: 545, alt: "Maquette d'un arbre artificiel aux feuilles translucides sur un socle", caption: "Maquette d'un arbre-centrale, comme ceux qu'on a vus dans les rues en 2041.", credit: "illustration de l'équipe du musée", license: "projection fictive", licenseUrl: "" },
     short: "Des villes qui produisent une grande partie de leur énergie.",
     desc: "Toits, routes et façades captent l'énergie du soleil et du vent ; les bâtiments partagent leur surplus entre voisins.",
     impact: "Dans notre futur imaginé, les villes deviennent des sources d'énergie plutôt que des gouffres." },
 
+  { id: "beton", room: "planete", year: 2029, real: false, name: "Le béton à mycélium",
+    photo: { src: "assets/photos/2046/beton-mycelium-2029.jpg", w: 1000, h: 558, alt: "Deux briques claires et fibreuses posées l'une sur l'autre", caption: "Briques de béton à mycélium, 2029.", credit: "illustration de l'équipe du musée", license: "projection fictive", licenseUrl: "" },
+    short: "Un béton qui rebouche ses propres fissures quand il pleut.",
+    desc: "Ce béton contient des spores de champignon endormies. Quand l'eau entre dans une fissure, elles se réveillent et la comblent.",
+    impact: "Les bâtiments durent bien plus longtemps et les chantiers produisent moitié moins de déchets." },
   // Salle 04 : Espace
   { id: "trounoir", room: "espace", year: 2019, real: true, name: "La première image d'un trou noir",
     photo: { src: "assets/photos/trounoir.jpg", w: 1000, h: 1000, alt: "Un anneau de lumière orange, plus brillant en bas, autour d'une zone sombre : l'ombre du trou noir de la galaxie M87", caption: "Image publiée le 10 avril 2019. L'anneau mesure à peu près la taille de notre système solaire, vu à 55 millions d'années-lumière.", credit: "Event Horizon Telescope Collaboration", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0", page: "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg" },
@@ -84,8 +98,14 @@ const OBJECTS = [
     desc: "Des équipes internationales se relaient dans une station sur Mars pour étudier son sol, son climat et la possibilité d'une vie passée.",
     impact: "Dans notre futur imaginé, Mars devient un laboratoire partagé par toute l'humanité." },
 
+  { id: "selene", room: "espace", year: 2046, real: false, name: "L'ascenseur lunaire « Séléné-1 »",
+    photo: { src: "assets/photos/2046/selene-1-2046.jpg", w: 1000, h: 545, alt: "Maquette d'un câble tendu entre un sol lunaire et une station en orbite", caption: "Maquette de Séléné-1 exposée en 2046.", credit: "illustration de l'équipe du musée", license: "projection fictive", licenseUrl: "" },
+    short: "Un câble relie la Lune à son orbite : on monte sans fusée.",
+    desc: "Un câble en nanotubes de carbone part de la surface de la Lune. Des cabines y grimpent pour envoyer des matériaux en orbite.",
+    impact: "On assemble en orbite des centrales solaires qui alimentent la Terre." },
   // Salle 05 : Société
   { id: "cdph", room: "societe", year: 2006, real: true, name: "La Convention des droits des personnes handicapées",
+    photo: { src: "assets/photos/cdph.jpg", w: 1000, h: 750, alt: "Boutons d'ascenseur avec leurs chiffres en relief et en braille", caption: "Ce que la Convention a rendu courant : des boutons d'ascenseur lisibles en braille.", credit: "Eliran t", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
     short: "Un texte international pour l'égalité et l'accessibilité.",
     desc: "Le 13 décembre 2006, l'Assemblée générale des Nations unies adopte la Convention relative aux droits des personnes handicapées, qui inclut l'accès à l'information et au numérique.",
     impact: "L'accessibilité devient un droit reconnu : bâtiments, transports et sites web doivent pouvoir être utilisés par tous." },
@@ -98,6 +118,11 @@ const OBJECTS = [
     desc: "ATLAS propose à chacun, dans sa langue, des ressources adaptées à son rythme, lisibles à l'écran, à l'oral ou en braille.",
     impact: "Dans notre futur imaginé, apprendre ne dépend plus du lieu où l'on naît." },
 
+  { id: "lunettes", room: "societe", year: 2034, real: false, name: "Les lunettes qui traduisent la langue des signes",
+    photo: { src: "assets/photos/2046/lunettes-lsf-2034.jpg", w: 1000, h: 545, alt: "Deux paires de lunettes transparentes posées sur une table blanche", caption: "Lunettes de traduction LSF, modèle 2034.", credit: "illustration de l'équipe du musée", license: "projection fictive", licenseUrl: "" },
+    short: "La langue des signes devient texte, et le texte devient signes.",
+    desc: "Des lunettes légères filment les mains de l'interlocuteur et affichent la traduction ; dans l'autre sens, un avatar signe ce qui est dit.",
+    impact: "Personnes sourdes et entendantes se parlent spontanément, partout." },
   // Salle 06 : Concours Lépine (hommage ; objets fictifs)
   { id: "traducteur", room: "insolite", year: 2029, real: false, name: "Le traducteur de poche",
     short: "Une petite oreillette qui traduit toutes les langues en direct.",
@@ -110,7 +135,17 @@ const OBJECTS = [
   { id: "autorepar", room: "insolite", year: 2037, real: false, name: "Les objets qui se réparent",
     short: "Rayures et petites fissures disparaissent toutes seules.",
     desc: "Des matériaux contenant des micro-capsules de résine referment eux-mêmes les petites dégradations. Les écrans de téléphone fissurés deviennent un souvenir.",
-    impact: "Dans notre futur imaginé, les objets durent beaucoup plus longtemps et les déchets diminuent." }
+    impact: "Dans notre futur imaginé, les objets durent beaucoup plus longtemps et les déchets diminuent." },
+  { id: "podiaguide", room: "insolite", year: 2030, real: false, name: "Les chaussettes GPS « PodiaGuide »",
+    photo: { src: "assets/photos/2046/podiaguide-2030.jpg", w: 1000, h: 558, alt: "Une paire de chaussettes grises avec de petits boîtiers cousus", caption: "Chaussettes PodiaGuide, 2030.", credit: "illustration de l'équipe du musée", license: "projection fictive", licenseUrl: "" },
+    short: "De petits vibreurs sous le pied indiquent la direction.",
+    desc: "Une pulsation à gauche ou à droite indique où tourner, deux pulsations signalent l'arrivée. Les vibreurs se retirent avant la machine à laver.",
+    impact: "Les personnes malvoyantes se déplacent avec les mains et les oreilles libres." },
+  { id: "velo", room: "insolite", year: 2036, real: false, name: "Le vélo-lave-linge",
+    photo: { src: "assets/photos/2046/velo-lave-linge-2036.jpg", w: 1000, h: 545, alt: "Un vélo d'appartement argenté dont la roue est un hublot de machine à laver", caption: "Le vélo-lave-linge, 2036.", credit: "illustration de l'équipe du musée", license: "projection fictive", licenseUrl: "" },
+    short: "Quinze minutes de pédalage pour laver et essorer son linge.",
+    desc: "Un tambour de machine à laver relié à un vélo d'appartement par une courroie : 65 tours/min au lavage, jusqu'à 950 à l'essorage.",
+    impact: "Les laveries de quartier lavent sans électricité du réseau." },
 ];
 
 /* Événements supplémentaires de la chronologie (en plus des objets exposés) */

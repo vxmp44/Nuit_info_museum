@@ -108,7 +108,7 @@ def suite_museum(page):
     check("galerie : recherche « mars »", page.inner_text("#result-count").startswith("1 objet"))
     page.fill("#search", "")
     page.select_option("#filter-room", "espace")
-    check("galerie : filtre salle", page.inner_text("#result-count").startswith("3 objets"))
+    check("galerie : filtre salle", page.inner_text("#result-count").startswith("4 objets"))
 
     page.goto(URL + "visite.html", wait_until="networkidle")
     page.wait_for_timeout(500)

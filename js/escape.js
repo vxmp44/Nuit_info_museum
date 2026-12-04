@@ -41,7 +41,7 @@
   const LOGS = [
     ["00:02:11", "INFO", "10.46.0.12", "Démarrage de la ronde automatique des vitrines (salle 01)"],
     ["00:05:43", "INFO", "10.46.0.12", "Vitrine T-03 « AlphaGo » : température 19,2 °C, RAS"],
-    ["00:11:09", "INFO", "10.46.0.20", "Sauvegarde nocturne des fiches d'objets : 18/18 OK"],
+    ["00:11:09", "INFO", "10.46.0.20", "Sauvegarde nocturne des fiches d'objets : 24/24 OK"],
     ["00:17:54", "WARN", "10.46.0.31", "Badge refusé porte B : utilisateur gerard.m (encore)"],
     ["00:18:02", "INFO", "10.46.0.31", "Badge accepté porte B : utilisateur gerard.m (code de secours)"],
     ["00:26:30", "INFO", "10.46.0.12", "Climatisation salle 04 « Espace » : passage en mode nuit"],

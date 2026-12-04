@@ -58,9 +58,11 @@ M.orb = (item) => {
       <span class="orb-ref" aria-hidden="true">${M.ref(item)}</span><span class="orb-year" aria-hidden="true">${item.year}</span>
       <figcaption class="orb-credit">Photo : ${M.escape(ph.credit)} · ${M.escape(ph.license)}</figcaption></figure>`;
   }
-  return `<div class="orb ${item.real ? "" : "fiction"}" style="--c:${room.color}" role="img" aria-label="Planche : ${M.escape(item.name)}, salle ${room.num} ${M.escape(room.short)}, ${item.year}${item.real ? "" : ", projection fictive"}">
-    <span class="orb-ref" aria-hidden="true">${M.ref(item)}</span>${M.icon(item.room)}
-    <span class="orb-room" aria-hidden="true">Salle ${room.num} · ${M.escape(room.short)}</span><span class="orb-year" aria-hidden="true">${item.year}</span></div>`;
+  // pas de photo : une affiche d'archive, l'année en grand et une phrase
+  return `<div class="orb poster ${item.real ? "" : "fiction"}" style="--c:${room.color}" role="img" aria-label="Affiche : ${M.escape(item.name)}, ${item.year}${item.real ? "" : ", projection fictive"}">
+    <span class="poster-room" aria-hidden="true">Salle ${room.num} · ${M.escape(room.short)}</span>
+    <span class="poster-year" aria-hidden="true">${item.year}</span>
+    <span class="poster-line" aria-hidden="true">${M.escape(item.short)}</span></div>`;
 };
 // Crédit complet d'une photo (fiche détaillée)
 M.credit = (ph) => ph ? `<p class="photo-credit">${M.escape(ph.caption)}<br>Photo : ${M.escape(ph.credit)}, ${ph.licenseUrl ? `<a href="${ph.licenseUrl}" rel="license noopener" target="_blank">${M.escape(ph.license)}</a>` : M.escape(ph.license)}, via <a href="${ph.page}" rel="noopener" target="_blank">Wikimedia Commons</a>.</p>` : "";

@@ -7,7 +7,7 @@
 
 /* Visuel d'une salle : la photo d'un de ses objets réels si on en a une, sinon une planche typographique */
 function roomMedia(r, items) {
-  const feat = items.find((o) => o.photo && o.id !== "trounoir") || items.find((o) => o.photo);
+  const feat = items.find((o) => o.photo && !["trounoir", "paris"].includes(o.id)) || items.find((o) => o.photo);
   if (feat) return `<span class="room-media">
         <img src="${feat.photo.src}" alt="" width="${feat.photo.w}" height="${feat.photo.h}" loading="lazy">
         <span class="media-cap">${M.escape(feat.name)} · ${M.escape(feat.photo.credit)}, ${feat.photo.license}</span>
