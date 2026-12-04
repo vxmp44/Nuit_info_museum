@@ -25,17 +25,25 @@
     if (b) show(Number(b.dataset.year), true);
   });
 
+  // L'année affichée en grand : seuls les chiffres qui changent roulent,
+  // vers le haut si on avance dans le temps, vers le bas si on recule.
+  let shown = null;
+  function rollYear(year) {
+    const calm = M.reducedMotion() || document.body.classList.contains("simple");
+    if (shown === null || calm) { yearBig.textContent = year; shown = year; return; }
+    const up = year > shown, from = String(shown), to = String(year);
+    yearBig.innerHTML = [...to].map((d, i) => d === from[i]
+      ? `<span class="digit">${d}</span>`
+      : `<span class="digit roll ${up ? "up" : "down"}" style="--i:${i}">${d}</span>`).join("");
+    shown = year;
+  }
+
   function show(year, scroll) {
     range.value = year;
     range.setAttribute("aria-valuetext", `${year}, ${periodOf(year).name}`);
-    yearBig.textContent = year;
+    rollYear(year);
     periodName.textContent = `${periodOf(year).from}-${periodOf(year).to} · ${periodOf(year).name}${year > 2026 ? " · ◇ projections fictives" : " · ✓ faits réels"}`;
 
-    // Animation au changement d'année
-    if (!M.reducedMotion()) {
-      yearBig.classList.remove("year-change", "glitch"); void yearBig.offsetWidth;
-      yearBig.classList.add(year > 2026 ? "glitch" : "year-change");
-    }
 
     frise.querySelectorAll("button").forEach((b) => {
       const on = Number(b.dataset.year) === year;
@@ -75,6 +83,22 @@
   range.addEventListener("input", () => show(Number(range.value), true));
   prevBtn.addEventListener("click", () => show([...years].reverse().find((y) => y < Number(range.value)), true));
   nextBtn.addEventListener("click", () => show(years.find((y) => y > Number(range.value)), true));
+
+  // Flèches ← → du clavier (hors champs et hors fiche ouverte)
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select, dialog") || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === "ArrowLeft" && !prevBtn.disabled) prevBtn.click();
+    if (e.key === "ArrowRight" && !nextBtn.disabled) nextBtn.click();
+  });
+  // Écran tactile : glisser sur la machine ou sur l'année affichée
+  let x0 = null;
+  const zone = document.querySelector(".time-machine");
+  zone.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest("button")) x0 = e.clientX; });
+  zone.addEventListener("pointerup", (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 60) (dx < 0 ? nextBtn : prevBtn).click();
+  });
 
   // Année de départ : celle de l'adresse (#2015), sinon 2006
   const fromHash = Number(location.hash.slice(1));
