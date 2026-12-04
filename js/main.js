@@ -81,24 +81,6 @@ M.redact = (text, faded) => {
   }).join("");
 };
 // Les barres se retirent : on ajoute .restored au conteneur à l'image suivante (la transition CSS fait le reste)
-/* Apparition au défilement : courte, une seule fois, coupée si animations réduites */
-M.reveal = (root = document) => {
-  const els = root.querySelectorAll("[data-rv]:not(.in)");
-  if (!("IntersectionObserver" in window) || M.reducedMotion()) { els.forEach((el) => el.classList.add("in")); return; }
-  document.documentElement.classList.add("rv");
-  const io = new IntersectionObserver((list) => list.forEach((en) => {
-    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-  }), { rootMargin: "0px 0px -8% 0px" });
-  els.forEach((el, i) => { el.style.setProperty("--i", i % 6); io.observe(el); });
-};
-/* Reflet qui suit la souris sur les cartes (comme les cartes de Linear) */
-document.addEventListener("pointermove", (e) => {
-  const card = e.target.closest?.(".fiche, .window, .alert-card");
-  if (!card) return;
-  const r = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  card.style.setProperty("--my", `${e.clientY - r.top}px`);
-}, { passive: true });
 M.restore = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("restored")));
 
 /* ---------- Fragments de mémoire (progression de visite) ---------- */
@@ -119,7 +101,6 @@ M.addFragment = (roomId) => {
 };
 M.resetFragments = () => {
   M.save(FRAG_KEY, []);
-  ["museum2046.escape", "m2046-escape", "m2046-escape-done"].forEach((k) => localStorage.removeItem(k));
   M.updateMemory();
   document.dispatchEvent(new CustomEvent("fragments-change"));
 };
@@ -249,58 +230,6 @@ document.addEventListener("DOMContentLoaded", () => {
     menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); btn.focus(); } });
     btn.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
   });
-
-  // Console de bord dans l'en-tête : horloge et écart temporel (décoratif)
-  const inner = document.querySelector(".header-inner");
-  if (inner) {
-    inner.querySelector(".memory")?.insertAdjacentHTML("beforebegin",
-      '<span class="hud" aria-hidden="true"><span class="hud-k">Δt</span><span>+20 ans</span><span class="hud-sep"></span><span class="hud-clock" id="hud-clock">--:--:--</span></span>');
-    const clock = document.getElementById("hud-clock");
-    const tick = () => { clock.textContent = new Date().toLocaleTimeString("fr-FR"); };
-    tick(); setInterval(tick, 1000);
-  }
-
-  // Bouton de visite toujours visible dans l'en-tête, et filet sous l'en-tête une fois la page défilée
-  if (inner && !inner.querySelector(".nav-cta") && document.querySelector("main.home")) {
-    inner.querySelector(".memory")?.insertAdjacentHTML("afterend", '<a class="btn btn-primary btn-small nav-cta" href="visite.html">Commencer la visite</a>');
-  }
-  const header = document.querySelector(".site-header");
-  const onScroll = () => header?.classList.toggle("scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  // Raccourcis clavier (désactivables : critère WCAG 2.1.4 ; coupés en mode accessibilité)
-  const KEYS = { s: ["salles.html", "Salles"], c: ["chronologie.html", "Chronologie"], g: ["galerie.html", "Galerie"], x: ["escape.html", "Cyber Escape"] };
-  const shortcutsOn = () => M.load("m2046-keys", true) && !document.body.classList.contains("simple");
-  document.body.insertAdjacentHTML("beforeend", `
-    <dialog class="keys-help" id="keys-help" aria-labelledby="keys-title">
-      <h2 id="keys-title">Raccourcis clavier</h2>
-      <ul>${Object.entries(KEYS).map(([k, [, l]]) => `<li><kbd>${k.toUpperCase()}</kbd> ${l}</li>`).join("")}
-        <li><kbd>←</kbd> <kbd>→</kbd> Salle précédente / suivante</li><li><kbd>?</kbd> Cette aide</li><li><kbd>Échap</kbd> Fermer</li></ul>
-      <label class="keys-switch"><input type="checkbox" id="keys-on"> Activer les raccourcis à une touche</label>
-      <button class="btn btn-ghost btn-small" type="button" id="keys-close">Fermer</button>
-    </dialog>`);
-  const help = document.getElementById("keys-help"), keysOn = document.getElementById("keys-on");
-  keysOn.checked = M.load("m2046-keys", true);
-  keysOn.addEventListener("change", () => M.save("m2046-keys", keysOn.checked));
-  document.getElementById("keys-close").addEventListener("click", () => help.close());
-  [...document.querySelectorAll(".site-footer .wrap")].pop()?.insertAdjacentHTML("beforeend",
-    '<p class="keys-foot"><button class="link-btn" type="button" id="keys-open">Raccourcis clavier <kbd>?</kbd></button></p>');
-  document.getElementById("keys-open")?.addEventListener("click", () => help.showModal());
-  document.addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable], dialog")) return;
-    if (e.key === "?") { help.open ? help.close() : help.showModal(); return; }
-    if (!shortcutsOn()) return;
-    const go = KEYS[e.key.toLowerCase()];
-    if (go) { location.href = go[0]; return; }
-    if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && /salles\.html$/.test(location.pathname) && location.hash.length > 1) {
-      const i = ROOMS.findIndex((r) => r.id === location.hash.slice(1));
-      if (i < 0) return;
-      const n = ROOMS[(i + (e.key === "ArrowRight" ? 1 : ROOMS.length - 1)) % ROOMS.length];
-      location.hash = n.id;
-    }
-  });
-
-  M.reveal();
 
   // Bouton « Retour en haut »
   document.querySelectorAll("[data-top]").forEach((b) => b.addEventListener("click", () => {

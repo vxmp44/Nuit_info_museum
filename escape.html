@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cyber Escape : le serveur d'archives est verrouillé · MUSEUM 2046</title>
   <meta name="description" content="Cyber Escape Challenge : un pirate temporel a verrouillé le serveur d'archives du musée. Quatre énigmes de cybersécurité pour le sauver.">
-  <meta name="theme-color" content="#14120f">
+  <meta name="theme-color" content="#121417">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="MUSEUM 2046 · Le musée des réussites de l'humanité">
   <meta property="og:description" content="Revenus de 2046 avec des notes incomplètes, nous exposons les objets dont nous nous souvenons le mieux. Nuit de l'Info 2026.">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/v2.css">
-  <link rel="stylesheet" href="css/da.css">
   <link rel="stylesheet" href="css/escape.css">
 </head>
 <body>
@@ -50,171 +50,175 @@
       <button class="nav-toggle btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     </div>
   </header>
-  <main id="contenu" class="esc">
-    <section class="esc-incident" aria-labelledby="esc-title">
-      <div class="esc-head">
-        <p class="esc-serial">Incident n° 2046-0347 · ARCHIVES-CORE · gravité : critique</p>
-        <h1 id="esc-title">Cyber Escape : le serveur d'archives est verrouillé</h1>
-      </div>
-      <div class="esc-timer" id="esc-timer">
-        <span class="esc-label" id="esc-time-label">Temps restant</span>
-        <strong class="esc-time" id="esc-time" aria-labelledby="esc-time-label">30:00</strong>
-        <span class="esc-penalty" id="esc-penalty" aria-hidden="true">−1:00</span>
-      </div>
-      <div class="esc-tools">
-        <button class="esc-btn esc-btn-ghost" type="button" id="esc-a11y" aria-pressed="false">Mode accessibilité</button>
-        <button class="esc-btn esc-btn-quiet" type="button" id="esc-reset">Réinitialiser la mission</button>
-      </div>
-    </section>
-
-    <p class="visually-hidden" id="esc-live" aria-live="polite"></p>
-    <p class="esc-timeup" id="esc-timeup" role="status" hidden>00:00. Le pirate a fini son café avant vous. Rien n'est bloqué : terminez la mission, le rapport notera le dépassement.</p>
-
-    <article class="esc-brief" id="esc-brief" aria-labelledby="brief-title">
-      <p class="esc-serial">Main courante · 03:12 · poste de sécurité</p>
-      <h2 id="brief-title">Prise de poste</h2>
-      <p>03:12. Un pirate temporel a verrouillé ARCHIVES-CORE, le serveur qui conserve les fiches du musée de 2006 à 2046. Le technicien de garde est parti chercher un café. C'est vous, maintenant.</p>
-      <p>Quatre étapes. Chacune rend un flag au format <code>FLAG{...}</code> qui ouvre la suivante. Chrono : 30:00. Chaque indice coûte une minute.</p>
-      <p class="esc-hacker">« Prenez votre temps. J'ai déjà le mien. » — signé : le pirate</p>
-      <button class="esc-btn" type="button" id="esc-start">Prendre le poste</button>
-      <p class="esc-note">Le chrono ne bloque jamais l'accès. Le mode accessibilité le désactive.</p>
-    </article>
-
-    <section class="esc-game" id="esc-game" aria-label="Mission" hidden>
-      <ol class="esc-done" id="esc-done" aria-label="Étapes résolues"></ol>
-
-      <div class="esc-tabs" role="tablist" aria-label="Étapes de la mission" id="esc-tabs">
-        <button role="tab" type="button" id="tab-1" aria-controls="step-1" data-tab="1"><span class="esc-ico" aria-hidden="true"></span>01 Web<span class="esc-tab-state"></span></button>
-        <button role="tab" type="button" id="tab-2" aria-controls="step-2" data-tab="2"><span class="esc-ico" aria-hidden="true"></span>02 Crypto<span class="esc-tab-state"></span></button>
-        <button role="tab" type="button" id="tab-3" aria-controls="step-3" data-tab="3"><span class="esc-ico" aria-hidden="true"></span>03 Forensic<span class="esc-tab-state"></span></button>
-        <button role="tab" type="button" id="tab-4" aria-controls="step-4" data-tab="4"><span class="esc-ico" aria-hidden="true"></span>04 Réseau<span class="esc-tab-state"></span></button>
-      </div>
-
-      <!-- ÉTAPE 1 · WEB -->
-      <article class="esc-step" id="step-1" role="tabpanel" aria-labelledby="tab-1" data-step="1" tabindex="0">
-        <header class="esc-step-head">
-          <p class="esc-serial">Dossier ARCH-2046-001 · sécurité web</p>
-          <h2>Le panneau de maintenance</h2>
-          <p class="esc-status" data-status></p>
-        </header>
-        <div class="esc-body" data-body>
-          <p>Le panneau de maintenance v3.1 est en ligne, protégé par un mot de passe. Le technicien de nuit, Gérard, n'a jamais su retenir un mot de passe. Il a dû le noter quelque part dans cette page.</p>
-          <!-- NOTE DE GÉRARD (technicien de nuit, 2046) : en attendant le nouveau badge,
-               identifiant : conservateur
-               mot de passe : vitrine-2046
-               PENSER À SUPPRIMER CE COMMENTAIRE AVANT L'OUVERTURE AU PUBLIC !!! -->
-          <form class="esc-tool" id="s1-login" novalidate>
-            <p class="esc-tool-title">ARCHIVES-CORE · panneau de maintenance v3.1</p>
-            <div class="esc-row">
-              <div class="esc-field"><label for="s1-user">Identifiant</label><input type="text" id="s1-user" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
-              <div class="esc-field"><label for="s1-pass">Mot de passe</label><input type="password" id="s1-pass" autocomplete="off"></div>
-            </div>
-            <button class="esc-btn" type="submit">Se connecter</button>
-            <p class="esc-out" id="s1-out" role="status"></p>
-          </form>
-          <details class="esc-tool esc-inspect">
-            <summary data-test="inspect">Inspecter le code du panneau <span class="esc-muted">· pour téléphone, où F12 n'existe pas</span></summary>
-            <pre class="esc-pre" data-test="inspect-out" translate="no">&lt;p&gt;Le panneau de maintenance v3.1 est en ligne…&lt;/p&gt;
-&lt;!-- NOTE DE GÉRARD (technicien de nuit, 2046) : en attendant le nouveau badge,
-     identifiant : conservateur
-     mot de passe : vitrine-2046
-     PENSER À SUPPRIMER CE COMMENTAIRE AVANT L'OUVERTURE AU PUBLIC !!! --&gt;
-&lt;form id="s1-login"&gt;
-  &lt;label for="s1-user"&gt;Identifiant&lt;/label&gt; &lt;input id="s1-user"&gt;
-  &lt;label for="s1-pass"&gt;Mot de passe&lt;/label&gt; &lt;input id="s1-pass" type="password"&gt;
-&lt;/form&gt;</pre>
-          </details>
+  <main id="contenu">
+    <section class="escape" id="escape" aria-labelledby="esc-title">
+      <div class="esc-bar">
+        <div class="esc-id">
+          <p class="esc-serial">Incident n° 2046-0347 · Serveur ARCHIVES-CORE · Gravité : critique</p>
+          <h1 id="esc-title">Cyber Escape : le serveur d'archives est verrouillé</h1>
         </div>
+        <div class="esc-timer" id="esc-timer">
+          <span class="esc-label" id="esc-time-label">Temps restant</span>
+          <strong id="esc-time" aria-labelledby="esc-time-label">30:00</strong>
+        </div>
+        <ol class="esc-progress" id="esc-progress" aria-label="Progression de la mission">
+          <li data-p="1"><span>01</span> Web</li>
+          <li data-p="2"><span>02</span> Crypto</li>
+          <li data-p="3"><span>03</span> Forensic</li>
+          <li data-p="4"><span>04</span> Réseau</li>
+        </ol>
+        <div class="esc-tools">
+          <button class="esc-btn esc-btn-ghost" type="button" id="esc-a11y" aria-pressed="false">Mode accessibilité</button>
+          <button class="esc-link" type="button" id="esc-reset">Réinitialiser la mission</button>
+        </div>
+      </div>
+      <p class="visually-hidden" id="esc-live" aria-live="polite"></p>
+      <p class="esc-timeup" id="esc-timeup" hidden>Temps écoulé. Le pirate a pris de l'avance, mais rien n'est perdu : vous pouvez terminer la mission, le chrono ne bloque rien.</p>
+
+      <!-- Briefing -->
+      <article class="esc-panel esc-brief" id="esc-brief" aria-labelledby="brief-title">
+        <p class="esc-serial">Main courante · 03 h 12 · poste de sécurité</p>
+        <h2 id="brief-title">Votre mission, technicien de nuit</h2>
+        <div class="esc-brief-text" id="esc-brief-text">
+          <p>Il est 3 h du matin. Le café est froid. Et un <strong>pirate temporel</strong> vient de verrouiller ARCHIVES-CORE, le serveur qui garde toutes les découvertes du musée, de 2006 à 2046.</p>
+          <p>S'il garde la main, les souvenirs du futur seront effacés pour de bon. Vous avez <strong>30 minutes</strong> pour reprendre le contrôle, en quatre étapes : chacune donne un flag au format <code>FLAG{...}</code> qui débloque la suivante.</p>
+          <p>Les indices existent, mais chaque indice coûte une minute. Et non, éteindre et rallumer le serveur ne marchera pas. On a essayé.</p>
+        </div>
+        <button class="esc-btn" type="button" id="esc-start">Prendre le poste et lancer le chrono</button>
+        <p class="esc-note">Le chrono fait partie du jeu mais ne bloque jamais l'accès. Le mode accessibilité permet de le désactiver.</p>
       </article>
 
-      <!-- ÉTAPE 2 · CRYPTO -->
-      <article class="esc-step" id="step-2" role="tabpanel" aria-labelledby="tab-2" data-step="2" tabindex="0" hidden>
-        <header class="esc-step-head">
-          <p class="esc-serial">Dossier ARCH-2046-002 · cryptographie</p>
-          <h2>Le message intercepté</h2>
-          <p class="esc-status" data-status></p>
-        </header>
-        <div class="esc-body" data-body>
-          <p>Message intercepté sur le panneau. Le pirate signe toujours « de ses cinq doigts ». Chiffrement par décalage de l'alphabet, inventé il y a deux mille ans.</p>
-          <pre class="esc-pre esc-cipher" id="s2-cipher" tabindex="0" aria-label="Message chiffré">Gnjs otzj, yjhmsnhnjs. Qj xjhtsi xhjfz jxy KQFL{fwhmnaj_ijhmnkkwjj}. Utzw qf xznyj, ktznqqj qjx otzwsfzc iz xjwajzw : zsj fiwjxxj vzn sj itwy ofrfnx f qfnxxj zsj ywfhj.</pre>
-          <div class="esc-tool">
-            <p class="esc-tool-title">Décrypteur · décalage réglable</p>
-            <label for="s2-shift">Décalage : <output id="s2-shift-val" for="s2-shift">0</output></label>
-            <input type="range" id="s2-shift" min="0" max="25" value="0">
-            <p class="esc-label">Résultat</p>
-            <pre class="esc-pre" id="s2-out" aria-live="polite"></pre>
-          </div>
-        </div>
-      </article>
+      <div class="esc-steps" id="esc-steps">
 
-      <!-- ÉTAPE 3 · FORENSIC -->
-      <article class="esc-step" id="step-3" role="tabpanel" aria-labelledby="tab-3" data-step="3" tabindex="0" hidden>
-        <header class="esc-step-head">
-          <p class="esc-serial">Dossier ARCH-2046-003 · analyse forensique</p>
-          <h2>Les journaux de la nuit</h2>
-          <p class="esc-status" data-status></p>
-        </header>
-        <div class="esc-body" data-body>
-          <p>Journal du serveur, de minuit à 03:15. Du bruit : tâches planifiées, sondes de santé, badges. Une adresse revient toutes les 15 minutes, même en pleine nuit. Une ligne ERROR contient ce qu'elle a emporté.</p>
-          <div class="esc-tool">
-            <p class="esc-tool-title">Visionneuse · /var/log/archives-core.log</p>
-            <div class="esc-row">
-              <div class="esc-field"><label for="s3-search">Rechercher</label><input type="search" id="s3-search" autocomplete="off" spellcheck="false"></div>
-              <div class="esc-field esc-field-s"><label for="s3-level">Niveau</label>
-                <select id="s3-level"><option value="">Tous</option><option>INFO</option><option>WARN</option><option>ERROR</option></select></div>
-            </div>
-            <p class="esc-label" id="s3-count" aria-live="polite"></p>
-            <ol class="esc-logs" id="s3-logs" tabindex="0" aria-label="Lignes du journal"></ol>
-          </div>
-          <div class="esc-tool">
-            <p class="esc-tool-title">Décodeur Base64</p>
-            <div class="esc-row">
-              <div class="esc-field"><label for="s3-b64">Chaîne à décoder</label><input type="text" id="s3-b64" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
-              <button class="esc-btn esc-btn-ghost esc-row-btn" type="button" id="s3-decode">Décoder</button>
-            </div>
-            <pre class="esc-pre" id="s3-b64-out" aria-live="polite"></pre>
-          </div>
-        </div>
-      </article>
-
-      <!-- ÉTAPE 4 · RÉSEAU -->
-      <article class="esc-step" id="step-4" role="tabpanel" aria-labelledby="tab-4" data-step="4" tabindex="0" hidden>
-        <header class="esc-step-head">
-          <p class="esc-serial">Dossier ARCH-2046-004 · sécurité réseau</p>
-          <h2>La console de secours</h2>
-          <p class="esc-status" data-status></p>
-        </header>
-        <div class="esc-body" data-body>
-          <p>La console de secours répond encore. Le pirate a déplacé les archives derrière un port qu'un scan rapide ne voit pas. Trouvez-le, déverrouillez-le, lancez la restauration. <code>help</code> liste les commandes.</p>
-          <div class="esc-term" id="s4-term">
-            <div class="esc-term-out" id="s4-out" role="log" aria-label="Sortie de la console" aria-live="polite"></div>
-            <form class="esc-term-line" id="s4-form">
-              <label for="s4-cmd" class="esc-prompt"><span aria-hidden="true">technicien@archives-core:~$</span><span class="visually-hidden">Commande</span></label>
-              <input type="text" id="s4-cmd" autocomplete="off" spellcheck="false" autocapitalize="off">
+        <!-- ÉTAPE 1 : WEB -->
+        <article class="esc-panel esc-step" data-step="1" aria-labelledby="s1-title">
+          <header class="esc-step-head">
+            <p class="esc-serial">Dossier ARCH-2046-001 · Web Security</p>
+            <h2 id="s1-title">01 · Le panneau de maintenance</h2>
+            <p class="esc-status" data-status></p>
+          </header>
+          <div class="esc-body" data-body>
+            <p>Le pirate a laissé le panneau de maintenance du serveur ouvert… mais protégé par un mot de passe. Heureusement, les techniciens du musée ne sont pas les plus rigoureux du monde. Quelqu'un a forcément laissé une trace <em>quelque part dans cette page</em>.</p>
+            <!-- NOTE DE GÉRARD (technicien de nuit, 2046) : en attendant le nouveau badge,
+                 identifiant : conservateur
+                 mot de passe : vitrine-2046
+                 PENSER À SUPPRIMER CE COMMENTAIRE AVANT L'OUVERTURE AU PUBLIC !!! -->
+            <form class="esc-console" id="s1-login" data-secret="Gérard, on a dit : pas de mots de passe dans le code. Le commentaire est juste au-dessus du formulaire.">
+              <p class="esc-console-title">ARCHIVES-CORE · panneau de maintenance v3.1</p>
+              <div class="esc-row">
+                <div>
+                  <label for="s1-user">Identifiant</label>
+                  <input type="text" id="s1-user" autocomplete="off" spellcheck="false">
+                </div>
+                <div>
+                  <label for="s1-pass">Mot de passe</label>
+                  <input type="password" id="s1-pass" autocomplete="off">
+                </div>
+              </div>
+              <button class="esc-btn" type="submit">Se connecter</button>
+              <p class="esc-out" id="s1-out" role="status"></p>
             </form>
+            <details class="esc-console esc-inspect">
+              <summary data-test="inspect">Outil · Inspecter le code du panneau <span class="esc-note-inline">(pratique sur téléphone, où le code source est difficile à afficher)</span></summary>
+              <p class="esc-note">Voici ce que montrerait l'inspecteur du navigateur (F12) sur le formulaire ci-dessus.</p>
+              <pre class="esc-out-block" data-test="inspect-out" translate="no">&lt;article class="esc-step" data-step="1"&gt;
+  &lt;p&gt;Le pirate a laissé le panneau de maintenance…&lt;/p&gt;
+  &lt;!-- NOTE DE GÉRARD (technicien de nuit, 2046) : en attendant le nouveau badge,
+       identifiant : conservateur
+       mot de passe : vitrine-2046
+       PENSER À SUPPRIMER CE COMMENTAIRE AVANT L'OUVERTURE AU PUBLIC !!! --&gt;
+  &lt;form id="s1-login" data-secret="Gérard, on a dit : pas de mots de passe dans le code."&gt;
+    &lt;label for="s1-user"&gt;Identifiant&lt;/label&gt; &lt;input id="s1-user"&gt;
+    &lt;label for="s1-pass"&gt;Mot de passe&lt;/label&gt; &lt;input id="s1-pass" type="password"&gt;
+  &lt;/form&gt;
+&lt;/article&gt;</pre>
+            </details>
           </div>
+        </article>
+
+        <!-- ÉTAPE 2 : CRYPTO -->
+        <article class="esc-panel esc-step" data-step="2" aria-labelledby="s2-title">
+          <header class="esc-step-head">
+            <p class="esc-serial">Dossier ARCH-2046-002 · Cryptographie</p>
+            <h2 id="s2-title">02 · Le message intercepté</h2>
+            <p class="esc-status" data-status></p>
+          </header>
+          <div class="esc-body" data-body>
+            <p>En vous connectant, vous avez intercepté un message du pirate. Il est chiffré, mais ce n'est pas un génie : il a utilisé une méthode vieille de deux mille ans. Il signe d'ailleurs toujours ses messages <em>« de ses cinq doigts »</em>.</p>
+            <pre class="esc-cipher" id="s2-cipher" tabindex="0" aria-label="Message chiffré intercepté">Gnjs otzj, yjhmsnhnjs. Qj xjhtsi xhjfz jxy KQFL{fwhmnaj_ijhmnkkwjj}. Utzw qf xznyj, ktznqqj qjx otzwsfzc iz xjwajzw : zsj fiwjxxj vzn sj itwy ofrfnx f qfnxxj zsj ywfhj.</pre>
+            <div class="esc-console">
+              <p class="esc-console-title">Outil · Décrypteur d'archives</p>
+              <label for="s2-shift">Décalage de l'alphabet : <output id="s2-shift-val" for="s2-shift">0</output></label>
+              <input type="range" id="s2-shift" min="0" max="25" value="0">
+              <p class="esc-label">Résultat</p>
+              <pre class="esc-out-block" id="s2-out" aria-live="polite"></pre>
+            </div>
+          </div>
+        </article>
+
+        <!-- ÉTAPE 3 : FORENSICS -->
+        <article class="esc-panel esc-step" data-step="3" aria-labelledby="s3-title">
+          <header class="esc-step-head">
+            <p class="esc-serial">Dossier ARCH-2046-003 · Digital Forensics</p>
+            <h2 id="s3-title">03 · Les journaux du serveur</h2>
+            <p class="esc-status" data-status></p>
+          </header>
+          <div class="esc-body" data-body>
+            <p>Voici les journaux de la nuit. 30 lignes d'entretien parfaitement banales : la climatisation, les vitrines, Gérard qui oublie son badge… Sauf une. Trouvez l'adresse qui ne dort jamais et ce qu'elle a emporté.</p>
+            <div class="esc-console">
+              <p class="esc-console-title">Visionneuse · /var/log/archives-core.log</p>
+              <div class="esc-row">
+                <div><label for="s3-search">Rechercher</label><input type="search" id="s3-search" placeholder="IP, mot-clé, heure…" autocomplete="off"></div>
+                <div><label for="s3-level">Niveau</label>
+                  <select id="s3-level"><option value="">Tous</option><option>INFO</option><option>WARN</option><option>ERROR</option></select>
+                </div>
+              </div>
+              <p class="esc-label" id="s3-count" aria-live="polite"></p>
+              <ol class="esc-logs" id="s3-logs" tabindex="0" aria-label="Lignes du journal"></ol>
+            </div>
+            <div class="esc-console">
+              <p class="esc-console-title">Outil · Décodeur Base64</p>
+              <label for="s3-b64">Texte à décoder</label>
+              <input type="text" id="s3-b64" autocomplete="off" spellcheck="false" placeholder="Collez une chaîne encodée">
+              <button class="esc-btn esc-btn-ghost" type="button" id="s3-decode">Décoder</button>
+              <pre class="esc-out-block" id="s3-b64-out" aria-live="polite"></pre>
+            </div>
+          </div>
+        </article>
+
+        <!-- ÉTAPE 4 : RÉSEAU -->
+        <article class="esc-panel esc-step" data-step="4" aria-labelledby="s4-title">
+          <header class="esc-step-head">
+            <p class="esc-serial">Dossier ARCH-2046-004 · Network Security</p>
+            <h2 id="s4-title">04 · La console de secours</h2>
+            <p class="esc-status" data-status></p>
+          </header>
+          <div class="esc-body" data-body>
+            <p>Dernière ligne droite. La console de secours du serveur répond encore. Trouvez le port où le pirate a caché le cœur des archives, déverrouillez-le, puis lancez la restauration. Tapez <code>help</code> si vous êtes perdu, personne ne vous jugera.</p>
+            <div class="esc-term" id="s4-term">
+              <div class="esc-term-out" id="s4-out" role="log" aria-label="Sortie du terminal" aria-live="polite"></div>
+              <form class="esc-term-line" id="s4-form">
+                <label for="s4-cmd"><span aria-hidden="true">technicien@archives-core:~$</span><span class="visually-hidden">Commande</span></label>
+                <input type="text" id="s4-cmd" autocomplete="off" spellcheck="false" autocapitalize="off">
+              </form>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Victoire -->
+      <article class="esc-panel esc-win" id="esc-win" aria-labelledby="win-title" hidden>
+        <p class="esc-serial">Incident n° 2046-0347 · statut : RÉSOLU</p>
+        <h2 id="win-title" tabindex="-1">Archives restaurées. Le musée est sauvé.</h2>
+        <p id="win-text"></p>
+        <ul class="esc-flags" id="win-flags" aria-label="Flags récupérés"></ul>
+        <p>Les souvenirs de 2006 à 2046 sont de nouveau en sécurité. Gérard a promis de ne plus écrire de mots de passe dans le code. On verra.</p>
+        <div class="esc-row-btns">
+          <a class="esc-btn" href="salles.html">Retourner dans les salles du musée</a>
+          <button class="esc-btn esc-btn-ghost" type="button" id="esc-replay">Rejouer la mission</button>
         </div>
       </article>
     </section>
-
-    <article class="esc-win" id="esc-win" aria-labelledby="win-title" hidden>
-      <p class="esc-serial">Incident n° 2046-0347 · statut : RÉSOLU</p>
-      <h2 id="win-title" tabindex="-1">Archives restaurées.</h2>
-      <dl class="esc-report">
-        <div><dt>Temps final</dt><dd id="win-time">—</dd></div>
-        <div><dt>Indices utilisés</dt><dd id="win-hints">—</dd></div>
-        <div><dt>Rang</dt><dd id="win-rank">—</dd></div>
-      </dl>
-      <ol class="esc-done esc-done-final" id="win-flags" aria-label="Flags récupérés"></ol>
-      <p>Les fiches de 2006 à 2046 sont de nouveau lisibles. Gérard a promis de ne plus écrire de mot de passe dans le code. On verra.</p>
-      <p class="esc-hacker">« Bien joué. Je reviendrai en 2047. » — fichier laissé par le pirate : au_revoir.txt</p>
-      <div class="esc-actions">
-        <button class="esc-btn" type="button" id="esc-copy">Copier mon rapport</button>
-        <a class="esc-btn esc-btn-ghost" href="salles.html">Retourner dans les salles</a>
-        <button class="esc-btn esc-btn-quiet" type="button" id="esc-replay">Rejouer la mission</button>
-      </div>
-      <p class="esc-out" id="esc-copy-out" role="status"></p>
-    </article>
   </main>
   <footer class="site-footer">
     <div class="wrap">

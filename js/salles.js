@@ -27,7 +27,7 @@
         <div>
           <span class="room-num">${M.icon(room.id)}Salle ${room.num} · collection permanente</span>
           <h2 id="room-title" tabindex="-1">${room.name}</h2>
-          <p class="room-intro">${M.escape(room.intro)}</p>
+          <p class="room-intro ${firstVisit ? "" : "restored"}">${M.redact(room.intro, firstVisit)}</p>
           <ul class="themes" aria-label="Thèmes de la salle">${room.themes.map((t) => `<li class="tag">${t}</li>`).join("")}</ul>
           <p style="margin:1rem 0 0">${M.speakButton("Écouter la présentation de la salle " + room.short)}</p>
         </div>
@@ -37,31 +37,15 @@
         </aside>
       </header>
       <div class="section-rule"><h3 style="margin:0">Dans cette salle</h3><p class="serial" style="margin:0">${items.length} objets · ${M.count(items.filter((o) => o.real).length, "réel")} · ${M.count(items.filter((o) => !o.real).length, "projection")}</p></div>
-      <div class="story-room" style="--c:${room.color}">
-        <aside class="story-rail" aria-hidden="true">
-          <span class="rail-k">Année</span>
-          <span class="rail-year" id="rail-year">${items[0].year}</span>
-          <span class="rail-state" id="rail-state">${items[0].real ? "✓ Réel" : "◇ Projection fictive"}</span>
-          <span class="rail-track"><span class="rail-fill" id="rail-fill"></span>
-            ${items.map((o, i) => `<i style="top:${items.length > 1 ? (i / (items.length - 1)) * 100 : 0}%"><b>${o.year}</b></i>`).join("")}</span>
-        </aside>
-        <ol class="story-steps">
-          ${items.map((o, i) => `
-          <li class="step ${o.real ? "" : "fiction"}" data-year="${o.year}" data-real="${o.real}" data-i="${i}" data-rv>
+      <div class="cards">
+        ${items.map((o) => `
+          <article class="card glass" style="--c:${room.color}">
             ${M.orb(o)}
-            <div class="step-body">
-              <p class="eyebrow">Inv. ${M.ref(o).replace("N° ", "")} · ${o.year}</p>
-              <h4>${o.name}</h4>
-              <dl class="inv">
-                <div><dt>Date</dt><dd>${o.year}</dd></div>
-                <div><dt>Statut</dt><dd>${M.badge(o.real)}</dd></div>
-              </dl>
-              <p>${M.escape(o.desc)}</p>
-              <p class="muted step-impact"><strong>${o.real ? "Ce que ça a changé" : "Ce que ça change, dans notre 2046"} :</strong> ${M.escape(o.impact)}</p>
-              <button class="btn btn-ghost btn-small" type="button" data-object="${o.id}">Examiner l'objet<span class="visually-hidden"> : ${o.name}</span></button>
-            </div>
-          </li>`).join("")}
-        </ol>
+            <div class="card-meta">${M.badge(o.real)}</div>
+            <h4>${o.name}</h4>
+            <p>${o.short}</p>
+            <button class="btn btn-ghost btn-small" type="button" data-object="${o.id}">Examiner l'objet<span class="visually-hidden"> : ${o.name}</span></button>
+          </article>`).join("")}
       </div>
       <nav class="room-footer" aria-label="Salles voisines">
         ${idx > 0 ? `<a class="btn btn-ghost" href="#${ROOMS[idx - 1].id}">← Salle ${ROOMS[idx - 1].num} : ${ROOMS[idx - 1].short}</a>` : "<span></span>"}
@@ -73,35 +57,8 @@
     renderTabs(room.id);
     if (focus) view.querySelector("#room-title").focus({ preventScroll: true });
     // Ouvrir une salle = récupérer son fragment de mémoire : le texte effacé se restaure
-    scrolly(items);
-    M.reveal(view);
+    if (firstVisit) setTimeout(() => M.restore(view.querySelector(".room-intro")), 350);
     M.addFragment(room.id);
-  }
-
-  /* Récit au défilement : l'année de la colonne suit l'objet au centre de l'écran */
-  let io;
-  function scrolly(items) {
-    io?.disconnect();
-    const year = document.getElementById("rail-year"), state = document.getElementById("rail-state"), fill = document.getElementById("rail-fill");
-    const steps = [...view.querySelectorAll(".step")];
-    let shown = items[0].year;
-    const count = (to) => {
-      const from = shown; shown = to;
-      if (M.reducedMotion() || document.body.classList.contains("simple") || from === to) { year.textContent = to; return; }
-      const t0 = performance.now();
-      const run = (t) => { const k = Math.min(1, (t - t0) / 500); year.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1 && shown === to) requestAnimationFrame(run); };
-      requestAnimationFrame(run);
-    };
-    io = new IntersectionObserver((list) => list.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const st = en.target, i = Number(st.dataset.i);
-      steps.forEach((x) => x.classList.toggle("current", x === st));
-      count(Number(st.dataset.year));
-      state.textContent = st.dataset.real === "true" ? "✓ Réel" : "◇ Projection fictive";
-      state.classList.toggle("fiction", st.dataset.real !== "true");
-      fill.style.transform = `scaleY(${steps.length > 1 ? i / (steps.length - 1) : 1})`;
-    }), { rootMargin: "-45% 0px -45% 0px" });
-    steps.forEach((x) => io.observe(x));
   }
 
   function renderSecret() {
