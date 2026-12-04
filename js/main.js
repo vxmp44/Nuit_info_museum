@@ -160,7 +160,7 @@ M.toast = (text) => {
 };
 
 /* ---------- Fiche détaillée (fenêtre modale) ---------- */
-M.showObject = (item) => {
+M.showObject = (item, dir = 0) => {
   let dlg = document.getElementById("fiche");
   if (!dlg) {
     dlg = document.createElement("dialog");
@@ -170,7 +170,25 @@ M.showObject = (item) => {
     document.body.append(dlg);
     // clic sur le fond sombre : fermer
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    // flèches du clavier : objet précédent / suivant
+    dlg.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowLeft") dlg.querySelector("[data-step='-1']")?.click();
+      if (e.key === "ArrowRight") dlg.querySelector("[data-step='1']")?.click();
+    });
+    // sur écran tactile : glisser vers la gauche ou la droite
+    let x0 = null;
+    dlg.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") x0 = e.clientX; });
+    dlg.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 70) dlg.querySelector(`[data-step='${dx < 0 ? 1 : -1}']`)?.click();
+    });
   }
+  // ordre de visite : tous les objets, du plus ancien au plus récent
+  const order = [...OBJECTS].sort((a, b) => a.year - b.year);
+  const at = order.indexOf(item);
+  const prev = order[at - 1], next = order[at + 1];
   const room = M.room(item.room);
   dlg.style.setProperty("--c", room.color);
   dlg.innerHTML = `
@@ -184,12 +202,28 @@ M.showObject = (item) => {
       <div class="impact"><strong>${item.real ? "Ce que ça a changé" : "Ce que ça change, dans notre 2046"}</strong>${M.escape(item.impact)}</div>
       ${M.credit(item.photo)}
       <p class="fiche-actions">${M.speakButton("Écouter la fiche : " + item.name)}<a href="salles.html#${room.id}">Visiter la salle ${room.num} : ${M.escape(room.name)}</a></p>
+      <nav class="fiche-nav" aria-label="Autres objets">
+        <button class="btn btn-ghost btn-small" type="button" data-step="-1" ${prev ? "" : "disabled"}>← <span>${prev ? `${prev.year} · ${M.escape(prev.name)}` : "Premier objet"}</span></button>
+        <span class="fiche-pos" aria-hidden="true">${at + 1} / ${order.length}</span>
+        <button class="btn btn-ghost btn-small" type="button" data-step="1" ${next ? "" : "disabled"}><span>${next ? `${next.year} · ${M.escape(next.name)}` : "Dernier objet"}</span> →</button>
+      </nav>
     </div>`;
+  dlg.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
+    const step = Number(b.dataset.step);
+    const target = order[at + step];
+    if (!target) return;
+    if (M.canSpeak) speechSynthesis.cancel();
+    M.showObject(target, step);
+  }));
+  if (dir) {
+    dlg.querySelector(".fiche-body").classList.add(dir > 0 ? "slide-next" : "slide-prev");
+    (dlg.querySelector(`[data-step='${dir}']:not([disabled])`) || dlg.querySelector(".fiche-close")).focus();
+  }
   dlg.querySelector(".fiche-close").addEventListener("click", () => dlg.close());
   dlg.querySelector("[data-speak]")?.addEventListener("click", (e) =>
     M.speak(`${item.name}, ${item.year}. ${item.real ? "" : "Projection fictive. "}${item.desc} Impact : ${item.impact}`, e.currentTarget));
   dlg.addEventListener("close", () => M.canSpeak && speechSynthesis.cancel(), { once: true });
-  dlg.showModal(); // gère le focus et la touche Échap
+  if (!dlg.open) dlg.showModal(); // gère le focus et la touche Échap
 };
 
 /* ---------- Démarrage commun ---------- */

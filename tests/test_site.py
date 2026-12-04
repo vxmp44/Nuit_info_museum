@@ -84,7 +84,8 @@ def suite_museum(page):
           page.evaluate("""[...document.querySelectorAll('[data-test=room-card]')].every(c =>
               getComputedStyle(c.querySelector('.room-title')).opacity === '1' && c.querySelector('.room-state').textContent.trim())"""))
     page.click("[data-test=enter-rooms]")
-    page.wait_for_timeout(800)
+    page.wait_for_url("**/salles.html#tech")
+    page.wait_for_function("document.querySelector('.memory-count').textContent === '1/6'", timeout=4000)
     check("« Entrer dans les salles » ouvre la salle 01", page.url.endswith("salles.html#tech"))
     check("carnet : 1/6 après la première salle", page.inner_text(".memory-count") == "1/6", page.inner_text(".memory-count") + " " + str(page.evaluate("localStorage.getItem('m2046-fragments')")))
     for rid in ["sante", "planete", "espace", "societe", "insolite"]:
