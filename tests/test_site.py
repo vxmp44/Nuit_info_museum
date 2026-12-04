@@ -98,7 +98,7 @@ def suite_theme(page):
             check(f"axe · thème {theme} · {width}px", not bad, "; ".join(bad))
     page.set_viewport_size({"width": 1440, "height": 900})
     seed(page, {"m2046-theme": "light"})
-    page.goto(URL + "salles.html", wait_until="networkidle")
+    page.goto(URL + "escape.html", wait_until="networkidle")
     page.click(".theme-toggle")
     check("le bouton passe en sombre", page.evaluate("document.documentElement.dataset.theme") == "dark"
           and page.get_attribute(".theme-toggle", "aria-pressed") == "true")
@@ -116,20 +116,14 @@ def suite_museum(page):
     check("accueil : chaque salle a une image avec texte alternatif",
           page.evaluate("[...document.querySelectorAll('.room img')].every(i => i.alt.trim().length > 10)"))
     check("accueil : la frise arrive en 2046", page.wait_for_function("document.querySelector('[data-year]').textContent === '2046'", timeout=6000) is not None)
-    page.goto(URL + "salles.html#tech", wait_until="networkidle")
-    page.wait_for_function("document.querySelector('.memory-count').textContent === '1/6'", timeout=4000)
-    check("carnet : 1/6 après la première salle", page.inner_text(".memory-count") == "1/6", page.inner_text(".memory-count") + " " + str(page.evaluate("localStorage.getItem('m2046-fragments')")))
-    for rid in ["sante", "planete", "espace", "societe", "insolite"]:
-        page.evaluate(f"location.hash = '{rid}'")
-        page.wait_for_timeout(250)
-    check("carnet : 6/6 après les six salles", page.inner_text(".memory-count") == "6/6")
-    check("exposition « Le monde de 2046 » ouverte", "Le monde de 2046" in page.inner_text("#fragments")
-          and not page.eval_on_selector("#fragments", "e => e.classList.contains('locked')"))
-    page.locator("[data-object]").first.click()
-    check("fiche objet ouverte", page.eval_on_selector("#fiche", "d => d.open"))
-    page.keyboard.press("Escape")
-    check("fiche fermée par Échap", not page.eval_on_selector("#fiche", "d => d.open"))
-
+    page.goto(URL + "salles.html#espace", wait_until="networkidle")
+    page.wait_for_timeout(400)
+    check("salles : six salles avec leurs œuvres", page.locator(".room-block").count() == 6
+          and page.locator(".room-works li").count() == 24)
+    check("salles : chaque salle a sa note de l'équipe",
+          page.evaluate("[...document.querySelectorAll('.room-note')].every(n => n.textContent.length > 40)"))
+    check("salles : l'adresse #espace mène à la salle Espace",
+          abs(page.evaluate("document.getElementById('espace').getBoundingClientRect().top")) < 260)
     page.goto(URL + "chronologie.html", wait_until="networkidle")
     check("chronologie : de 2006 à 2046", page.locator(".t-year").first.get_attribute("data-year") == "2006"
           and page.locator(".t-year").last.get_attribute("data-year") == "2046")
@@ -200,13 +194,11 @@ def suite_museum(page):
 def suite_a11y_mode(page):
     print("\n[Mode accessibilité et animations réduites]")
     seed(page, {})
-    page.goto(URL + "salles.html", wait_until="networkidle")
+    page.goto(URL + "escape.html", wait_until="networkidle")
     page.click(".simple-toggle")
     check("mode accessibilité activé et mémorisé", page.evaluate("document.body.classList.contains('simple')")
           and page.evaluate("localStorage.getItem('m2046-simple')") == "true")
-    check("mode accessibilité : aucun texte caviardé",
-          page.evaluate("[...document.querySelectorAll('.redact')].every(e => getComputedStyle(e, '::after').content === 'none' || getComputedStyle(e, '::after').display === 'none')"))
-    page.goto(URL + "escape.html", wait_until="networkidle")
+    page.reload(wait_until="networkidle")
     check("même mode sur le Cyber Escape (chrono désactivé)", page.inner_text("#esc-time") == "désactivé")
     page.click(".simple-toggle")
     page.emulate_media(reduced_motion="reduce")

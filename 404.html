@@ -1,27 +1,79 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Souvenir introuvable · MUSEUM 2046</title>
-  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#f7f4ec">
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/animations.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/carnet-fonts.css">
-  <link rel="stylesheet" href="css/carnet.css">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem("m2046-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
-  <link rel="stylesheet" href="css/theme.css">
+  <title>Page introuvable · MUSÉE 2046</title>
+  <meta name="description" content="Cette page n'existe pas.">
+  <meta property="og:title" content="Page introuvable · MUSÉE 2046">
+  <meta property="og:description" content="Cette page n'existe pas.">
+  <meta name="theme-color" content="#F6F2EA">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts-2046.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
-<body>
-  <main id="contenu" class="wrap page-hero" style="min-height:80vh;display:grid;align-content:center">
-    <p class="eyebrow">Erreur 404</p>
-    <h1>Cette page manque dans nos notes.</h1>
-    <p>On a dû la perdre au retour. L'adresse est peut-être mal écrite.</p>
-    <p><a class="btn btn-primary" href="index.html">Retourner à l'accueil du musée</a></p>
+<body class="inner">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header is-solid" data-header>
+    <div class="bar">
+      <a class="wordmark" href="index.html" aria-label="MUSÉE 2046, accueil">MUSÉE <span>2046</span></a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="salles.html">Salles</a></li>
+          <li><a href="galerie.html">Collections</a></li>
+          <li><a href="chronologie.html">Chronologie</a></li>
+          <li><a href="visite.html">Visite guidée</a></li>
+          <li><a href="apropos.html">À propos</a></li>
+        </ul>
+        <a class="btn btn-small nav-cta" href="salles.html">Entrer dans le musée</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-lines" aria-hidden="true"></span><span class="menu-txt">Menu</span></button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="page-head wrap lost">
+      <p class="label">Erreur 404</p>
+      <h1>Cette page manque dans nos notes.</h1>
+      <p class="lead">Nous avons dû la perdre au retour de 2046. L'adresse est peut-être mal écrite.</p>
+      <p><a class="btn" href="index.html">Retourner à l'accueil</a></p>
+    </section>
   </main>
-  <script src="js/carnet.js" defer></script>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-top">
+        <a class="wordmark" href="index.html" aria-label="MUSÉE 2046, accueil">MUSÉE <span>2046</span></a>
+        <p class="foot-pitch">Les réussites de l'Humanité, de 2006 à 2046. Les faits datés jusqu'en 2026 sont vérifiés et sourcés ; au-delà, ce sont nos souvenirs du futur, signalés comme projections.</p>
+      </div>
+      <div class="foot-cols">
+        <nav aria-label="Visiter">
+          <h2 class="label">Visiter</h2>
+          <ul><li><a href="salles.html">Salles</a></li><li><a href="galerie.html">Collections</a></li><li><a href="chronologie.html">Chronologie</a></li><li><a href="visite.html">Visite guidée</a></li></ul>
+        </nav>
+        <nav aria-label="Participer">
+          <h2 class="label">Participer</h2>
+          <ul><li><a href="quiz.html">Quiz 2046</a></li><li><a href="mur-du-futur.html">Mur du futur</a></li><li><a href="escape.html">Cyber Escape</a></li></ul>
+        </nav>
+        <div>
+          <h2 class="label">Accessibilité</h2>
+          <p>Navigation au clavier, contrastes élevés, textes alternatifs, animations réduites si votre système le demande.</p>
+        </div>
+        <div>
+          <h2 class="label">Cyber Escape</h2>
+          <p><a href="escape.html" id="alert-title">Le serveur d'archives du musée est verrouillé. Aidez-nous à le reprendre.</a></p>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>Conçu durant la <a href="https://www.nuitdelinfo.com/">Nuit de l'Info 2026</a> · 20<sup>e</sup> édition</p>
+        <p>Photos : Wikimedia Commons (crédits sur chaque fiche) et illustrations de l'équipe · <a href="mentions-legales.html">Mentions légales</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site.js" defer></script>
 </body>
 </html>
