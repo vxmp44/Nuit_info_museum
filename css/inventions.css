@@ -8,7 +8,7 @@
   --ink-primary: #1d1d1f;
   --ink-secondary: #515154;
   --ink-muted: #6e6e73;
-  --apple-blue: #0071e3;
+  --apple-blue: #0066cc;
   --apple-blue-hover: #0077ed;
   --hairline: rgba(0, 0, 0, 0.08);
   --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
@@ -44,12 +44,12 @@ button { font: inherit; color: inherit; }
 .container { width: min(var(--max-w), calc(100% - 40px)); margin: 0 auto; }
 
 /* lien d'évitement */
-.skip-link {
+.skip {
   position: absolute; left: 12px; top: -60px; z-index: 100;
   padding: 10px 16px; border-radius: 999px;
   background: var(--ink-primary); color: var(--bg-white); font-size: 14px; font-weight: 600;
 }
-.skip-link:focus { top: 10px; }
+.skip:focus { top: 10px; }
 
 /* =====================================================================
    2. BARRE DE NAVIGATION
@@ -225,11 +225,11 @@ button { font: inherit; color: inherit; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: #d2d2d7;
+  color: #8e8e93;
   transition: color 0.35s var(--ease-apple), transform 0.35s var(--ease-apple);
 }
 .timeline-arrow-tip.reached { color: var(--apple-blue); transform: translateX(-50%) translateY(3px); }
-.timeline-arrow-label { margin-top: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.timeline-arrow-label { color: var(--ink-muted); margin-top: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .timeline-list { position: relative; display: flex; flex-direction: column; gap: 44px; }
 
