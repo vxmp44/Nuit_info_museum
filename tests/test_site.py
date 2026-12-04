@@ -98,7 +98,7 @@ def suite_theme(page):
             check(f"axe · thème {theme} · {width}px", not bad, "; ".join(bad))
     page.set_viewport_size({"width": 1440, "height": 900})
     seed(page, {"m2046-theme": "light"})
-    page.goto(URL + "index.html", wait_until="networkidle")
+    page.goto(URL + "salles.html", wait_until="networkidle")
     page.click(".theme-toggle")
     check("le bouton passe en sombre", page.evaluate("document.documentElement.dataset.theme") == "dark"
           and page.get_attribute(".theme-toggle", "aria-pressed") == "true")
@@ -111,15 +111,13 @@ def suite_museum(page):
     page.set_viewport_size({"width": 1440, "height": 900})
     seed(page, {})
     page.goto(URL + "index.html", wait_until="networkidle")
-    check("prologue fermé à l'arrivée", not page.eval_on_selector("#intro", "d => d.open"))
-    check("six salles sur l'accueil", page.locator("[data-test=room-card]").count() == 6)
-    check("salles non visitées : titre et état lisibles",
-          page.evaluate("""[...document.querySelectorAll('[data-test=room-card]')].every(c =>
-              getComputedStyle(c.querySelector('.room-title')).opacity === '1' && c.querySelector('.room-state').textContent.trim())"""))
-    page.click("[data-test=enter-rooms]")
-    page.wait_for_url("**/salles.html#tech")
+    page.wait_for_function("!document.documentElement.classList.contains('preload')", timeout=6000)
+    check("accueil : six salles", page.locator(".room").count() == 6)
+    check("accueil : chaque salle a une image avec texte alternatif",
+          page.evaluate("[...document.querySelectorAll('.room img')].every(i => i.alt.trim().length > 10)"))
+    check("accueil : la frise arrive en 2046", page.wait_for_function("document.querySelector('[data-year]').textContent === '2046'", timeout=6000) is not None)
+    page.goto(URL + "salles.html#tech", wait_until="networkidle")
     page.wait_for_function("document.querySelector('.memory-count').textContent === '1/6'", timeout=4000)
-    check("« Entrer dans les salles » ouvre la salle 01", page.url.endswith("salles.html#tech"))
     check("carnet : 1/6 après la première salle", page.inner_text(".memory-count") == "1/6", page.inner_text(".memory-count") + " " + str(page.evaluate("localStorage.getItem('m2046-fragments')")))
     for rid in ["sante", "planete", "espace", "societe", "insolite"]:
         page.evaluate(f"location.hash = '{rid}'")
@@ -166,20 +164,19 @@ def suite_museum(page):
           and "<img" in page.inner_text("#ideas"))
 
     page.goto(URL + "index.html", wait_until="networkidle")
-    page.click("#open-prologue")
-    check("prologue ouvert depuis l'accueil", page.eval_on_selector("#intro", "d => d.open"))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click(".menu-btn")
+    check("accueil mobile : le menu s'ouvre", page.get_attribute(".menu-btn", "aria-expanded") == "true")
     page.keyboard.press("Escape")
-    check("prologue fermé par Échap, focus rendu", not page.eval_on_selector("#intro", "d => d.open")
-          and page.evaluate("document.activeElement.id") == "open-prologue")
-    page.click("#expo-open")
-    check("pièce du jour : fiche ouverte", page.eval_on_selector("#fiche", "d => d.open"))
-    page.keyboard.press("Escape")
+    check("accueil mobile : Échap ferme le menu, focus rendu", page.get_attribute(".menu-btn", "aria-expanded") == "false"
+          and page.evaluate("document.activeElement.classList.contains('menu-btn')"))
+    page.set_viewport_size({"width": 1440, "height": 900})
 
 
 def suite_a11y_mode(page):
     print("\n[Mode accessibilité et animations réduites]")
     seed(page, {})
-    page.goto(URL + "index.html", wait_until="networkidle")
+    page.goto(URL + "salles.html", wait_until="networkidle")
     page.click(".simple-toggle")
     check("mode accessibilité activé et mémorisé", page.evaluate("document.body.classList.contains('simple')")
           and page.evaluate("localStorage.getItem('m2046-simple')") == "true")
@@ -257,7 +254,6 @@ def suite_escape(page):
     check("victoire conservée après rechargement", not page.eval_on_selector("#esc-win", "e => e.hidden"))
     page.goto(URL + "index.html", wait_until="networkidle")
     check("accueil : incident résolu", "résolu" in page.inner_text("#alert-title"))
-    check("carnet : serveur d'archives restauré", "restauré" in page.inner_text("[data-test=server-slot]"))
 
 
 def shots(page):
