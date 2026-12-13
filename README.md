@@ -140,6 +140,14 @@ Photos sous licence libre, téléchargées depuis Wikimedia Commons et affichée
 
 Les objets sans photo libre de droits et les projections fictives sont présentés par des planches typographiques.
 
+## Utilisation de l'IA
+Ce projet a été réalisé avec l'aide d'une intelligence artificielle (Claude, d'Anthropic, via Claude Code) :
+- écriture et relecture d'une partie du code HTML, CSS et JavaScript ;
+- génération de certaines images des objets du musée ;
+- rédaction des tests automatisés et vérifications d'accessibilité.
+
+L'idée du musée, les choix de contenu et de design, et la validation finale ont été faits par l'équipe.
+
 ## Tests automatisés
 Playwright (Python) dans `tests/` : parcours du musée, mode accessibilité, partie complète du Cyber Escape, audit axe WCAG 2.2 AA sur 9 pages et 3 états de progression, débordements de 320 à 1440 px.
 
